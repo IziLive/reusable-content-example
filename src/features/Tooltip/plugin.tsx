@@ -15,7 +15,7 @@ import {
 import { useLexicalComposerContext } from '@payloadcms/richtext-lexical/lexical/react/LexicalComposerContext'
 import { useEffect } from 'react'
 
-import { $createTooltipTextNode } from './nodes/TooltipTextNode'
+import { $createTooltipTextNode, $isTooltipTextNode } from './nodes/TooltipTextNode'
 
 type TooltipRange = {
   key: string
@@ -60,11 +60,30 @@ export const TooltipPlugin: PluginComponent = () => {
             continue
           }
 
+          const previousTooltip = $isTooltipTextNode(node) ? node.getTooltip() : ''
           const parts = node.splitText(start, end)
-          const selectedPart = parts[start === 0 ? 0 : 1]
+          const selectedIndex = start === 0 ? 0 : 1
+          const selectedPart = parts[selectedIndex]
 
           if (!selectedPart) {
             continue
+          }
+
+          // Splitting a TextNode can create plain TextNodes. Restore the original
+          // tooltip on any unselected fragments before replacing the selected text.
+          if (previousTooltip) {
+            parts.forEach((part, index) => {
+              if (index === selectedIndex || $isTooltipTextNode(part)) {
+                return
+              }
+
+              const preservedPart = $createTooltipTextNode(
+                part.getTextContent(),
+                previousTooltip,
+              )
+              copyTextFormatting(part, preservedPart)
+              part.replace(preservedPart)
+            })
           }
 
           const replacement = tooltip
