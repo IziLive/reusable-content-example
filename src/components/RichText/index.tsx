@@ -65,13 +65,15 @@ const jsxConverters: JSXConvertersFunction<NodeTypes> = ({ defaultConverters }) 
         : typeof document.name === 'string'
           ? document.name
           : 'Связанный материал'
+    const listing = document.listing as Record<string, unknown> | undefined
+    const meta = document.meta as Record<string, unknown> | undefined
     const description =
-      typeof document.excerpt === 'string'
-        ? document.excerpt
+      typeof listing?.excerpt === 'string'
+        ? listing.excerpt
         : typeof document.description === 'string'
           ? document.description
-          : typeof (document.meta as Record<string, unknown> | undefined)?.description === 'string'
-            ? ((document.meta as Record<string, unknown>).description as string)
+          : typeof meta?.description === 'string'
+            ? meta.description
             : ''
     const slug = typeof document.slug === 'string' ? document.slug : ''
     const href =
