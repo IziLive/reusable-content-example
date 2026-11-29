@@ -47,7 +47,7 @@ function PDFPage({
         setPageWidth(viewport.width)
         context.setTransform(outputScale, 0, 0, outputScale, 0, 0)
 
-        renderTask = page.render({ canvasContext: context, viewport })
+        renderTask = page.render({ canvas, canvasContext: context, viewport })
         await renderTask.promise
       } catch (error) {
         if (!cancelled && (error as Error).name !== 'RenderingCancelledException') {
