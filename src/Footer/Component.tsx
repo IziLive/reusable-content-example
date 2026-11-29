@@ -61,7 +61,7 @@ export async function Footer() {
                       )}
 
                       {children.length > 0 && (
-                        <div className="flex flex-col gap-2 md:pl-3">
+                        <div className="flex flex-col gap-2">
                           {children.map((child, childIndex) => {
                             const childHref = getMenuItemHref(child)
 
