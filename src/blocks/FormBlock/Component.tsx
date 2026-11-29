@@ -3,17 +3,28 @@ import { FormComponent } from './Form'
 import RichText from '@/components/RichText'
 import React from 'react'
 
-export const FormBlock: React.FC<FormBlockProps> = ({ enableIntro, form, introContent }) => {
+interface FormBlockComponentProps extends FormBlockProps {
+  disableInnerContainer?: boolean
+}
+
+export const FormBlock: React.FC<FormBlockComponentProps> = ({
+  enableIntro,
+  form,
+  introContent,
+  disableInnerContainer = false,
+}) => {
+  const containerClassName = disableInnerContainer ? '' : 'container'
+
   if (!form || typeof form !== 'object') {
     return (
-      <div className="container" role="alert">
+      <div className={containerClassName} role="alert">
         The form could not be loaded. Please contact the site administrator.
       </div>
     )
   }
 
   return (
-    <div className="container">
+    <div className={containerClassName}>
       {enableIntro && introContent && (
         <RichText data={introContent} enableGutter={false} className="mb-8" />
       )}
