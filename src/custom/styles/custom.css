@@ -175,6 +175,8 @@
   bottom: auto;
   width: max-content;
   max-width: min(20rem, calc(100vw - 1rem));
+  max-height: calc(100vh - 1rem);
+  overflow-y: auto;
   box-sizing: border-box;
   padding: 0.625rem 0.75rem;
   transform: translateX(-50%);
