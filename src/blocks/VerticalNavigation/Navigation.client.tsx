@@ -34,7 +34,10 @@ export const VerticalNavigationClient: React.FC<VerticalNavigationClientProps> =
 }) => {
   const allItems = useMemo(() => flattenItems(items), [items])
   const firstAnchor = allItems[0]?.anchor ?? ''
-  const [activeAnchor, setActiveAnchor] = useState(defaultActive || firstAnchor)
+  const initialAnchor = allItems.some((item) => item.anchor === defaultActive)
+    ? defaultActive || firstAnchor
+    : firstAnchor
+  const [activeAnchor, setActiveAnchor] = useState(initialAnchor)
   const [expanded, setExpanded] = useState<string[]>([])
 
   useEffect(() => {
