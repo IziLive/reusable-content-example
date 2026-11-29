@@ -168,12 +168,14 @@
 }
 
 .payload-richtext .payload-tooltip-text__bubble {
-  position: absolute;
-  z-index: 50;
-  left: 50%;
-  bottom: calc(100% + 0.5rem);
+  position: fixed;
+  z-index: 10000;
+  left: 0;
+  top: 0;
+  bottom: auto;
   width: max-content;
-  max-width: min(20rem, 80vw);
+  max-width: min(20rem, calc(100vw - 1rem));
+  box-sizing: border-box;
   padding: 0.625rem 0.75rem;
   transform: translateX(-50%);
   border: 1px solid hsl(var(--border));
