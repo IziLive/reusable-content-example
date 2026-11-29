@@ -74,7 +74,12 @@ const jsxConverters: JSXConvertersFunction<NodeTypes> = ({ defaultConverters }) 
             ? ((document.meta as Record<string, unknown>).description as string)
             : ''
     const slug = typeof document.slug === 'string' ? document.slug : ''
-    const href = relationshipNode.relationTo === 'pages' && slug ? `/${slug}` : null
+    const href =
+      relationshipNode.relationTo === 'pages' && slug
+        ? `/${slug}`
+        : relationshipNode.relationTo === 'categories' && slug
+          ? `/category/${slug}`
+          : null
 
     const cardContent = (
       <div className="payload-relationship-card__content">
