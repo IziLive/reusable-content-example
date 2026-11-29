@@ -5,12 +5,14 @@ import {
   RichText as ConvertRichText,
 } from '@payloadcms/richtext-lexical/react'
 import type { SerializedRelationshipNode, SerializedUploadNode } from '@payloadcms/richtext-lexical'
+import type { SerializedTooltipTextNode } from '@/features/Tooltip/nodes/TooltipTextNode'
 import type { SerializedEditorState } from 'lexical'
 
 import LightboxImage from '@/components/LightboxImage'
+import TooltipText from './TooltipText'
 import { cn } from '@/utilities/ui'
 
-type NodeTypes = DefaultNodeTypes | SerializedBlockNode<any>
+type NodeTypes = DefaultNodeTypes | SerializedBlockNode<any> | SerializedTooltipTextNode
 
 const internalDocToHref = ({ linkNode }: { linkNode: SerializedLinkNode }) => {
   const { value } = linkNode.fields.doc!
@@ -24,6 +26,9 @@ const internalDocToHref = ({ linkNode }: { linkNode: SerializedLinkNode }) => {
 const jsxConverters: JSXConvertersFunction<NodeTypes> = ({ defaultConverters }) => ({
   ...defaultConverters,
   ...LinkJSXConverter({ internalDocToHref }),
+  tooltipText: ({ node }) => (
+    <TooltipText text={node.text} tooltip={node.tooltip} />
+  ),
   blocks: {
     infoCallout: ({ node }: { node: any }) => {
       const style = (['info', 'warning', 'error', 'success'] as const).find(
