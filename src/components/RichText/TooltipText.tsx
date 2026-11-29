@@ -109,7 +109,7 @@ export default function TooltipText({ text, tooltip }: Props) {
       const viewportHeight = visualViewport?.height ?? window.innerHeight
       const margin = 8
       const gap = 8
-      const maxWidth = Math.max(120, viewportWidth - margin * 2)
+      const maxWidth = Math.min(320, Math.max(120, viewportWidth - margin * 2))
       const maxHeight = Math.max(80, viewportHeight - margin * 2)
 
       bubbleElement.style.maxWidth = maxWidth + 'px'
