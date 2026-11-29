@@ -10,8 +10,8 @@ import {
   toolbarFeatureButtonsGroupWithItems,
 } from '@payloadcms/richtext-lexical/client'
 
-import { $isTooltipTextNode, TooltipTextNode } from './nodes/TooltipTextNode'
-import { APPLY_TOOLTIP_COMMAND, TooltipPlugin } from './plugin'
+import { TooltipTextNode } from './nodes/TooltipTextNode'
+import { OPEN_TOOLTIP_DIALOG_COMMAND, TooltipPlugin } from './plugin'
 
 function TooltipIcon() {
   return (
@@ -71,7 +71,7 @@ export const TooltipFeatureClient = createClientFeature({
 
               const selectedTooltipNodes = selection
                 .getNodes()
-                .filter($isTooltipTextNode)
+                .filter((node): node is TooltipTextNode => node instanceof TooltipTextNode)
 
               if (
                 selectedTooltipNodes.length > 0 &&
@@ -83,23 +83,12 @@ export const TooltipFeatureClient = createClientFeature({
               }
             })
 
-            if (ranges.length === 0) {
-              return
+            if (ranges.length > 0) {
+              editor.dispatchCommand(OPEN_TOOLTIP_DIALOG_COMMAND, {
+                ranges,
+                tooltip: currentTooltip,
+              })
             }
-
-            const tooltip = window.prompt(
-              'Введите текст всплывающей подсказки. Оставьте поле пустым, чтобы удалить подсказку.',
-              currentTooltip,
-            )
-
-            if (tooltip === null) {
-              return
-            }
-
-            editor.dispatchCommand(APPLY_TOOLTIP_COMMAND, {
-              ranges,
-              tooltip: tooltip.trim(),
-            })
           },
           order: 20,
         },
