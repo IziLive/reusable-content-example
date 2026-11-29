@@ -74,16 +74,81 @@ export const Pages: CollectionConfig<'pages'> = {
         {
           fields: [
             {
+              name: 'topArea',
+              type: 'blocks',
+              label: 'Top Area',
+              blocks: [Content, FormBlock, ReusableContent, VerticalNavigation],
+              admin: {
+                initCollapsed: true,
+              },
+            },
+            {
               name: 'layout',
               type: 'blocks',
+              label: 'Main Area',
               blocks: [Content, FormBlock, ReusableContent, VerticalNavigation],
               required: true,
               admin: {
                 initCollapsed: true,
               },
             },
+            {
+              name: 'sidebar',
+              type: 'group',
+              label: 'Sidebar',
+              fields: [
+                {
+                  name: 'enabled',
+                  type: 'checkbox',
+                  label: 'Enable Sidebar',
+                  defaultValue: false,
+                },
+                {
+                  name: 'width',
+                  type: 'select',
+                  label: 'Sidebar Width',
+                  defaultValue: 'oneThird',
+                  options: [
+                    {
+                      label: 'Narrow (25%)',
+                      value: 'oneQuarter',
+                    },
+                    {
+                      label: 'Standard (33%)',
+                      value: 'oneThird',
+                    },
+                    {
+                      label: 'Wide (50%)',
+                      value: 'oneHalf',
+                    },
+                  ],
+                  admin: {
+                    condition: (_data, siblingData) => siblingData?.enabled === true,
+                  },
+                },
+                {
+                  name: 'blocks',
+                  type: 'blocks',
+                  label: 'Sidebar Content',
+                  blocks: [Content, FormBlock, ReusableContent, VerticalNavigation],
+                  admin: {
+                    initCollapsed: true,
+                    condition: (_data, siblingData) => siblingData?.enabled === true,
+                  },
+                },
+              ],
+            },
+            {
+              name: 'bottomArea',
+              type: 'blocks',
+              label: 'Bottom Area',
+              blocks: [Content, FormBlock, ReusableContent, VerticalNavigation],
+              admin: {
+                initCollapsed: true,
+              },
+            },
           ],
-          label: 'Content',
+          label: 'Page Areas',
         },
         {
           name: 'listing',
