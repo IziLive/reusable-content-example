@@ -84,7 +84,7 @@ function formatTooltip(value: string) {
 
 export default function TooltipText({ text, tooltip }: Props) {
   const [isOpen, setIsOpen] = useState(false)
-  const [position, setPosition] = useState({ left: 0, top: 0, maxWidth: 320 })
+  const [position, setPosition] = useState({ left: 0, top: 0, maxWidth: 320, maxHeight: 480 })
   const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null)
   const triggerRef = useRef<HTMLSpanElement>(null)
   const bubbleRef = useRef<HTMLSpanElement>(null)
@@ -101,7 +101,7 @@ export default function TooltipText({ text, tooltip }: Props) {
       if (!triggerRef.current || !bubbleRef.current) return
 
       const trigger = triggerRef.current.getBoundingClientRect()
-      const bubble = bubbleRef.current.getBoundingClientRect()
+      const bubbleElement = bubbleRef.current
       const visualViewport = window.visualViewport
       const viewportLeft = visualViewport?.offsetLeft ?? 0
       const viewportTop = visualViewport?.offsetTop ?? 0
@@ -110,6 +110,12 @@ export default function TooltipText({ text, tooltip }: Props) {
       const margin = 8
       const gap = 8
       const maxWidth = Math.max(120, viewportWidth - margin * 2)
+      const maxHeight = Math.max(80, viewportHeight - margin * 2)
+
+      bubbleElement.style.maxWidth = maxWidth + 'px'
+      bubbleElement.style.maxHeight = maxHeight + 'px'
+      const bubble = bubbleElement.getBoundingClientRect()
+
       const leftEdge = viewportLeft + margin
       const rightEdge = viewportLeft + viewportWidth - margin
       const center = trigger.left + trigger.width / 2
@@ -128,7 +134,7 @@ export default function TooltipText({ text, tooltip }: Props) {
         viewportTop + viewportHeight - bubble.height - margin,
       )
 
-      setPosition({ left, top, maxWidth })
+      setPosition({ left, top, maxWidth, maxHeight })
     }
 
     updatePosition()
@@ -180,6 +186,7 @@ export default function TooltipText({ text, tooltip }: Props) {
               left: position.left,
               top: position.top,
               maxWidth: position.maxWidth,
+              maxHeight: position.maxHeight,
             }}
           >
             {formatTooltip(tooltip)}
