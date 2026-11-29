@@ -127,8 +127,8 @@ const createJSXConverters = (enableMediaModal: boolean): JSXConvertersFunction<N
 
     const filename = typeof media.filename === 'string' ? media.filename : ''
     const mimeType = typeof media.mimeType === 'string' ? media.mimeType : ''
-    const isMp3 = mimeType === 'audio/mpeg' || /\\.mp3$/i.test(filename)
-    const isMp4 = mimeType === 'video/mp4' || /\\.mp4$/i.test(filename)
+    const isMp3 = mimeType === 'audio/mpeg' || filename.toLowerCase().endsWith('.mp3')
+    const isMp4 = mimeType === 'video/mp4' || filename.toLowerCase().endsWith('.mp4')
 
     if (enableMediaModal && media.url && (isMp3 || isMp4)) {
       return (
