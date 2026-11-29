@@ -14,11 +14,15 @@ const blockComponents = {
   verticalNavigation: VerticalNavigationBlock,
 }
 
-export const RenderBlocks: React.FC<{
+interface RenderBlocksProps {
   blocks: Page['layout'][0][]
-}> = (props) => {
-  const { blocks } = props
+  disableInnerContainer?: boolean
+}
 
+export const RenderBlocks: React.FC<RenderBlocksProps> = ({
+  blocks,
+  disableInnerContainer = false,
+}) => {
   const hasBlocks = blocks && Array.isArray(blocks) && blocks.length > 0
 
   if (hasBlocks) {
@@ -34,7 +38,7 @@ export const RenderBlocks: React.FC<{
               return (
                 <div className="my-16" key={index}>
                   {/* @ts-expect-error there may be some mismatch between the expected types here */}
-                  <Block {...block} disableInnerContainer />
+                  <Block {...block} disableInnerContainer={disableInnerContainer} />
                 </div>
               )
             }
