@@ -5,6 +5,7 @@ import {
   LinkFeature,
   ParagraphFeature,
   lexicalEditor,
+  RelationshipFeature,
   UnderlineFeature,
   type LinkFields,
 } from '@payloadcms/richtext-lexical'
@@ -15,6 +16,7 @@ export const defaultLexical = lexicalEditor({
     UnderlineFeature(),
     BoldFeature(),
     ItalicFeature(),
+    RelationshipFeature(),
     LinkFeature({
       enabledCollections: ['pages'],
       fields: ({ defaultFields }) => {
