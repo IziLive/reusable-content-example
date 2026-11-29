@@ -58,7 +58,7 @@ const jsxConverters: JSXConvertersFunction<NodeTypes> = ({ defaultConverters }) 
       return null
     }
 
-    const document = relatedDocument as Record<string, unknown>
+    const document = relatedDocument as unknown as Record<string, unknown>
     const title =
       typeof document.title === 'string'
         ? document.title
