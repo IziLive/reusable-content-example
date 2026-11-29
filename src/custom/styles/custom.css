@@ -190,3 +190,86 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+
+/* MP3 and MP4 players opened from Pages content rich text. */
+.payload-media-lightbox__trigger {
+  display: inline;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.payload-media-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 10001;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgb(0 0 0 / 0.82);
+}
+
+.payload-media-lightbox__dialog {
+  box-sizing: border-box;
+  width: min(100%, 56rem);
+  max-height: 90vh;
+  overflow: auto;
+  padding: 1rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: 0.75rem;
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  box-shadow: 0 12px 40px rgb(0 0 0 / 0.35);
+}
+
+.payload-media-lightbox__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.payload-media-lightbox__title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.payload-media-lightbox__close {
+  flex: 0 0 auto;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: hsl(var(--muted));
+  color: hsl(var(--foreground));
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.payload-media-lightbox__audio {
+  display: block;
+  width: 100%;
+}
+
+.payload-media-lightbox__video {
+  display: block;
+  width: 100%;
+  max-height: calc(90vh - 6rem);
+  margin-inline: auto;
+  background: #000;
+  object-fit: contain;
+}
