@@ -1,6 +1,7 @@
 'use client'
 
-import { useId, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 
 type Props = {
   text: string
@@ -23,7 +24,7 @@ function parseInline(value: string): InlinePart[] {
           : null
 
     if (!delimiter) {
-      const next = value.slice(index).search(/\*|__/)
+      const next = value.slice(index).search(/\\*|__/)
       if (next === -1) {
         parts.push(value.slice(index))
         break
@@ -73,7 +74,7 @@ function renderInline(value: string, keyPrefix = '') {
 }
 
 function formatTooltip(value: string) {
-  return value.split('\n').map((line, index) => (
+  return value.split('\\n').map((line, index) => (
     <span key={index}>
       {index > 0 && <br />}
       {renderInline(line, 'line-' + index + '-')}
@@ -83,79 +84,108 @@ function formatTooltip(value: string) {
 
 export default function TooltipText({ text, tooltip }: Props) {
   const [isOpen, setIsOpen] = useState(false)
-  const [position, setPosition] = useState({ left: 0, top: 0 })
+  const [position, setPosition] = useState({ left: 0, top: 0, maxWidth: 320 })
+  const [portalTarget, setPortalTarget] = useState<HTMLElement | null>(null)
   const triggerRef = useRef<HTMLSpanElement>(null)
   const bubbleRef = useRef<HTMLSpanElement>(null)
   const tooltipId = useId()
 
+  useEffect(() => {
+    setPortalTarget(document.body)
+  }, [])
+
   useLayoutEffect(() => {
-    if (!isOpen || !triggerRef.current || !bubbleRef.current) return
+    if (!isOpen || !portalTarget || !triggerRef.current || !bubbleRef.current) return
 
     const updatePosition = () => {
       if (!triggerRef.current || !bubbleRef.current) return
 
       const trigger = triggerRef.current.getBoundingClientRect()
       const bubble = bubbleRef.current.getBoundingClientRect()
+      const visualViewport = window.visualViewport
+      const viewportLeft = visualViewport?.offsetLeft ?? 0
+      const viewportTop = visualViewport?.offsetTop ?? 0
+      const viewportWidth = visualViewport?.width ?? window.innerWidth
+      const viewportHeight = visualViewport?.height ?? window.innerHeight
       const margin = 8
       const gap = 8
+      const maxWidth = Math.max(120, viewportWidth - margin * 2)
+      const leftEdge = viewportLeft + margin
+      const rightEdge = viewportLeft + viewportWidth - margin
+      const center = trigger.left + trigger.width / 2
       const left = Math.min(
-        Math.max(margin + bubble.width / 2, trigger.left + trigger.width / 2),
-        window.innerWidth - margin - bubble.width / 2,
+        Math.max(leftEdge + bubble.width / 2, center),
+        rightEdge - bubble.width / 2,
       )
-      const spaceAbove = trigger.top
-      const spaceBelow = window.innerHeight - trigger.bottom
+      const spaceAbove = trigger.top - viewportTop
+      const spaceBelow = viewportTop + viewportHeight - trigger.bottom
       const placeAbove = spaceAbove >= bubble.height + gap || spaceAbove >= spaceBelow
       const desiredTop = placeAbove
         ? trigger.top - bubble.height - gap
         : trigger.bottom + gap
       const top = Math.min(
-        Math.max(margin, desiredTop),
-        window.innerHeight - bubble.height - margin,
+        Math.max(viewportTop + margin, desiredTop),
+        viewportTop + viewportHeight - bubble.height - margin,
       )
 
-      setPosition({ left, top })
+      setPosition({ left, top, maxWidth })
     }
 
     updatePosition()
     window.addEventListener('resize', updatePosition)
     window.addEventListener('scroll', updatePosition, true)
+    window.visualViewport?.addEventListener('resize', updatePosition)
+    window.visualViewport?.addEventListener('scroll', updatePosition)
 
     return () => {
       window.removeEventListener('resize', updatePosition)
       window.removeEventListener('scroll', updatePosition, true)
+      window.visualViewport?.removeEventListener('resize', updatePosition)
+      window.visualViewport?.removeEventListener('scroll', updatePosition)
     }
-  }, [isOpen, tooltip])
+  }, [isOpen, portalTarget, tooltip])
 
   return (
-    <span
-      className={'payload-tooltip-text' + (isOpen ? ' is-open' : '')}
-      role="button"
-      tabIndex={0}
-      aria-describedby={tooltipId}
-      aria-expanded={isOpen}
-      onMouseEnter={() => setIsOpen(true)}
-      onMouseLeave={() => setIsOpen(false)}
-      onClick={() => setIsOpen((open) => !open)}
-      onBlur={() => setIsOpen(false)}
-      onKeyDown={(event) => {
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault()
-          setIsOpen((open) => !open)
-        }
-        if (event.key === 'Escape') setIsOpen(false)
-      }}
-      ref={triggerRef}
-    >
-      <span className="payload-tooltip-text__trigger">{text}</span>
+    <>
       <span
-        className="payload-tooltip-text__bubble"
-        id={tooltipId}
-        ref={bubbleRef}
-        role="tooltip"
-        style={{ left: position.left, top: position.top }}
+        className={'payload-tooltip-text' + (isOpen ? ' is-open' : '')}
+        role="button"
+        tabIndex={0}
+        aria-describedby={tooltipId}
+        aria-expanded={isOpen}
+        onMouseEnter={() => setIsOpen(true)}
+        onMouseLeave={() => setIsOpen(false)}
+        onClick={() => setIsOpen((open) => !open)}
+        onBlur={() => setIsOpen(false)}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault()
+            setIsOpen((open) => !open)
+          }
+          if (event.key === 'Escape') setIsOpen(false)
+        }}
+        ref={triggerRef}
       >
-        {formatTooltip(tooltip)}
+        <span className="payload-tooltip-text__trigger">{text}</span>
       </span>
-    </span>
+      {portalTarget &&
+        isOpen &&
+        createPortal(
+          <span
+            className="payload-tooltip-text__bubble is-open"
+            id={tooltipId}
+            ref={bubbleRef}
+            role="tooltip"
+            style={{
+              left: position.left,
+              top: position.top,
+              maxWidth: position.maxWidth,
+            }}
+          >
+            {formatTooltip(tooltip)}
+          </span>,
+          portalTarget,
+        )}
+    </>
   )
 }
