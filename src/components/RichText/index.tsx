@@ -129,14 +129,13 @@ const createJSXConverters = (enableMediaModal: boolean): JSXConvertersFunction<N
     const mimeType = typeof media.mimeType === 'string' ? media.mimeType : ''
     const isMp3 = mimeType === 'audio/mpeg' || filename.toLowerCase().endsWith('.mp3')
     const isMp4 = mimeType === 'video/mp4' || filename.toLowerCase().endsWith('.mp4')
-    const isPdf = mimeType === 'application/pdf' || filename.toLowerCase().endsWith('.pdf')
 
-    if (enableMediaModal && media.url && (isMp3 || isMp4 || isPdf)) {
+    if (enableMediaModal && media.url && (isMp3 || isMp4)) {
       return (
         <MediaLightbox
           src={getMediaUrl(media.url, media.updatedAt)}
-          filename={filename || (isMp3 ? 'Аудио MP3' : isMp4 ? 'Видео MP4' : 'Документ PDF')}
-          kind={isMp3 ? 'audio' : isMp4 ? 'video' : 'pdf'}
+          filename={filename || (isMp3 ? 'Аудио MP3' : 'Видео MP4')}
+          kind={isMp3 ? 'audio' : 'video'}
         />
       )
     }

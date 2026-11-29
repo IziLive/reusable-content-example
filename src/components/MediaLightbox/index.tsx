@@ -2,12 +2,11 @@
 
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import PDFViewer from '@/components/PDFViewer'
 
 type Props = {
   src: string
   filename: string
-  kind: 'audio' | 'video' | 'pdf'
+  kind: 'audio' | 'video'
 }
 
 export default function MediaLightbox({ src, filename, kind }: Props) {
@@ -35,14 +34,7 @@ export default function MediaLightbox({ src, filename, kind }: Props) {
     }
   }, [open])
 
-  const label = kind === 'audio' ? 'Аудио' : kind === 'video' ? 'Видео' : 'PDF'
-  const triggerLabel =
-    filename ||
-    (kind === 'audio'
-      ? 'Воспроизвести аудио'
-      : kind === 'video'
-        ? 'Открыть видео'
-        : 'Открыть PDF')
+  const label = kind === 'audio' ? 'Аудио' : 'Видео'
 
   return (
     <>
@@ -52,7 +44,7 @@ export default function MediaLightbox({ src, filename, kind }: Props) {
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
       >
-        {triggerLabel}
+        {filename || (kind === 'audio' ? 'Воспроизвести аудио' : 'Открыть видео')}
       </button>
 
       {open && portalTarget &&
@@ -63,7 +55,7 @@ export default function MediaLightbox({ src, filename, kind }: Props) {
             onClick={() => setOpen(false)}
           >
             <section
-              className={`payload-media-lightbox__dialog${kind === 'pdf' ? ' payload-media-lightbox__dialog--pdf' : ''}`}
+              className="payload-media-lightbox__dialog"
               role="dialog"
               aria-modal="true"
               aria-label={filename || label}
@@ -85,7 +77,7 @@ export default function MediaLightbox({ src, filename, kind }: Props) {
 
               {kind === 'audio' ? (
                 <audio className="payload-media-lightbox__audio" src={src} controls autoPlay />
-              ) : kind === 'video' ? (
+              ) : (
                 <video
                   className="payload-media-lightbox__video"
                   src={src}
@@ -94,8 +86,6 @@ export default function MediaLightbox({ src, filename, kind }: Props) {
                   playsInline
                   preload="metadata"
                 />
-              ) : (
-                <PDFViewer src={src} filename={filename} />
               )}
             </section>
           </div>,
