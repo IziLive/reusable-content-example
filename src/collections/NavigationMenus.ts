@@ -59,16 +59,18 @@ export const NavigationMenus: CollectionConfig = {
     afterChange: [
       ({ req: { context, payload } }) => {
         if (!context.disableRevalidate) {
-          payload.logger.info('Revalidating header after navigation menu change')
+          payload.logger.info('Revalidating header and footer after navigation menu change')
           revalidateTag('global_header', 'max')
+          revalidateTag('global_footer', 'max')
         }
       },
     ],
     afterDelete: [
       ({ req: { context, payload } }) => {
         if (!context.disableRevalidate) {
-          payload.logger.info('Revalidating header after navigation menu deletion')
+          payload.logger.info('Revalidating header and footer after navigation menu deletion')
           revalidateTag('global_header', 'max')
+          revalidateTag('global_footer', 'max')
         }
       },
     ],
