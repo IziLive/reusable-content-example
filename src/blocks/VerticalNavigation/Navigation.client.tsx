@@ -137,11 +137,11 @@ export const VerticalNavigationClient: React.FC<VerticalNavigationClientProps> =
   )
 
   return (
-    <section className="my-12 grid grid-cols-1 gap-6 md:grid-cols-[minmax(14rem,0.3fr)_minmax(0,1fr)] md:gap-8">
+    <section className="vertical-navigation my-12 grid grid-cols-1 gap-6 md:grid-cols-[minmax(14rem,0.3fr)_minmax(0,1fr)] md:gap-8">
       <nav aria-label="Навигация по разделам" className="min-w-0 md:border-r md:pr-6">
         {renderItems(items)}
       </nav>
-      <div className="min-w-0" aria-live="polite">
+      <div className="vertical-navigation__content min-w-0" aria-live="polite">
         {activeItem.content}
       </div>
     </section>
