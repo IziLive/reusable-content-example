@@ -4,7 +4,7 @@ import {
   LinkJSXConverter,
   RichText as ConvertRichText,
 } from '@payloadcms/richtext-lexical/react'
-import type { SerializedUploadNode } from '@payloadcms/richtext-lexical'
+import type { SerializedRelationshipNode, SerializedUploadNode } from '@payloadcms/richtext-lexical'
 import type { SerializedEditorState } from 'lexical'
 
 import LightboxImage from '@/components/LightboxImage'
@@ -48,6 +48,52 @@ const jsxConverters: JSXConvertersFunction<NodeTypes> = ({ defaultConverters }) 
         </aside>
       )
     },
+  },
+  relationship: ({ node }) => {
+    const relationshipNode = node as SerializedRelationshipNode
+    const relatedDocument = relationshipNode.value
+
+    // Relationship values are IDs when the document was not populated (depth: 0).
+    if (!relatedDocument || typeof relatedDocument !== 'object') {
+      return null
+    }
+
+    const document = relatedDocument as Record<string, unknown>
+    const title =
+      typeof document.title === 'string'
+        ? document.title
+        : typeof document.name === 'string'
+          ? document.name
+          : 'Связанный материал'
+    const description =
+      typeof document.excerpt === 'string'
+        ? document.excerpt
+        : typeof document.description === 'string'
+          ? document.description
+          : typeof (document.meta as Record<string, unknown> | undefined)?.description === 'string'
+            ? ((document.meta as Record<string, unknown>).description as string)
+            : ''
+    const slug = typeof document.slug === 'string' ? document.slug : ''
+    const href = relationshipNode.relationTo === 'pages' && slug ? `/${slug}` : null
+
+    const cardContent = (
+      <div className="payload-relationship-card__content">
+        <strong className="payload-relationship-card__title">{title}</strong>
+        {description && (
+          <p className="payload-relationship-card__description">{description}</p>
+        )}
+      </div>
+    )
+
+    return href ? (
+      <a className="payload-relationship-card" href={href}>
+        {cardContent}
+      </a>
+    ) : (
+      <div className="payload-relationship-card">
+        {cardContent}
+      </div>
+    )
   },
   upload: ({ node }) => {
     const uploadNode = node as SerializedUploadNode
