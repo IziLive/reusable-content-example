@@ -19,11 +19,12 @@ export class TooltipTextNode extends TextNode {
   }
 
   static clone(node: TooltipTextNode): TooltipTextNode {
-    return new TooltipTextNode(node.__text, node.__tooltip, node.__key)
-      .setFormat(node.getFormat())
-      .setDetail(node.getDetail())
-      .setMode(node.getMode())
-      .setStyle(node.getStyle())
+    const cloned = new TooltipTextNode(node.__text, node.__tooltip, node.__key)
+    cloned.__format = node.__format
+    cloned.__detail = node.__detail
+    cloned.__mode = node.__mode
+    cloned.__style = node.__style
+    return cloned
   }
 
   constructor(text: string, tooltip: string, key?: NodeKey) {
