@@ -1,6 +1,6 @@
 'use client'
 
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useId, useLayoutEffect, useRef, useState } from 'react'
 
 type Props = {
   text: string
@@ -23,7 +23,7 @@ function parseInline(value: string): InlinePart[] {
           : null
 
     if (!delimiter) {
-      const next = value.slice(index).search(/\\*|__/)
+      const next = value.slice(index).search(/\*|__/)
       if (next === -1) {
         parts.push(value.slice(index))
         break
@@ -64,8 +64,8 @@ function parseInline(value: string): InlinePart[] {
 function renderInline(value: string, keyPrefix = '') {
   return parseInline(value).map((part, index) => {
     if (typeof part === 'string') return part
-    const key = `${keyPrefix}${index}`
-    const children = renderInline(part.content, `${key}-`)
+    const key = keyPrefix + index
+    const children = renderInline(part.content, key + '-')
     if (part.type === 'bold') return <strong key={key}>{children}</strong>
     if (part.type === 'italic') return <em key={key}>{children}</em>
     return <u key={key}>{children}</u>
@@ -73,10 +73,10 @@ function renderInline(value: string, keyPrefix = '') {
 }
 
 function formatTooltip(value: string) {
-  return value.split('\\n').map((line, index) => (
+  return value.split('\n').map((line, index) => (
     <span key={index}>
       {index > 0 && <br />}
-      {renderInline(line, `line-${index}-`)}
+      {renderInline(line, 'line-' + index + '-')}
     </span>
   ))
 }
@@ -86,6 +86,7 @@ export default function TooltipText({ text, tooltip }: Props) {
   const [position, setPosition] = useState({ left: 0, top: 0 })
   const triggerRef = useRef<HTMLSpanElement>(null)
   const bubbleRef = useRef<HTMLSpanElement>(null)
+  const tooltipId = useId()
 
   useLayoutEffect(() => {
     if (!isOpen || !triggerRef.current || !bubbleRef.current) return
@@ -114,10 +115,10 @@ export default function TooltipText({ text, tooltip }: Props) {
 
   return (
     <span
-      className={`payload-tooltip-text${isOpen ? ' is-open' : ''}`}
+      className={'payload-tooltip-text' + (isOpen ? ' is-open' : '')}
       role="button"
       tabIndex={0}
-      aria-describedby="tooltip-description"
+      aria-describedby={tooltipId}
       aria-expanded={isOpen}
       onMouseEnter={() => setIsOpen(true)}
       onMouseLeave={() => setIsOpen(false)}
@@ -135,7 +136,7 @@ export default function TooltipText({ text, tooltip }: Props) {
       <span className="payload-tooltip-text__trigger">{text}</span>
       <span
         className="payload-tooltip-text__bubble"
-        id="tooltip-description"
+        id={tooltipId}
         ref={bubbleRef}
         role="tooltip"
         style={{ left: position.left, top: position.top }}
