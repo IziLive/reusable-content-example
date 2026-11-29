@@ -9,6 +9,8 @@ import type { SerializedTooltipTextNode } from '@/features/Tooltip/nodes/Tooltip
 import type { SerializedEditorState } from 'lexical'
 
 import LightboxImage from '@/components/LightboxImage'
+import MediaLightbox from '@/components/MediaLightbox'
+import { getMediaUrl } from '@/utilities/getMediaUrl'
 import TooltipText from './TooltipText'
 import { cn } from '@/utilities/ui'
 
@@ -23,7 +25,8 @@ const internalDocToHref = ({ linkNode }: { linkNode: SerializedLinkNode }) => {
   return `/${slug}`
 }
 
-const jsxConverters: JSXConvertersFunction<NodeTypes> = ({ defaultConverters }) => ({
+const createJSXConverters = (enableMediaModal: boolean): JSXConvertersFunction<NodeTypes> =>
+  ({ defaultConverters }) => ({
   ...defaultConverters,
   ...LinkJSXConverter({ internalDocToHref }),
   tooltipText: ({ node }) => (
@@ -122,10 +125,25 @@ const jsxConverters: JSXConvertersFunction<NodeTypes> = ({ defaultConverters }) 
           ? media.alt
           : ''
 
+    const filename = typeof media.filename === 'string' ? media.filename : ''
+    const mimeType = typeof media.mimeType === 'string' ? media.mimeType : ''
+    const isMp3 = mimeType === 'audio/mpeg' || /\\.mp3$/i.test(filename)
+    const isMp4 = mimeType === 'video/mp4' || /\\.mp4$/i.test(filename)
+
+    if (enableMediaModal && media.url && (isMp3 || isMp4)) {
+      return (
+        <MediaLightbox
+          src={getMediaUrl(media.url, media.updatedAt)}
+          filename={filename || (isMp3 ? 'Аудио MP3' : 'Видео MP4')}
+          kind={isMp3 ? 'audio' : 'video'}
+        />
+      )
+    }
+
     if (!media.mimeType?.startsWith('image/') || !media.url) {
       return media.url ? (
         <a href={media.url} rel="noopener noreferrer">
-          {media.filename || 'Скачать файл'}
+          {filename || 'Скачать файл'}
         </a>
       ) : null
     }
@@ -140,7 +158,7 @@ const jsxConverters: JSXConvertersFunction<NodeTypes> = ({ defaultConverters }) 
           ? (
               <ConvertRichText
                 data={captionData as SerializedEditorState}
-                converters={jsxConverters}
+                converters={createJSXConverters(enableMediaModal)}
               />
             )
           : null
@@ -165,13 +183,20 @@ type Props = {
   data: SerializedEditorState
   enableGutter?: boolean
   enableProse?: boolean
+  enableMediaModal?: boolean
 } & React.HTMLAttributes<HTMLDivElement>
 
 export default function RichText(props: Props) {
-  const { className, enableProse = true, enableGutter = true, ...rest } = props
+  const {
+    className,
+    enableProse = true,
+    enableGutter = true,
+    enableMediaModal = false,
+    ...rest
+  } = props
   return (
     <ConvertRichText
-      converters={jsxConverters}
+      converters={createJSXConverters(enableMediaModal)}
       className={cn(
         'payload-richtext',
         {
