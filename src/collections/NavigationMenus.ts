@@ -54,6 +54,7 @@ export const NavigationMenus: CollectionConfig = {
     useAsTitle: 'title',
     defaultColumns: ['title', 'updatedAt'],
     description: 'Menus used by the site header and footer.',
+    enableRichTextRelationship: false,
   },
   hooks: {
     afterChange: [
