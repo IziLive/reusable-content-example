@@ -5,8 +5,9 @@ import {
   type SerializedTextNode,
 } from '@payloadcms/richtext-lexical/lexical'
 
-export type SerializedTooltipTextNode = Omit<SerializedTextNode, 'type'> & {
+export type SerializedTooltipTextNode = Omit<SerializedTextNode, 'type' | 'version'> & {
   type: 'tooltipText'
+  version: number
   tooltip: string
 }
 
