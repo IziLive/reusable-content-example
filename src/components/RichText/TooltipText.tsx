@@ -91,26 +91,39 @@ export default function TooltipText({ text, tooltip }: Props) {
   useLayoutEffect(() => {
     if (!isOpen || !triggerRef.current || !bubbleRef.current) return
 
-    const trigger = triggerRef.current.getBoundingClientRect()
-    const bubble = bubbleRef.current.getBoundingClientRect()
-    const margin = 8
-    const gap = 8
-    const left = Math.min(
-      Math.max(margin + bubble.width / 2, trigger.left + trigger.width / 2),
-      window.innerWidth - margin - bubble.width / 2,
-    )
-    const spaceAbove = trigger.top
-    const spaceBelow = window.innerHeight - trigger.bottom
-    const placeAbove = spaceAbove >= bubble.height + gap || spaceAbove >= spaceBelow
-    const desiredTop = placeAbove
-      ? trigger.top - bubble.height - gap
-      : trigger.bottom + gap
-    const top = Math.min(
-      Math.max(margin, desiredTop),
-      window.innerHeight - bubble.height - margin,
-    )
+    const updatePosition = () => {
+      if (!triggerRef.current || !bubbleRef.current) return
 
-    setPosition({ left, top })
+      const trigger = triggerRef.current.getBoundingClientRect()
+      const bubble = bubbleRef.current.getBoundingClientRect()
+      const margin = 8
+      const gap = 8
+      const left = Math.min(
+        Math.max(margin + bubble.width / 2, trigger.left + trigger.width / 2),
+        window.innerWidth - margin - bubble.width / 2,
+      )
+      const spaceAbove = trigger.top
+      const spaceBelow = window.innerHeight - trigger.bottom
+      const placeAbove = spaceAbove >= bubble.height + gap || spaceAbove >= spaceBelow
+      const desiredTop = placeAbove
+        ? trigger.top - bubble.height - gap
+        : trigger.bottom + gap
+      const top = Math.min(
+        Math.max(margin, desiredTop),
+        window.innerHeight - bubble.height - margin,
+      )
+
+      setPosition({ left, top })
+    }
+
+    updatePosition()
+    window.addEventListener('resize', updatePosition)
+    window.addEventListener('scroll', updatePosition, true)
+
+    return () => {
+      window.removeEventListener('resize', updatePosition)
+      window.removeEventListener('scroll', updatePosition, true)
+    }
   }, [isOpen, tooltip])
 
   return (
