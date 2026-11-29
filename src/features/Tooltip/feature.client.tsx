@@ -10,7 +10,7 @@ import {
   toolbarFeatureButtonsGroupWithItems,
 } from '@payloadcms/richtext-lexical/client'
 
-import { $isTooltipTextNode } from './nodes/TooltipTextNode'
+import { $isTooltipTextNode, TooltipTextNode } from './nodes/TooltipTextNode'
 import { APPLY_TOOLTIP_COMMAND, TooltipPlugin } from './plugin'
 
 function TooltipIcon() {
@@ -22,10 +22,7 @@ function TooltipIcon() {
 }
 
 export const TooltipFeatureClient = createClientFeature({
-  nodes: [
-    // The custom node is shared with the server feature.
-    (await import('./nodes/TooltipTextNode')).TooltipTextNode,
-  ],
+  nodes: [TooltipTextNode],
   plugins: [
     {
       Component: TooltipPlugin,
