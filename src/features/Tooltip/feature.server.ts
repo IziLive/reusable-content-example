@@ -4,7 +4,7 @@ import { TooltipTextNode } from './nodes/TooltipTextNode'
 
 export const TooltipFeature = createServerFeature({
   feature: {
-    ClientFeature: './feature.client#TooltipFeatureClient',
+    ClientFeature: './features/Tooltip/feature.client#TooltipFeatureClient',
     nodes: [
       createNode({
         jsonSchema: () => ({
