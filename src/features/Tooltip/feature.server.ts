@@ -19,7 +19,7 @@ export const TooltipFeature = createServerFeature({
             style: { type: 'string' },
             tooltip: { type: 'string' },
           },
-          required: ['type', 'text', 'tooltip'],
+          required: ['type', 'version', 'text', 'tooltip'],
         }),
         node: TooltipTextNode,
       }),
