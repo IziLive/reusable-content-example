@@ -1,5 +1,7 @@
 import type { Block } from 'payload'
 
+import { TooltipFeature } from '@/features/Tooltip/feature.server'
+
 import {
   AlignFeature,
   BlocksFeature,
@@ -62,6 +64,7 @@ export const Content: Block = {
             ...defaultFeatures,
             ...rootFeatures,
             RelationshipFeature(),
+            TooltipFeature(),
             AlignFeature(),
             HeadingFeature({ enabledHeadingSizes: ['h2', 'h3', 'h4'] }),
             BlocksFeature({
