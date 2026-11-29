@@ -1,14 +1,18 @@
-import { cn } from '@/utilities/ui'
 import React from 'react'
 import RichText from '@/components/RichText'
 
 import type { ContentBlock as ContentBlockProps } from '@/payload-types'
 
-export const ContentBlock: React.FC<ContentBlockProps> = (props) => {
-  const { richText } = props
+interface ContentBlockComponentProps extends ContentBlockProps {
+  disableInnerContainer?: boolean
+}
 
+export const ContentBlock: React.FC<ContentBlockComponentProps> = ({
+  richText,
+  disableInnerContainer = false,
+}) => {
   return (
-    <div className="container my-16">
+    <div className={disableInnerContainer ? undefined : 'container my-16'}>
       {richText && <RichText data={richText} enableGutter={false} enableMediaModal />}
     </div>
   )

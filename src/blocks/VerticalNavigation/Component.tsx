@@ -25,7 +25,10 @@ const renderSection = (section: SectionData, index: number): VerticalNavigationE
   label: section.label || 'Без названия',
   anchor: section.anchor || `section-${index + 1}`,
   content: section.content?.length ? (
-    <RenderBlocks blocks={section.content as Page['layout'][number][]} />
+    <RenderBlocks
+      blocks={section.content as Page['layout'][number][]}
+      disableInnerContainer
+    />
   ) : null,
   children: (section.children || []).map((child, childIndex) =>
     renderSection(child, childIndex),
