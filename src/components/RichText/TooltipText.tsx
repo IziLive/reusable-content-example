@@ -7,6 +7,36 @@ type Props = {
   tooltip: string
 }
 
+function formatInline(value: string) {
+  const pattern = /(\*\*[^*]+\*\*|__[^_]+__|\*[^*]+\*)/g
+  const parts = value.split(pattern)
+
+  return parts.map((part, index) => {
+    if (part.startsWith('**') && part.endsWith('**')) {
+      return <strong key={index}>{part.slice(2, -2)}</strong>
+    }
+
+    if (part.startsWith('__') && part.endsWith('__')) {
+      return <u key={index}>{part.slice(2, -2)}</u>
+    }
+
+    if (part.startsWith('*') && part.endsWith('*')) {
+      return <em key={index}>{part.slice(1, -1)}</em>
+    }
+
+    return part
+  })
+}
+
+function formatTooltip(value: string) {
+  return value.split('\n').map((line, index) => (
+    <span key={index}>
+      {index > 0 && <br />}
+      {formatInline(line)}
+    </span>
+  ))
+}
+
 export default function TooltipText({ text, tooltip }: Props) {
   const [isOpen, setIsOpen] = useState(false)
   const tooltipId = useId()
@@ -33,7 +63,7 @@ export default function TooltipText({ text, tooltip }: Props) {
     >
       <span className="payload-tooltip-text__trigger">{text}</span>
       <span className="payload-tooltip-text__bubble" id={tooltipId} role="tooltip">
-        {tooltip}
+        {formatTooltip(tooltip)}
       </span>
     </span>
   )
