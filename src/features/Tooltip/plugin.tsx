@@ -6,6 +6,7 @@ import type { PluginComponent } from '@payloadcms/richtext-lexical'
 import {
   $createTextNode,
   $getNodeByKey,
+  $isTextNode,
   COMMAND_PRIORITY_EDITOR,
   createCommand,
 } from '@payloadcms/richtext-lexical/lexical'
@@ -143,14 +144,11 @@ export const TooltipPlugin: PluginComponent = () => {
         for (const range of ranges) {
           const node = $getNodeByKey(range.key)
 
-          if (!$isTooltipTextNode(node) && !(node && 'getTextContentSize' in node)) {
-            continue
-          }
-          if (!node || typeof (node as TextNode).getTextContentSize !== 'function') {
+          if (!$isTextNode(node)) {
             continue
           }
 
-          const textNode = node as TextNode
+          const textNode = node
           const textLength = textNode.getTextContentSize()
           const start = Math.max(0, Math.min(range.start, textLength))
           const end = Math.max(start, Math.min(range.end, textLength))
