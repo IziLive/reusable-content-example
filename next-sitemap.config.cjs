@@ -1,16 +1,32 @@
 const configuredSiteURL = process.env.NEXT_PUBLIC_SERVER_URL
 const vercelProductionURL = process.env.VERCEL_PROJECT_PRODUCTION_URL
 
-if (configuredSiteURL === undefined && vercelProductionURL === undefined) {
-  throw new Error('Set NEXT_PUBLIC_SERVER_URL or VERCEL_PROJECT_PRODUCTION_URL to generate sitemaps')
-}
+const configuredSiteURLIsLocal = (() => {
+  if (configuredSiteURL === undefined) return false
 
-const siteURLFromVercel = configuredSiteURL === undefined
-const rawSiteURL = siteURLFromVercel
-  ? /^[a-z][a-z\d+.-]*:\/\//i.test(vercelProductionURL)
-    ? vercelProductionURL
-    : `https://${vercelProductionURL}`
-  : configuredSiteURL
+  try {
+    const hostname = new URL(configuredSiteURL).hostname.toLowerCase().replace(/^\\[|\\]$/g, '')
+    return (
+      hostname === 'localhost' ||
+      hostname.endsWith('.localhost') ||
+      hostname === '127.0.0.1' ||
+      hostname === '::1'
+    )
+  } catch {
+    return false
+  }
+})()
+
+const siteURLFromVercel =
+  (configuredSiteURL === undefined || configuredSiteURLIsLocal) && vercelProductionURL !== undefined
+const rawSiteURL =
+  configuredSiteURL === undefined || configuredSiteURLIsLocal
+    ? siteURLFromVercel
+      ? /^[a-z][a-z\\d+.-]*:\/\//i.test(vercelProductionURL)
+        ? vercelProductionURL
+        : `https://${vercelProductionURL}`
+      : 'https://payload.nonventra.space'
+    : configuredSiteURL
 
 let parsedSiteURL
 

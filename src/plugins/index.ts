@@ -35,6 +35,9 @@ export const plugins: Plugin[] = [
   redirectsPlugin({
     collections: ['pages'],
     overrides: {
+      admin: {
+        enableRichTextRelationship: false,
+      },
       hooks: {
         afterChange: [revalidateRedirects],
         afterDelete: [revalidateRedirectsAfterDelete],

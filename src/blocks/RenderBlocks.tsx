@@ -5,11 +5,13 @@ import type { Page } from '@/payload-types'
 import { ContentBlock } from '@/blocks/Content/Component'
 import { FormBlock } from '@/blocks/FormBlock/Component'
 import { ReusableContentBlock } from '@/blocks/ReusableContent/Component'
+import { VerticalNavigationBlock } from '@/blocks/VerticalNavigation/Component'
 
 const blockComponents = {
   content: ContentBlock,
   formBlock: FormBlock,
   reusableContent: ReusableContentBlock,
+  verticalNavigation: VerticalNavigationBlock,
 }
 
 export const RenderBlocks: React.FC<{

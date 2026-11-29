@@ -10,6 +10,14 @@ export const Footer: GlobalConfig = {
   },
   fields: [
     {
+      name: 'menu',
+      type: 'relationship',
+      relationTo: 'navigation-menus',
+      admin: {
+        description: 'Select the navigation menu displayed in the footer.',
+      },
+    },
+    {
       name: 'navItems',
       type: 'array',
       fields: [

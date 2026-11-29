@@ -14,6 +14,7 @@ export const Users: CollectionConfig = {
   admin: {
     defaultColumns: ['name', 'email'],
     useAsTitle: 'name',
+    enableRichTextRelationship: false,
   },
   auth: true,
   fields: [

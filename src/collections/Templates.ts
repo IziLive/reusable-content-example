@@ -46,6 +46,7 @@ export const Templates: CollectionConfig = {
   },
   admin: {
     useAsTitle: 'title',
+    enableRichTextRelationship: false,
   },
   fields: [
     {

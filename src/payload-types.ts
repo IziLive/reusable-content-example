@@ -139,74 +139,110 @@ export type SupportedTimezones =
   | 'Pacific/Fiji';
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LexicalNodes_17BFECDB".
+ * via the `definition` "LexicalNodes_E9C3351B".
  */
-export type LexicalNodes_17BFECDB =
+export type LexicalNodes_E9C3351B =
   | SerializedTextNode
   | SerializedTabNode
   | SerializedLineBreakNode
-  | SerializedParagraphNode<LexicalNodes_17BFECDB>
-  | SerializedHeadingNode<LexicalNodes_17BFECDB, 'h1' | 'h2' | 'h3' | 'h4'>
-  | SerializedAutoLinkNode<LexicalNodes_17BFECDB, LexicalLinkFields>
-  | SerializedLinkNode<LexicalNodes_17BFECDB, LexicalLinkFields>;
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LexicalNodes_9665EBFB".
- */
-export type LexicalNodes_9665EBFB =
-  | SerializedTextNode
-  | SerializedTabNode
-  | SerializedLineBreakNode
-  | SerializedParagraphNode<LexicalNodes_9665EBFB>
+  | SerializedParagraphNode<LexicalNodes_E9C3351B>
+  | SerializedHeadingNode<LexicalNodes_E9C3351B, 'h1' | 'h2' | 'h3' | 'h4'>
+  | SerializedAutoLinkNode<LexicalNodes_E9C3351B, LexicalLinkFields>
+  | SerializedLinkNode<LexicalNodes_E9C3351B, LexicalLinkFields>
   | SerializedUploadNode<'media', LexicalUploadFields_277D1FDE>
-  | SerializedTableNode<LexicalNodes_9665EBFB>
-  | SerializedTableCellNode<LexicalNodes_9665EBFB>
-  | SerializedTableRowNode<LexicalNodes_9665EBFB>
-  | SerializedBlockNode<InfoCallout>
-  | SerializedHeadingNode<LexicalNodes_9665EBFB, 'h2' | 'h3' | 'h4'>
-  | SerializedAutoLinkNode<LexicalNodes_9665EBFB, LexicalLinkFields>
-  | SerializedLinkNode<LexicalNodes_9665EBFB, LexicalLinkFields>
-  | SerializedHorizontalRuleNode
-  | SerializedQuoteNode<LexicalNodes_9665EBFB>
   | SerializedRelationshipNode<
       | 'pages'
-      | 'folders'
       | 'categories'
-      | 'navigation-menus'
-      | 'users'
-      | 'templates'
-      | 'redirects'
+      | 'payload-kv'
+      | 'payload-jobs'
+      | 'payload-locked-documents'
+      | 'payload-preferences'
+      | 'payload-migrations'
+    >;
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LexicalNodes_6E328C58".
+ */
+export type LexicalNodes_6E328C58 =
+  | SerializedTextNode
+  | SerializedTabNode
+  | SerializedLineBreakNode
+  | SerializedParagraphNode<LexicalNodes_6E328C58>
+  | SerializedUploadNode<'media', LexicalUploadFields_277D1FDE>
+  | SerializedTableNode<LexicalNodes_6E328C58>
+  | SerializedTableCellNode<LexicalNodes_6E328C58>
+  | SerializedTableRowNode<LexicalNodes_6E328C58>
+  | SerializedBlockNode<InfoCallout>
+  | SerializedHeadingNode<LexicalNodes_6E328C58, 'h2' | 'h3' | 'h4'>
+  | {
+      type: 'tooltipText';
+      version: number;
+      text: string;
+      format?: number;
+      detail?: number;
+      mode?: 'normal' | 'token' | 'segmented';
+      style?: string;
+      tooltip: string;
+      [k: string]: unknown;
+    }
+  | SerializedRelationshipNode<
+      | 'pages'
+      | 'categories'
       | 'payload-kv'
       | 'payload-jobs'
       | 'payload-locked-documents'
       | 'payload-preferences'
       | 'payload-migrations'
     >
-  | SerializedListNode<LexicalNodes_9665EBFB>
-  | SerializedListItemNode<LexicalNodes_9665EBFB>;
+  | SerializedAutoLinkNode<LexicalNodes_6E328C58, LexicalLinkFields>
+  | SerializedLinkNode<LexicalNodes_6E328C58, LexicalLinkFields>
+  | SerializedHorizontalRuleNode
+  | SerializedQuoteNode<LexicalNodes_6E328C58>
+  | SerializedListNode<LexicalNodes_6E328C58>
+  | SerializedListItemNode<LexicalNodes_6E328C58>;
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LexicalNodes_556A39AF".
+ * via the `definition` "LexicalNodes_0CA19465".
  */
-export type LexicalNodes_556A39AF =
+export type LexicalNodes_0CA19465 =
   | SerializedTextNode
   | SerializedTabNode
   | SerializedLineBreakNode
-  | SerializedParagraphNode<LexicalNodes_556A39AF>
-  | SerializedHeadingNode<LexicalNodes_556A39AF, 'h2' | 'h3' | 'h4'>
-  | SerializedAutoLinkNode<LexicalNodes_556A39AF, LexicalLinkFields>
-  | SerializedLinkNode<LexicalNodes_556A39AF, LexicalLinkFields>;
+  | SerializedParagraphNode<LexicalNodes_0CA19465>
+  | SerializedHeadingNode<LexicalNodes_0CA19465, 'h2' | 'h3' | 'h4'>
+  | SerializedAutoLinkNode<LexicalNodes_0CA19465, LexicalLinkFields>
+  | SerializedLinkNode<LexicalNodes_0CA19465, LexicalLinkFields>
+  | SerializedUploadNode<'media', LexicalUploadFields_277D1FDE>
+  | SerializedRelationshipNode<
+      | 'pages'
+      | 'categories'
+      | 'payload-kv'
+      | 'payload-jobs'
+      | 'payload-locked-documents'
+      | 'payload-preferences'
+      | 'payload-migrations'
+    >;
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LexicalNodes_AD327369".
+ * via the `definition` "LexicalNodes_DB587D28".
  */
-export type LexicalNodes_AD327369 =
+export type LexicalNodes_DB587D28 =
   | SerializedTextNode
   | SerializedTabNode
   | SerializedLineBreakNode
-  | SerializedParagraphNode<LexicalNodes_AD327369>
-  | SerializedAutoLinkNode<LexicalNodes_AD327369, LexicalLinkFields>
-  | SerializedLinkNode<LexicalNodes_AD327369, LexicalLinkFields>;
+  | SerializedParagraphNode<LexicalNodes_DB587D28>
+  | SerializedAutoLinkNode<LexicalNodes_DB587D28, LexicalLinkFields>
+  | SerializedLinkNode<LexicalNodes_DB587D28, LexicalLinkFields>
+  | SerializedUploadNode<'media', LexicalUploadFields_277D1FDE>
+  | SerializedRelationshipNode<
+      | 'pages'
+      | 'categories'
+      | 'payload-kv'
+      | 'payload-jobs'
+      | 'payload-locked-documents'
+      | 'payload-preferences'
+      | 'payload-migrations'
+    >;
 /**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "LexicalNodes_3DE324E4".
@@ -325,7 +361,7 @@ export interface Page {
   title: string;
   hero: {
     type: 'none' | 'highImpact' | 'mediumImpact' | 'lowImpact';
-    richText?: LexicalRichText<LexicalNodes_17BFECDB> | null;
+    richText?: LexicalRichText<LexicalNodes_E9C3351B> | null;
     links?:
       | {
           link: {
@@ -347,7 +383,7 @@ export interface Page {
       | null;
     media?: (string | null) | Media;
   };
-  layout: (ContentBlock | FormBlock | ReusableContentBlock)[];
+  layout: (ContentBlock | FormBlock | ReusableContentBlock | VerticalNavigationBlock)[];
   listing?: {
     /**
      * Select the categories this page belongs to.
@@ -579,7 +615,7 @@ export interface User {
  * via the `definition` "ContentBlock".
  */
 export interface ContentBlock {
-  richText?: LexicalRichText<LexicalNodes_9665EBFB> | null;
+  richText?: LexicalRichText<LexicalNodes_6E328C58> | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'content';
@@ -591,7 +627,7 @@ export interface ContentBlock {
 export interface FormBlock {
   form: string | Form;
   enableIntro?: boolean | null;
-  introContent?: LexicalRichText<LexicalNodes_556A39AF> | null;
+  introContent?: LexicalRichText<LexicalNodes_0CA19465> | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'formBlock';
@@ -606,7 +642,7 @@ export interface Form {
   fields?: (Checkbox | Country | Email | Message | Number | Select | State | Text | Textarea)[] | null;
   submitButtonLabel?: string | null;
   confirmationType?: ('message' | 'redirect') | null;
-  confirmationMessage?: LexicalRichText<LexicalNodes_17BFECDB>;
+  confirmationMessage?: LexicalRichText<LexicalNodes_E9C3351B>;
   redirect?: {
     url: string;
   };
@@ -618,7 +654,7 @@ export interface Form {
         replyTo?: string | null;
         emailFrom?: string | null;
         subject: string;
-        message?: LexicalRichText<LexicalNodes_AD327369> | null;
+        message?: LexicalRichText<LexicalNodes_DB587D28> | null;
         id?: string | null;
       }[]
     | null;
@@ -678,7 +714,7 @@ export interface Email {
  * via the `definition` "Message".
  */
 export interface Message {
-  message?: LexicalRichText<LexicalNodes_AD327369> | null;
+  message?: LexicalRichText<LexicalNodes_DB587D28> | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'message';
@@ -790,6 +826,47 @@ export interface Template {
   } | null;
   updatedAt: string;
   createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "VerticalNavigationBlock".
+ */
+export interface VerticalNavigationBlock {
+  items?:
+    | {
+        label: string;
+        /**
+         * Уникальный идентификатор для ссылки, например engine-cooling.
+         */
+        anchor: string;
+        /**
+         * Содержимое, которое будет показано при выборе этого пункта.
+         */
+        content?: (ContentBlock | FormBlock | ReusableContentBlock)[] | null;
+        children?:
+          | {
+              label: string;
+              /**
+               * Уникальный идентификатор для ссылки, например engine-cooling.
+               */
+              anchor: string;
+              /**
+               * Содержимое, которое будет показано при выборе этого пункта.
+               */
+              content?: (ContentBlock | FormBlock | ReusableContentBlock)[] | null;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Идентификатор раздела из поля «Идентификатор ссылки».
+   */
+  defaultActive?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'verticalNavigation';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1239,6 +1316,7 @@ export interface PagesSelect<T extends boolean = true> {
         content?: T | ContentBlockSelect<T>;
         formBlock?: T | FormBlockSelect<T>;
         reusableContent?: T | ReusableContentBlockSelect<T>;
+        verticalNavigation?: T | VerticalNavigationBlockSelect<T>;
       };
   listing?:
     | T
@@ -1294,6 +1372,43 @@ export interface ReusableContentBlockSelect<T extends boolean = true> {
     | {
         content?: T | ContentBlockSelect<T>;
       };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "VerticalNavigationBlock_select".
+ */
+export interface VerticalNavigationBlockSelect<T extends boolean = true> {
+  items?:
+    | T
+    | {
+        label?: T;
+        anchor?: T;
+        content?:
+          | T
+          | {
+              content?: T | ContentBlockSelect<T>;
+              formBlock?: T | FormBlockSelect<T>;
+              reusableContent?: T | ReusableContentBlockSelect<T>;
+            };
+        children?:
+          | T
+          | {
+              label?: T;
+              anchor?: T;
+              content?:
+                | T
+                | {
+                    content?: T | ContentBlockSelect<T>;
+                    formBlock?: T | FormBlockSelect<T>;
+                    reusableContent?: T | ReusableContentBlockSelect<T>;
+                  };
+              id?: T;
+            };
+        id?: T;
+      };
+  defaultActive?: T;
   id?: T;
   blockName?: T;
 }
@@ -1878,6 +1993,10 @@ export interface Header {
  */
 export interface Footer {
   id: string;
+  /**
+   * Select the navigation menu displayed in the footer.
+   */
+  menu?: (string | null) | NavigationMenu;
   navItems?:
     | {
         link: {
@@ -1953,6 +2072,7 @@ export interface HeaderSelect<T extends boolean = true> {
  * via the `definition` "footer_select".
  */
 export interface FooterSelect<T extends boolean = true> {
+  menu?: T;
   navItems?:
     | T
     | {
@@ -2198,19 +2318,6 @@ export interface SerializedAutoLinkNode<TChildren, TFields = LexicalLinkFields> 
   fields: TFields;
 }
 
-/** Shape of a Lexical `richText` field. */
-export interface LexicalRichText<TNode> {
-  root: {
-    children: TNode[];
-    direction: LexicalElementDirection;
-    format: LexicalElementFormat;
-    indent: number;
-    type: 'root';
-    /** @deprecated Ignored when loading. Typed as required only to match Lexical's types: rich text sent through the API, CLI or MCP may not contain it. */
-    version: number;
-  };
-}
-
 export type SerializedUploadNode<TSlugs extends keyof Config['collections'], TFields = { [k: string]: unknown }> = {
   type: 'upload';
   format: LexicalElementFormat;
@@ -2224,6 +2331,31 @@ export type SerializedUploadNode<TSlugs extends keyof Config['collections'], TFi
     value: Config['collections'][TSlug]['id'] | Config['collections'][TSlug];
   };
 }[TSlugs];
+
+export type SerializedRelationshipNode<TSlugs extends keyof Config['collections']> = {
+  type: 'relationship';
+  format: LexicalElementFormat;
+  /** @deprecated Ignored when loading. Typed as required only to match Lexical's types: rich text sent through the API, CLI or MCP may not contain it. */
+  version: number;
+} & {
+  [TSlug in TSlugs]: {
+    relationTo: TSlug;
+    value: Config['collections'][TSlug]['id'] | Config['collections'][TSlug];
+  };
+}[TSlugs];
+
+/** Shape of a Lexical `richText` field. */
+export interface LexicalRichText<TNode> {
+  root: {
+    children: TNode[];
+    direction: LexicalElementDirection;
+    format: LexicalElementFormat;
+    indent: number;
+    type: 'root';
+    /** @deprecated Ignored when loading. Typed as required only to match Lexical's types: rich text sent through the API, CLI or MCP may not contain it. */
+    version: number;
+  };
+}
 
 export interface SerializedTableNode<TChildren> extends SerializedLexicalElementBase<TChildren> {
   type: 'table';
@@ -2269,18 +2401,6 @@ export interface SerializedHorizontalRuleNode {
 export interface SerializedQuoteNode<TChildren> extends SerializedLexicalElementBase<TChildren> {
   type: 'quote';
 }
-
-export type SerializedRelationshipNode<TSlugs extends keyof Config['collections']> = {
-  type: 'relationship';
-  format: LexicalElementFormat;
-  /** @deprecated Ignored when loading. Typed as required only to match Lexical's types: rich text sent through the API, CLI or MCP may not contain it. */
-  version: number;
-} & {
-  [TSlug in TSlugs]: {
-    relationTo: TSlug;
-    value: Config['collections'][TSlug]['id'] | Config['collections'][TSlug];
-  };
-}[TSlugs];
 
 export interface SerializedListNode<TChildren> extends SerializedLexicalElementBase<TChildren> {
   type: 'list';

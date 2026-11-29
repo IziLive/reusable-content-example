@@ -4,13 +4,17 @@ import {
   LinkJSXConverter,
   RichText as ConvertRichText,
 } from '@payloadcms/richtext-lexical/react'
-import type { SerializedUploadNode } from '@payloadcms/richtext-lexical'
+import type { SerializedRelationshipNode, SerializedUploadNode } from '@payloadcms/richtext-lexical'
+import type { SerializedTooltipTextNode } from '@/features/Tooltip/nodes/TooltipTextNode'
 import type { SerializedEditorState } from 'lexical'
 
 import LightboxImage from '@/components/LightboxImage'
+import MediaLightbox from '@/components/MediaLightbox'
+import { getMediaUrl } from '@/utilities/getMediaUrl'
+import TooltipText from './TooltipText'
 import { cn } from '@/utilities/ui'
 
-type NodeTypes = DefaultNodeTypes | SerializedBlockNode<any>
+type NodeTypes = DefaultNodeTypes | SerializedBlockNode<any> | SerializedTooltipTextNode
 
 const internalDocToHref = ({ linkNode }: { linkNode: SerializedLinkNode }) => {
   const { value } = linkNode.fields.doc!
@@ -21,9 +25,13 @@ const internalDocToHref = ({ linkNode }: { linkNode: SerializedLinkNode }) => {
   return `/${slug}`
 }
 
-const jsxConverters: JSXConvertersFunction<NodeTypes> = ({ defaultConverters }) => ({
+const createJSXConverters = (enableMediaModal: boolean): JSXConvertersFunction<NodeTypes> =>
+  ({ defaultConverters }) => ({
   ...defaultConverters,
   ...LinkJSXConverter({ internalDocToHref }),
+  tooltipText: ({ node }) => (
+    <TooltipText text={node.text} tooltip={node.tooltip} />
+  ),
   blocks: {
     infoCallout: ({ node }: { node: any }) => {
       const style = (['info', 'warning', 'error', 'success'] as const).find(
@@ -49,6 +57,59 @@ const jsxConverters: JSXConvertersFunction<NodeTypes> = ({ defaultConverters }) 
       )
     },
   },
+  relationship: ({ node }) => {
+    const relationshipNode = node as SerializedRelationshipNode
+    const relatedDocument = relationshipNode.value
+
+    // Relationship values are IDs when the document was not populated (depth: 0).
+    if (!relatedDocument || typeof relatedDocument !== 'object') {
+      return null
+    }
+
+    const document = relatedDocument as unknown as Record<string, unknown>
+    const title =
+      typeof document.title === 'string'
+        ? document.title
+        : typeof document.name === 'string'
+          ? document.name
+          : 'Связанный материал'
+    const listing = document.listing as Record<string, unknown> | undefined
+    const meta = document.meta as Record<string, unknown> | undefined
+    const description =
+      typeof listing?.excerpt === 'string'
+        ? listing.excerpt
+        : typeof document.description === 'string'
+          ? document.description
+          : typeof meta?.description === 'string'
+            ? meta.description
+            : ''
+    const slug = typeof document.slug === 'string' ? document.slug : ''
+    const href =
+      relationshipNode.relationTo === 'pages' && slug
+        ? `/${slug}`
+        : relationshipNode.relationTo === 'categories' && slug
+          ? `/category/${slug}`
+          : null
+
+    const cardContent = (
+      <div className="payload-relationship-card__content">
+        <strong className="payload-relationship-card__title">{title}</strong>
+        {description && (
+          <p className="payload-relationship-card__description">{description}</p>
+        )}
+      </div>
+    )
+
+    return href ? (
+      <a className="payload-relationship-card" href={href}>
+        {cardContent}
+      </a>
+    ) : (
+      <div className="payload-relationship-card">
+        {cardContent}
+      </div>
+    )
+  },
   upload: ({ node }) => {
     const uploadNode = node as SerializedUploadNode
 
@@ -64,10 +125,25 @@ const jsxConverters: JSXConvertersFunction<NodeTypes> = ({ defaultConverters }) 
           ? media.alt
           : ''
 
+    const filename = typeof media.filename === 'string' ? media.filename : ''
+    const mimeType = typeof media.mimeType === 'string' ? media.mimeType : ''
+    const isMp3 = mimeType === 'audio/mpeg' || filename.toLowerCase().endsWith('.mp3')
+    const isMp4 = mimeType === 'video/mp4' || filename.toLowerCase().endsWith('.mp4')
+
+    if (enableMediaModal && media.url && (isMp3 || isMp4)) {
+      return (
+        <MediaLightbox
+          src={getMediaUrl(media.url, media.updatedAt)}
+          filename={filename || (isMp3 ? 'Аудио MP3' : 'Видео MP4')}
+          kind={isMp3 ? 'audio' : 'video'}
+        />
+      )
+    }
+
     if (!media.mimeType?.startsWith('image/') || !media.url) {
       return media.url ? (
         <a href={media.url} rel="noopener noreferrer">
-          {media.filename || 'Скачать файл'}
+          {filename || 'Скачать файл'}
         </a>
       ) : null
     }
@@ -82,7 +158,7 @@ const jsxConverters: JSXConvertersFunction<NodeTypes> = ({ defaultConverters }) 
           ? (
               <ConvertRichText
                 data={captionData as SerializedEditorState}
-                converters={jsxConverters}
+                converters={createJSXConverters(enableMediaModal)}
               />
             )
           : null
@@ -107,13 +183,20 @@ type Props = {
   data: SerializedEditorState
   enableGutter?: boolean
   enableProse?: boolean
+  enableMediaModal?: boolean
 } & React.HTMLAttributes<HTMLDivElement>
 
 export default function RichText(props: Props) {
-  const { className, enableProse = true, enableGutter = true, ...rest } = props
+  const {
+    className,
+    enableProse = true,
+    enableGutter = true,
+    enableMediaModal = false,
+    ...rest
+  } = props
   return (
     <ConvertRichText
-      converters={jsxConverters}
+      converters={createJSXConverters(enableMediaModal)}
       className={cn(
         'payload-richtext',
         {

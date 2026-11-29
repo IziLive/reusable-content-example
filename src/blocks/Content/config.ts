@@ -1,5 +1,7 @@
 import type { Block } from 'payload'
 
+import { TooltipFeature } from '@/features/Tooltip/feature.server'
+
 import {
   AlignFeature,
   BlocksFeature,
@@ -8,6 +10,7 @@ import {
   HeadingFeature,
   InlineToolbarFeature,
   UploadFeature,
+  RelationshipFeature,
   lexicalEditor,
 } from '@payloadcms/richtext-lexical'
 
@@ -60,6 +63,8 @@ export const Content: Block = {
           return [
             ...defaultFeatures,
             ...rootFeatures,
+            RelationshipFeature(),
+            TooltipFeature(),
             AlignFeature(),
             HeadingFeature({ enabledHeadingSizes: ['h2', 'h3', 'h4'] }),
             BlocksFeature({

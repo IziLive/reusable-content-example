@@ -7,6 +7,7 @@ export const Folders: CollectionConfig = {
   folders: true,
   admin: {
     useAsTitle: 'name',
+    enableRichTextRelationship: false,
   },
   access: {
     create: authenticated,

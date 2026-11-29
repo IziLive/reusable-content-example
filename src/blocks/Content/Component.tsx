@@ -9,7 +9,7 @@ export const ContentBlock: React.FC<ContentBlockProps> = (props) => {
 
   return (
     <div className="container my-16">
-      {richText && <RichText data={richText} enableGutter={false} />}
+      {richText && <RichText data={richText} enableGutter={false} enableMediaModal />}
     </div>
   )
 }

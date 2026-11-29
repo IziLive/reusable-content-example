@@ -5,6 +5,7 @@ import { authenticatedOrPublished } from '../../access/authenticatedOrPublished'
 import { Content } from '../../blocks/Content/config'
 import { FormBlock } from '@/blocks/FormBlock/config'
 import { ReusableContent } from '@/blocks/ReusableContent/config'
+import { VerticalNavigation } from '@/blocks/VerticalNavigation/config'
 import { hero } from '@/heros/config'
 import { populatePublishedAt } from '../../hooks/populatePublishedAt'
 import { generatePreviewPath } from '../../utilities/generatePreviewPath'
@@ -32,6 +33,12 @@ export const Pages: CollectionConfig<'pages'> = {
   defaultPopulate: {
     title: true,
     slug: true,
+    listing: {
+      excerpt: true,
+    },
+    meta: {
+      description: true,
+    },
   },
   admin: {
     defaultColumns: ['title', 'slug', 'updatedAt'],
@@ -69,7 +76,7 @@ export const Pages: CollectionConfig<'pages'> = {
             {
               name: 'layout',
               type: 'blocks',
-              blocks: [Content, FormBlock, ReusableContent],
+              blocks: [Content, FormBlock, ReusableContent, VerticalNavigation],
               required: true,
               admin: {
                 initCollapsed: true,
