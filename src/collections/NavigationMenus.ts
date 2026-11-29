@@ -2,6 +2,8 @@ import type { CollectionConfig, Field } from 'payload'
 
 import { authenticated } from '../access/authenticated'
 
+import { revalidateTag } from 'next/cache'
+
 const menuItemFields: Field[] = [
   {
     name: 'label',
@@ -52,6 +54,24 @@ export const NavigationMenus: CollectionConfig = {
     useAsTitle: 'title',
     defaultColumns: ['title', 'updatedAt'],
     description: 'Menus used by the site header and footer.',
+  },
+  hooks: {
+    afterChange: [
+      ({ req: { context, payload } }) => {
+        if (!context.disableRevalidate) {
+          payload.logger.info('Revalidating header after navigation menu change')
+          revalidateTag('global_header', 'max')
+        }
+      },
+    ],
+    afterDelete: [
+      ({ req: { context, payload } }) => {
+        if (!context.disableRevalidate) {
+          payload.logger.info('Revalidating header after navigation menu deletion')
+          revalidateTag('global_header', 'max')
+        }
+      },
+    ],
   },
   fields: [
     {
