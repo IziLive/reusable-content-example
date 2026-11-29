@@ -24,7 +24,7 @@ function parseInline(value: string): InlinePart[] {
           : null
 
     if (!delimiter) {
-      const next = value.slice(index).search(/\\*|__/)
+      const next = value.slice(index).search(/\*|__/)
       if (next === -1) {
         parts.push(value.slice(index))
         break
@@ -74,7 +74,7 @@ function renderInline(value: string, keyPrefix = '') {
 }
 
 function formatTooltip(value: string) {
-  return value.split('\\n').map((line, index) => (
+  return value.split('\n').map((line, index) => (
     <span key={index}>
       {index > 0 && <br />}
       {renderInline(line, 'line-' + index + '-')}
