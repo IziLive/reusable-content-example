@@ -389,7 +389,7 @@ export interface Page {
     enabled?: boolean | null;
     width?: ('oneQuarter' | 'oneThird' | 'oneHalf') | null;
     blocks?: (ContentBlock | FormBlock | ReusableContentBlock | VerticalNavigationBlock)[] | null;
-  } | null;
+  };
   bottomArea?: (ContentBlock | FormBlock | ReusableContentBlock | VerticalNavigationBlock)[] | null;
   listing?: {
     /**
