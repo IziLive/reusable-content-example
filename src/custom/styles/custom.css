@@ -112,3 +112,9 @@
   font-size: 0.9375rem;
   line-height: 1.4;
 }
+
+
+/* Align vertical navigation content with the first menu item. */
+.vertical-navigation__content .container.my-16 {
+  margin-block: 0;
+}
