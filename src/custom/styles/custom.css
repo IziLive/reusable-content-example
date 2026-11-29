@@ -186,7 +186,8 @@
   line-height: 1.45;
   text-align: left;
   text-decoration: none;
-  white-space: normal;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
