@@ -113,12 +113,10 @@
   line-height: 1.4;
 }
 
-
 /* Align vertical navigation content with the first menu item. */
 .vertical-navigation__content .container.my-16 {
   margin-block: 0;
 }
-
 
 /* Related documents rendered as cards inside rich text. */
 .payload-richtext .payload-relationship-card {
@@ -156,7 +154,6 @@
   line-height: 1.55;
 }
 
-
 /* Inline glossary-style tooltips inside Pages content rich text. */
 .payload-richtext .payload-tooltip-text {
   position: relative;
@@ -167,12 +164,12 @@
   text-underline-offset: 0.2em;
 }
 
-.payload-richtext .payload-tooltip-text__bubble {
+/* The bubble is portaled to body so transformed content ancestors cannot offset it. */
+.payload-tooltip-text__bubble {
   position: fixed;
   z-index: 10000;
   left: 0;
   top: 0;
-  bottom: auto;
   width: max-content;
   max-width: min(20rem, calc(100vw - 1rem));
   max-height: calc(100vh - 1rem);
@@ -192,15 +189,4 @@
   text-decoration: none;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transition: opacity 120ms ease, visibility 120ms ease;
-}
-
-.payload-richtext .payload-tooltip-text:hover .payload-tooltip-text__bubble,
-.payload-richtext .payload-tooltip-text:focus-visible .payload-tooltip-text__bubble,
-.payload-richtext .payload-tooltip-text.is-open .payload-tooltip-text__bubble {
-  opacity: 1;
-  visibility: visible;
 }
