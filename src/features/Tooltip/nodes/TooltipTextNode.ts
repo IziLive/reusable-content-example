@@ -19,7 +19,7 @@ export class TooltipTextNode extends TextNode {
   }
 
   static clone(node: TooltipTextNode): TooltipTextNode {
-    return new TooltipTextNode(node.getTextContent(), node.getTooltip(), node.getKey())
+    return new TooltipTextNode(node.__text, node.__tooltip, node.__key)
       .setFormat(node.getFormat())
       .setDetail(node.getDetail())
       .setMode(node.getMode())
