@@ -33,7 +33,6 @@ export const Pages: CollectionConfig<'pages'> = {
   defaultPopulate: {
     title: true,
     slug: true,
-    excerpt: true,
   },
   admin: {
     defaultColumns: ['title', 'slug', 'updatedAt'],
