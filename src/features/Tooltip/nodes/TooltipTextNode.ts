@@ -31,6 +31,13 @@ export class TooltipTextNode extends TextNode {
     this.__tooltip = tooltip
   }
 
+  createDOM(...args: Parameters<TextNode['createDOM']>): HTMLElement {
+    const dom = super.createDOM(...args)
+    dom.classList.add('tooltip-text-node')
+    dom.setAttribute('data-tooltip-attached', 'true')
+    return dom
+  }
+
   getTooltip(): string {
     return this.getLatest().__tooltip
   }
@@ -63,8 +70,6 @@ export function $createTooltipTextNode(text: string, tooltip: string): TooltipTe
   return $applyNodeReplacement(new TooltipTextNode(text, tooltip))
 }
 
-export function $isTooltipTextNode(
-  node: unknown,
-): node is TooltipTextNode {
+export function $isTooltipTextNode(node: unknown): node is TooltipTextNode {
   return node instanceof TooltipTextNode
 }
