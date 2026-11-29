@@ -23,7 +23,7 @@ export const ReusableContentBlock: React.FC<ReusableContentBlockComponentProps> 
       : null
 
   return (
-    <div className={disableInnerContainer ? 'my-16' : 'container my-16'}>
+    <div className={disableInnerContainer ? undefined : 'container my-16'}>
       {contentToRender && contentToRender.length > 0 ? (
         <RenderBlocks
           blocks={contentToRender}
