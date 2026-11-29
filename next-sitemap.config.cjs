@@ -1,14 +1,32 @@
 const configuredSiteURL = process.env.NEXT_PUBLIC_SERVER_URL
 const vercelProductionURL = process.env.VERCEL_PROJECT_PRODUCTION_URL
 
-const siteURLFromVercel = configuredSiteURL === undefined && vercelProductionURL !== undefined
-const rawSiteURL = configuredSiteURL ?? (
-  siteURLFromVercel
-    ? /^[a-z][a-z\d+.-]*:\/\//i.test(vercelProductionURL)
-      ? vercelProductionURL
-      : `https://${vercelProductionURL}`
-    : 'https://payload.nonventra.space'
-)
+const configuredSiteURLIsLocal = (() => {
+  if (configuredSiteURL === undefined) return false
+
+  try {
+    const hostname = new URL(configuredSiteURL).hostname.toLowerCase().replace(/^\\[|\\]$/g, '')
+    return (
+      hostname === 'localhost' ||
+      hostname.endsWith('.localhost') ||
+      hostname === '127.0.0.1' ||
+      hostname === '::1'
+    )
+  } catch {
+    return false
+  }
+})()
+
+const siteURLFromVercel =
+  (configuredSiteURL === undefined || configuredSiteURLIsLocal) && vercelProductionURL !== undefined
+const rawSiteURL =
+  configuredSiteURL === undefined || configuredSiteURLIsLocal
+    ? siteURLFromVercel
+      ? /^[a-z][a-z\\d+.-]*:\/\//i.test(vercelProductionURL)
+        ? vercelProductionURL
+        : `https://${vercelProductionURL}`
+      : 'https://payload.nonventra.space'
+    : configuredSiteURL
 
 let parsedSiteURL
 
