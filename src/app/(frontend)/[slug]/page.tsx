@@ -42,7 +42,16 @@ export default async function Page({ params: paramsPromise }: Args) {
     return <PayloadRedirects url={url} />
   }
 
-  const { hero, layout } = page
+  const { hero, layout, topArea, sidebar, bottomArea } = page
+  const hasSidebar = Boolean(
+    sidebar?.enabled && sidebar.blocks && sidebar.blocks.length > 0,
+  )
+  const sidebarGridClass =
+    sidebar?.width === 'oneQuarter'
+      ? 'lg:grid-cols-[minmax(0,3fr)_minmax(0,1fr)]'
+      : sidebar?.width === 'oneHalf'
+        ? 'lg:grid-cols-2'
+        : 'lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]'
 
   return (
     <article className="pt-16 pb-24">
@@ -51,7 +60,23 @@ export default async function Page({ params: paramsPromise }: Args) {
       {draft && <LivePreviewListener />}
 
       <RenderHero {...hero} />
-      <RenderBlocks blocks={layout} />
+
+      {topArea && topArea.length > 0 && <RenderBlocks blocks={topArea} />}
+
+      {hasSidebar ? (
+        <div className={`container grid grid-cols-1 gap-8 ${sidebarGridClass}`}>
+          <div className="min-w-0 space-y-16">
+            <RenderBlocks blocks={layout} disableInnerContainer />
+          </div>
+          <aside className="min-w-0 space-y-16">
+            <RenderBlocks blocks={sidebar?.blocks ?? []} disableInnerContainer />
+          </aside>
+        </div>
+      ) : (
+        <RenderBlocks blocks={layout} />
+      )}
+
+      {bottomArea && bottomArea.length > 0 && <RenderBlocks blocks={bottomArea} />}
     </article>
   )
 }
