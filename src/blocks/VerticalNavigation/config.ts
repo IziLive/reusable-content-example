@@ -6,7 +6,7 @@ import { ReusableContent } from '@/blocks/ReusableContent/config'
 
 const sectionContentBlocks: Block[] = [Content, FormBlock, ReusableContent]
 
-const sectionFields: Field[] = [
+const createSectionFields = (): Field[] => [
   {
     name: 'label',
     type: 'text',
@@ -47,7 +47,7 @@ export const VerticalNavigation: Block = {
       label: 'Разделы меню',
       minRows: 1,
       fields: [
-        ...sectionFields,
+        ...createSectionFields(),
         {
           name: 'children',
           type: 'array',
@@ -55,7 +55,7 @@ export const VerticalNavigation: Block = {
           admin: {
             initCollapsed: true,
           },
-          fields: sectionFields,
+          fields: createSectionFields(),
         },
       ],
     },
