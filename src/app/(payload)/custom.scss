@@ -1,28 +1,35 @@
 /* Inline Tooltip editor: make annotated text visible while editing Pages content. */
-.tooltip-text-node {
-  border-radius: 2px;
-  background: color-mix(in srgb, var(--theme-elevation-200) 70%, transparent);
-  box-shadow: inset 0 -2px 0 var(--theme-success-500);
+.tooltip-text-node,
+[ data-tooltip-attached="true" ] {
+  border-radius: 3px !important;
+  background: rgba(255, 205, 64, 0.28) !important;
+  box-shadow: inset 0 -2px 0 #c28a12 !important;
+  text-decoration: underline dotted #9a6b00 !important;
+  text-decoration-thickness: 1px !important;
+  text-underline-offset: 2px !important;
 }
 
 .payload-tooltip-editor__backdrop {
   position: fixed;
   inset: 0;
-  z-index: 1000;
+  z-index: 999999;
   display: grid;
   place-items: center;
   padding: 1rem;
-  background: rgb(0 0 0 / 45%);
+  background: rgba(0, 0, 0, 0.62);
 }
 
 .payload-tooltip-editor {
-  width: min(100%, 34rem);
+  box-sizing: border-box;
+  width: min(100%, 36rem);
+  max-height: min(90vh, 48rem);
+  overflow: auto;
   padding: 1.25rem;
-  border: 1px solid var(--theme-elevation-300);
-  border-radius: 8px;
-  background: var(--theme-bg);
-  color: var(--theme-text);
-  box-shadow: 0 12px 40px rgb(0 0 0 / 25%);
+  border: 1px solid var(--theme-elevation-400, #777);
+  border-radius: 10px;
+  background: var(--theme-elevation-0, #fff);
+  color: var(--theme-text, #171717);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.38);
 }
 
 .payload-tooltip-editor__title {
@@ -44,34 +51,40 @@
 
 .payload-tooltip-editor__toolbar button,
 .payload-tooltip-editor__actions button {
-  min-width: 2.25rem;
-  min-height: 2.25rem;
-  padding: 0.35rem 0.65rem;
-  border: 1px solid var(--theme-elevation-300);
-  border-radius: 4px;
-  background: var(--theme-elevation-50);
-  color: inherit;
+  min-width: 2.5rem;
+  min-height: 2.5rem;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--theme-elevation-400, #888);
+  border-radius: 5px;
+  background: var(--theme-elevation-100, #eee);
+  color: var(--theme-text, #171717);
   cursor: pointer;
+}
+
+.payload-tooltip-editor__toolbar button:hover,
+.payload-tooltip-editor__actions button:hover {
+  background: var(--theme-elevation-200, #ddd);
 }
 
 .payload-tooltip-editor__textarea {
   display: block;
+  box-sizing: border-box;
   width: 100%;
-  min-height: 9rem;
+  min-height: 10rem;
   resize: vertical;
   padding: 0.75rem;
-  border: 1px solid var(--theme-elevation-400);
-  border-radius: 4px;
-  background: var(--theme-input-bg);
-  color: var(--theme-text);
+  border: 1px solid var(--theme-elevation-500, #777);
+  border-radius: 5px;
+  background: var(--theme-input-bg, #fff);
+  color: var(--theme-text, #171717);
   font: inherit;
   line-height: 1.5;
 }
 
 .payload-tooltip-editor__hint {
   margin: 0.5rem 0 1rem;
-  color: var(--theme-elevation-600);
-  font-size: 0.75rem;
+  color: var(--theme-elevation-700, #555);
+  font-size: 0.8rem;
 }
 
 .payload-tooltip-editor__actions {
@@ -79,13 +92,15 @@
 }
 
 .payload-tooltip-editor__actions .payload-tooltip-editor__save {
-  border-color: var(--theme-success-500);
-  background: var(--theme-success-500);
-  color: white;
+  border-color: #287a45;
+  background: #287a45;
+  color: #fff;
+}
+
+.payload-tooltip-editor__actions .payload-tooltip-editor__save:hover {
+  background: #206338;
 }
 
 .payload-tooltip-editor__actions .payload-tooltip-editor__cancel {
   background: transparent;
 }
-
-/* Keep long tooltip explanations readable in a compact popover. */
