@@ -18,11 +18,11 @@ export class TooltipTextNode extends TextNode {
   }
 
   static clone(node: TooltipTextNode): TooltipTextNode {
-    return new TooltipTextNode(node.__text, node.__tooltip, node.__key)
-      .setFormat(node.__format)
-      .setDetail(node.__detail)
-      .setMode(node.__mode)
-      .setStyle(node.__style)
+    return new TooltipTextNode(node.getTextContent(), node.getTooltip(), node.getKey())
+      .setFormat(node.getFormat())
+      .setDetail(node.getDetail())
+      .setMode(node.getMode())
+      .setStyle(node.getStyle())
   }
 
   constructor(text: string, tooltip: string, key?: NodeKey) {
