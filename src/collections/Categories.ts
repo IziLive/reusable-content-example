@@ -4,6 +4,11 @@ import { anyone } from '../access/anyone'
 import { authenticated } from '../access/authenticated'
 export const Categories: CollectionConfig = {
   slug: 'categories',
+  defaultPopulate: {
+    title: true,
+    slug: true,
+    description: true,
+  },
   access: {
     create: authenticated,
     delete: authenticated,
