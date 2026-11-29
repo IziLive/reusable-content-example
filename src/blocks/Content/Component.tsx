@@ -12,7 +12,7 @@ export const ContentBlock: React.FC<ContentBlockComponentProps> = ({
   disableInnerContainer = false,
 }) => {
   return (
-    <div className={disableInnerContainer ? 'my-16' : 'container my-16'}>
+    <div className={disableInnerContainer ? undefined : 'container my-16'}>
       {richText && <RichText data={richText} enableGutter={false} enableMediaModal />}
     </div>
   )
