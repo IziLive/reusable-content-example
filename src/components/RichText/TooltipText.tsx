@@ -1,53 +1,126 @@
 'use client'
 
-import { useId, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 
 type Props = {
   text: string
   tooltip: string
 }
 
-function formatInline(value: string) {
-  const pattern = /(\*\*[^*]+\*\*|__[^_]+__|\*[^*]+\*)/g
-  const parts = value.split(pattern)
+type InlinePart = string | { type: 'bold' | 'italic' | 'underline'; content: string }
 
-  return parts.map((part, index) => {
-    if (part.startsWith('**') && part.endsWith('**')) {
-      return <strong key={index}>{part.slice(2, -2)}</strong>
+function parseInline(value: string): InlinePart[] {
+  const parts: InlinePart[] = []
+  let index = 0
+
+  while (index < value.length) {
+    const delimiter = value.startsWith('**', index)
+      ? '**'
+      : value.startsWith('__', index)
+        ? '__'
+        : value[index] === '*'
+          ? '*'
+          : null
+
+    if (!delimiter) {
+      const next = value.slice(index).search(/\\*|__/)
+      if (next === -1) {
+        parts.push(value.slice(index))
+        break
+      }
+      if (next > 0) {
+        parts.push(value.slice(index, index + next))
+        index += next
+        continue
+      }
+      parts.push(value[index])
+      index += 1
+      continue
     }
 
-    if (part.startsWith('__') && part.endsWith('__')) {
-      return <u key={index}>{part.slice(2, -2)}</u>
+    let closing = value.indexOf(delimiter, index + delimiter.length)
+    while (
+      closing !== -1 &&
+      delimiter === '*' &&
+      (value[closing - 1] === '*' || value[closing + 1] === '*')
+    ) {
+      closing = value.indexOf(delimiter, closing + delimiter.length)
     }
 
-    if (part.startsWith('*') && part.endsWith('*')) {
-      return <em key={index}>{part.slice(1, -1)}</em>
+    if (closing === -1) {
+      parts.push(delimiter)
+      index += delimiter.length
+      continue
     }
 
-    return part
+    const type = delimiter === '**' ? 'bold' : delimiter === '__' ? 'underline' : 'italic'
+    parts.push({ type, content: value.slice(index + delimiter.length, closing) })
+    index = closing + delimiter.length
+  }
+
+  return parts
+}
+
+function renderInline(value: string, keyPrefix = '') {
+  return parseInline(value).map((part, index) => {
+    if (typeof part === 'string') return part
+    const key = `${keyPrefix}${index}`
+    const children = renderInline(part.content, `${key}-`)
+    if (part.type === 'bold') return <strong key={key}>{children}</strong>
+    if (part.type === 'italic') return <em key={key}>{children}</em>
+    return <u key={key}>{children}</u>
   })
 }
 
 function formatTooltip(value: string) {
-  return value.split('\n').map((line, index) => (
+  return value.split('\\n').map((line, index) => (
     <span key={index}>
       {index > 0 && <br />}
-      {formatInline(line)}
+      {renderInline(line, `line-${index}-`)}
     </span>
   ))
 }
 
 export default function TooltipText({ text, tooltip }: Props) {
   const [isOpen, setIsOpen] = useState(false)
-  const tooltipId = useId()
+  const [position, setPosition] = useState({ left: 0, top: 0 })
+  const triggerRef = useRef<HTMLSpanElement>(null)
+  const bubbleRef = useRef<HTMLSpanElement>(null)
+
+  useLayoutEffect(() => {
+    if (!isOpen || !triggerRef.current || !bubbleRef.current) return
+
+    const trigger = triggerRef.current.getBoundingClientRect()
+    const bubble = bubbleRef.current.getBoundingClientRect()
+    const margin = 8
+    const gap = 8
+    const left = Math.min(
+      Math.max(margin + bubble.width / 2, trigger.left + trigger.width / 2),
+      window.innerWidth - margin - bubble.width / 2,
+    )
+    const spaceAbove = trigger.top
+    const spaceBelow = window.innerHeight - trigger.bottom
+    const placeAbove = spaceAbove >= bubble.height + gap || spaceAbove >= spaceBelow
+    const desiredTop = placeAbove
+      ? trigger.top - bubble.height - gap
+      : trigger.bottom + gap
+    const top = Math.min(
+      Math.max(margin, desiredTop),
+      window.innerHeight - bubble.height - margin,
+    )
+
+    setPosition({ left, top })
+  }, [isOpen, tooltip])
 
   return (
     <span
       className={`payload-tooltip-text${isOpen ? ' is-open' : ''}`}
       role="button"
       tabIndex={0}
-      aria-describedby={tooltipId}
+      aria-describedby="tooltip-description"
       aria-expanded={isOpen}
+      onMouseEnter={() => setIsOpen(true)}
+      onMouseLeave={() => setIsOpen(false)}
       onClick={() => setIsOpen((open) => !open)}
       onBlur={() => setIsOpen(false)}
       onKeyDown={(event) => {
@@ -55,14 +128,18 @@ export default function TooltipText({ text, tooltip }: Props) {
           event.preventDefault()
           setIsOpen((open) => !open)
         }
-
-        if (event.key === 'Escape') {
-          setIsOpen(false)
-        }
+        if (event.key === 'Escape') setIsOpen(false)
       }}
+      ref={triggerRef}
     >
       <span className="payload-tooltip-text__trigger">{text}</span>
-      <span className="payload-tooltip-text__bubble" id={tooltipId} role="tooltip">
+      <span
+        className="payload-tooltip-text__bubble"
+        id="tooltip-description"
+        ref={bubbleRef}
+        role="tooltip"
+        style={{ left: position.left, top: position.top }}
+      >
         {formatTooltip(tooltip)}
       </span>
     </span>
