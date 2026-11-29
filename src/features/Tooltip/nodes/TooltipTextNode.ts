@@ -5,7 +5,7 @@ import {
   type SerializedTextNode,
 } from '@payloadcms/richtext-lexical/lexical'
 
-export type SerializedTooltipTextNode = SerializedTextNode & {
+export type SerializedTooltipTextNode = Omit<SerializedTextNode, 'type'> & {
   type: 'tooltipText'
   tooltip: string
 }
@@ -40,12 +40,13 @@ export class TooltipTextNode extends TextNode {
     return writable
   }
 
-  static importJSON(serializedNode: SerializedTooltipTextNode): TooltipTextNode {
-    return $createTooltipTextNode(serializedNode.text, serializedNode.tooltip)
-      .setFormat(serializedNode.format)
-      .setDetail(serializedNode.detail)
-      .setMode(serializedNode.mode)
-      .setStyle(serializedNode.style)
+  static importJSON(serializedNode: SerializedTextNode): TooltipTextNode {
+    const tooltipNode = serializedNode as SerializedTooltipTextNode
+    return $createTooltipTextNode(tooltipNode.text, tooltipNode.tooltip)
+      .setFormat(tooltipNode.format)
+      .setDetail(tooltipNode.detail)
+      .setMode(tooltipNode.mode)
+      .setStyle(tooltipNode.style)
   }
 
   exportJSON(): SerializedTooltipTextNode {
