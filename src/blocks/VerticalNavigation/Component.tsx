@@ -18,6 +18,7 @@ interface SectionData {
 interface VerticalNavigationBlockProps {
   items?: SectionData[] | null
   defaultActive?: string | null
+  disableInnerContainer?: boolean
 }
 
 const renderSection = (section: SectionData, index: number): VerticalNavigationEntry => ({
@@ -38,11 +39,12 @@ const renderSection = (section: SectionData, index: number): VerticalNavigationE
 export const VerticalNavigationBlock: React.FC<VerticalNavigationBlockProps> = ({
   items,
   defaultActive,
+  disableInnerContainer = false,
 }) => {
   const navigationItems = (items || []).map((item, index) => renderSection(item, index))
 
   return (
-    <div className="container">
+    <div className={disableInnerContainer ? undefined : 'container'}>
       <VerticalNavigationClient items={navigationItems} defaultActive={defaultActive} />
     </div>
   )

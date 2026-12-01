@@ -383,7 +383,14 @@ export interface Page {
       | null;
     media?: (string | null) | Media;
   };
+  topArea?: (ContentBlock | FormBlock | ReusableContentBlock | VerticalNavigationBlock)[] | null;
   layout: (ContentBlock | FormBlock | ReusableContentBlock | VerticalNavigationBlock)[];
+  sidebar?: {
+    enabled?: boolean | null;
+    width?: ('oneQuarter' | 'oneThird' | 'oneHalf') | null;
+    blocks?: (ContentBlock | FormBlock | ReusableContentBlock | VerticalNavigationBlock)[] | null;
+  };
+  bottomArea?: (ContentBlock | FormBlock | ReusableContentBlock | VerticalNavigationBlock)[] | null;
   listing?: {
     /**
      * Select the categories this page belongs to.
@@ -1310,7 +1317,37 @@ export interface PagesSelect<T extends boolean = true> {
             };
         media?: T;
       };
+  topArea?:
+    | T
+    | {
+        content?: T | ContentBlockSelect<T>;
+        formBlock?: T | FormBlockSelect<T>;
+        reusableContent?: T | ReusableContentBlockSelect<T>;
+        verticalNavigation?: T | VerticalNavigationBlockSelect<T>;
+      };
   layout?:
+    | T
+    | {
+        content?: T | ContentBlockSelect<T>;
+        formBlock?: T | FormBlockSelect<T>;
+        reusableContent?: T | ReusableContentBlockSelect<T>;
+        verticalNavigation?: T | VerticalNavigationBlockSelect<T>;
+      };
+  sidebar?:
+    | T
+    | {
+        enabled?: T;
+        width?: T;
+        blocks?:
+          | T
+          | {
+              content?: T | ContentBlockSelect<T>;
+              formBlock?: T | FormBlockSelect<T>;
+              reusableContent?: T | ReusableContentBlockSelect<T>;
+              verticalNavigation?: T | VerticalNavigationBlockSelect<T>;
+            };
+      };
+  bottomArea?:
     | T
     | {
         content?: T | ContentBlockSelect<T>;
