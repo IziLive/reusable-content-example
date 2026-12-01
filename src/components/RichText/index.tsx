@@ -1,3 +1,4 @@
+import { Fragment } from 'react'
 import { DefaultNodeTypes, SerializedLinkNode, SerializedBlockNode } from '@payloadcms/richtext-lexical'
 import {
   JSXConvertersFunction,
@@ -29,6 +30,56 @@ const createJSXConverters = (enableMediaModal: boolean): JSXConvertersFunction<N
   ({ defaultConverters }) => ({
   ...defaultConverters,
   ...LinkJSXConverter({ internalDocToHref }),
+  paragraph: ({ node, nodesToJSX }) => {
+    const isImageUpload = (child: (typeof node.children)[number]) => {
+      if (child.type !== 'upload') {
+        return false
+      }
+
+      const uploadNode = child as SerializedUploadNode
+      return (
+        uploadNode.value !== null &&
+        typeof uploadNode.value === 'object' &&
+        typeof uploadNode.value.mimeType === 'string' &&
+        uploadNode.value.mimeType.startsWith('image/')
+      )
+    }
+
+    const containsImage = node.children.some(isImageUpload)
+
+    if (!containsImage) {
+      const children = nodesToJSX({ nodes: node.children })
+      return children.length ? <p>{children}</p> : <p><br /></p>
+    }
+
+    const sections: React.ReactNode[] = []
+    let inlineNodes: typeof node.children = []
+
+    const flushInlineNodes = () => {
+      if (inlineNodes.length > 0) {
+        sections.push(
+          <p key={`text-${sections.length}`}>{nodesToJSX({ nodes: inlineNodes })}</p>,
+        )
+        inlineNodes = []
+      }
+    }
+
+    node.children.forEach((child) => {
+      if (isImageUpload(child)) {
+        flushInlineNodes()
+        sections.push(
+          <Fragment key={`image-${sections.length}`}>
+            {nodesToJSX({ nodes: [child] })}
+          </Fragment>,
+        )
+      } else {
+        inlineNodes.push(child)
+      }
+    })
+
+    flushInlineNodes()
+    return <div>{sections}</div>
+  },
   tooltipText: ({ node }) => (
     <TooltipText text={node.text} tooltip={node.tooltip} />
   ),

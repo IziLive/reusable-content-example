@@ -60,7 +60,7 @@ export const ImageMedia: React.FC<MediaProps> = (props) => {
   const isGif = /\.gif(?:$|[?#])/i.test(imageSrc)
 
   return (
-    <picture className={cn(pictureClassName)}>
+    <picture className={cn(fill && 'block', pictureClassName)}>
       {isGif ? (
         <img
           alt={alt || ''}
