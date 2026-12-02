@@ -30,7 +30,7 @@ describe('Redirect cache invalidation', () => {
       } as unknown as Parameters<typeof revalidateRedirects>[0])
 
       expect(result).toBe(doc)
-      expect(revalidateTag).toHaveBeenCalledWith('redirects')
+      expect(revalidateTag).toHaveBeenCalledWith('redirects', 'max')
       expect(payload.logger.info).toHaveBeenCalledWith('Revalidating redirects')
     },
   )
@@ -45,7 +45,7 @@ describe('Redirect cache invalidation', () => {
     } as unknown as Parameters<typeof revalidateRedirectsAfterDelete>[0])
 
     expect(result).toBe(doc)
-    expect(revalidateTag).toHaveBeenCalledWith('redirects')
+    expect(revalidateTag).toHaveBeenCalledWith('redirects', 'max')
     expect(payload.logger.info).toHaveBeenCalledWith('Revalidating redirects')
   })
 

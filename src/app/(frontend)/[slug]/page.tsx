@@ -99,7 +99,8 @@ const queryPageBySlug = cache(async ({ slug }: { slug: string }) => {
 
   const result = await payload.find({
     collection: 'pages',
-    depth: 1,
+    // Populate nested relationship uploads such as listing.cardImage.
+    depth: 2,
     draft,
     limit: 1,
     pagination: false,

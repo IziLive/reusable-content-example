@@ -35,6 +35,7 @@ export const Pages: CollectionConfig<'pages'> = {
     slug: true,
     listing: {
       excerpt: true,
+      cardImage: true,
     },
     meta: {
       description: true,

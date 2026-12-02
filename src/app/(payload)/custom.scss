@@ -104,3 +104,10 @@
 .payload-tooltip-editor__actions .payload-tooltip-editor__cancel {
   background: transparent;
 }
+
+
+/* Preserve intentional whitespace in Payload's Lexical rich-text editor.
+   pre-wrap keeps normal automatic wrapping while displaying repeated and leading spaces. */
+[data-lexical-editor="true"] {
+  white-space: pre-wrap;
+}
