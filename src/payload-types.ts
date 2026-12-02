@@ -2263,7 +2263,55 @@ export interface LexicalUploadFields_277D1FDE {
 export interface InfoCallout {
   id: string;
   blockType: 'infoCallout';
-  style: 'info' | 'warning' | 'error' | 'success';
+  preset?: ('blue' | 'amber' | 'green' | 'rose' | 'neutral' | 'custom') | null;
+  icon?:
+    | (
+        | 'lightbulb'
+        | 'info'
+        | 'alert'
+        | 'check'
+        | 'x'
+        | 'star'
+        | 'bell'
+        | 'book'
+        | 'shield'
+        | 'zap'
+        | 'heart'
+        | 'help'
+        | 'none'
+      )
+    | null;
+  /**
+   * Необязательно. HEX-код, например #2563eb.
+   */
+  iconColor?: string | null;
+  iconSize?: ('18' | '24' | '30' | '36') | null;
+  /**
+   * Необязательно. HEX-код, например #eff6ff.
+   */
+  backgroundColor?: string | null;
+  /**
+   * Необязательно. HEX-код, например #bfdbfe.
+   */
+  borderColor?: string | null;
+  /**
+   * Необязательно. HEX-код, например #2563eb.
+   */
+  accentColor?: string | null;
+  /**
+   * В пикселях. Значение 0 отключает внешнюю рамку, боковая полоса остаётся.
+   */
+  borderWidth?: number | null;
+  /**
+   * В пикселях. Не зависит от толщины внешней рамки.
+   */
+  accentWidth?: number | null;
+  borderStyle?: ('solid' | 'dashed' | 'dotted') | null;
+  accentStyle?: ('solid' | 'gradient' | 'striped') | null;
+  /**
+   * В пикселях.
+   */
+  radius?: number | null;
   title?: string | null;
   content: string;
   blockName?: string | null;
