@@ -1,4 +1,20 @@
 import { Fragment } from 'react'
+import type { CSSProperties } from 'react'
+import {
+  AlertTriangle,
+  Bell,
+  BookOpen,
+  CheckCircle2,
+  Heart,
+  HelpCircle,
+  Info,
+  Lightbulb,
+  ShieldAlert,
+  Star,
+  XCircle,
+  Zap,
+  type LucideIcon,
+} from 'lucide-react'
 import { DefaultNodeTypes, SerializedLinkNode, SerializedBlockNode } from '@payloadcms/richtext-lexical'
 import {
   JSXConvertersFunction,
@@ -16,6 +32,33 @@ import TooltipText from './TooltipText'
 import { cn } from '@/utilities/ui'
 
 type NodeTypes = DefaultNodeTypes | SerializedBlockNode<any> | SerializedTooltipTextNode
+
+const calloutIcons: Record<string, LucideIcon> = {
+  lightbulb: Lightbulb,
+  info: Info,
+  alert: AlertTriangle,
+  check: CheckCircle2,
+  x: XCircle,
+  star: Star,
+  bell: Bell,
+  book: BookOpen,
+  shield: ShieldAlert,
+  zap: Zap,
+  heart: Heart,
+  help: HelpCircle,
+}
+
+const legacyCalloutIcons: Record<string, string> = {
+  info: 'info',
+  warning: 'alert',
+  error: 'x',
+  success: 'check',
+}
+
+const safeHexColor = (value: unknown): string | undefined =>
+  typeof value === 'string' && /^#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i.test(value.trim())
+    ? value.trim()
+    : undefined
 
 const internalDocToHref = ({ linkNode }: { linkNode: SerializedLinkNode }) => {
   const { value } = linkNode.fields.doc!
@@ -85,21 +128,56 @@ const createJSXConverters = (enableMediaModal: boolean): JSXConvertersFunction<N
   ),
   blocks: {
     infoCallout: ({ node }: { node: any }) => {
-      const style = (['info', 'warning', 'error', 'success'] as const).find(
-        (value) => value === node.fields.style,
-      ) ?? 'info'
-      const content = typeof node.fields.content === 'string' ? node.fields.content : ''
-      const icons = {
-        info: 'ℹ',
-        warning: '⚠',
-        error: '✕',
-        success: '✓',
-      }
-      const title = typeof node.fields.title === 'string' ? node.fields.title.trim() : ''
+      const fields = node.fields ?? {}
+      const legacyStyle = ['info', 'warning', 'error', 'success'].includes(fields.style)
+        ? fields.style
+        : 'info'
+      const preset = ['blue', 'amber', 'green', 'rose', 'neutral', 'custom'].includes(fields.preset)
+        ? fields.preset
+        : ({ info: 'blue', warning: 'amber', error: 'rose', success: 'green' } as Record<string, string>)[legacyStyle]
+      const iconName =
+        typeof fields.icon === 'string'
+          ? fields.icon
+          : legacyCalloutIcons[legacyStyle]
+      const Icon = iconName !== 'none' ? calloutIcons[iconName] : undefined
+      const iconSize = [18, 24, 30, 36].includes(Number(fields.iconSize))
+        ? Number(fields.iconSize)
+        : 24
+      const title = typeof fields.title === 'string' ? fields.title.trim() : ''
+      const content = typeof fields.content === 'string' ? fields.content : ''
+      const borderWidth = Number.isFinite(Number(fields.borderWidth))
+        ? Math.min(8, Math.max(0, Number(fields.borderWidth)))
+        : 1
+      const radius = Number.isFinite(Number(fields.radius))
+        ? Math.min(32, Math.max(0, Number(fields.radius)))
+        : 8
+      const customProperties: CSSProperties = {
+        '--callout-background': safeHexColor(fields.backgroundColor),
+        '--callout-border': safeHexColor(fields.borderColor),
+        '--callout-accent': safeHexColor(fields.accentColor),
+        '--callout-icon-color': safeHexColor(fields.iconColor),
+        '--callout-border-width': `${borderWidth}px`,
+        '--callout-radius': `${radius}px`,
+        '--callout-icon-size': `${iconSize}px`,
+      } as CSSProperties
+      const borderStyle = ['solid', 'dashed', 'dotted'].includes(fields.borderStyle)
+        ? fields.borderStyle
+        : 'solid'
+      const accentStyle = ['solid', 'gradient', 'striped'].includes(fields.accentStyle)
+        ? fields.accentStyle
+        : 'solid'
 
       return (
-        <aside className={`payload-callout payload-callout--${style}`} role="note">
-          <span className="payload-callout__icon" aria-hidden="true">{icons[style]}</span>
+        <aside
+          className={`payload-callout payload-callout--${preset} payload-callout--accent-${accentStyle}`}
+          style={{ ...customProperties, borderStyle } as CSSProperties}
+          role="note"
+        >
+          {Icon && (
+            <span className="payload-callout__icon" aria-hidden="true">
+              <Icon size={iconSize} strokeWidth={2} />
+            </span>
+          )}
           <div className="payload-callout__body">
             {title && <strong className="payload-callout__title">{title}</strong>}
             <div className="payload-callout__content">{content}</div>

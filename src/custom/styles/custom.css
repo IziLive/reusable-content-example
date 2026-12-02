@@ -21,23 +21,103 @@
   margin: 0.25em;
 }
 
-/* Informational callout blocks inside Payload rich text. */
+/* Universal informational callout. All styles are scoped to frontend rich text. */
 .payload-richtext .payload-callout {
+  --callout-background: #eff6ff;
+  --callout-border: #bfdbfe;
+  --callout-accent: #2563eb;
+  --callout-icon-color: var(--callout-accent);
+  --callout-border-width: 1px;
+  --callout-radius: 8px;
+  --callout-icon-size: 24px;
+  position: relative;
   display: flex;
   align-items: flex-start;
   gap: 0.75rem;
   margin-block: 1.25rem;
   padding: 1rem 1.125rem;
-  border: 1px solid transparent;
-  border-left-width: 4px;
-  border-radius: 0.375rem;
+  border: var(--callout-border-width) solid var(--callout-border);
+  border-left-width: max(4px, var(--callout-border-width));
+  border-radius: var(--callout-radius);
+  background: var(--callout-background);
+  color: #183b59;
+}
+
+.payload-richtext .payload-callout--blue {
+  --callout-background: #eff6ff;
+  --callout-border: #bfdbfe;
+  --callout-accent: #2563eb;
+  color: #183b59;
+}
+
+.payload-richtext .payload-callout--amber {
+  --callout-background: #fffbeb;
+  --callout-border: #fde68a;
+  --callout-accent: #d97706;
+  color: #634500;
+}
+
+.payload-richtext .payload-callout--green {
+  --callout-background: #f0fdf4;
+  --callout-border: #bbf7d0;
+  --callout-accent: #16a34a;
+  color: #205333;
+}
+
+.payload-richtext .payload-callout--rose {
+  --callout-background: #fff1f2;
+  --callout-border: #fecdd3;
+  --callout-accent: #e11d48;
+  color: #70201c;
+}
+
+.payload-richtext .payload-callout--neutral {
+  --callout-background: #f4f4f5;
+  --callout-border: #d4d4d8;
+  --callout-accent: #71717a;
+  color: #27272a;
+}
+
+.payload-richtext .payload-callout--custom {
+  --callout-background: #ffffff;
+  --callout-border: #d4d4d8;
+  --callout-accent: #71717a;
+  color: inherit;
+}
+
+.payload-richtext .payload-callout--accent-gradient::before,
+.payload-richtext .payload-callout--accent-striped::before {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: max(4px, var(--callout-border-width));
+  border-radius: var(--callout-radius) 0 0 var(--callout-radius);
+  content: '';
+}
+
+.payload-richtext .payload-callout--accent-gradient::before {
+  background: linear-gradient(180deg, var(--callout-accent), transparent 95%);
+}
+
+.payload-richtext .payload-callout--accent-striped::before {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--callout-accent) 0,
+    var(--callout-accent) 5px,
+    transparent 5px,
+    transparent 9px
+  );
 }
 
 .payload-richtext .payload-callout__icon {
+  display: inline-flex;
   flex: 0 0 auto;
-  font-size: 1.25rem;
-  font-weight: 700;
-  line-height: 1.4;
+  align-items: center;
+  justify-content: center;
+  width: var(--callout-icon-size);
+  height: var(--callout-icon-size);
+  color: var(--callout-icon-color);
 }
 
 .payload-richtext .payload-callout__body {
@@ -47,56 +127,19 @@
 .payload-richtext .payload-callout__title {
   display: block;
   margin-bottom: 0.25rem;
+  color: inherit;
   font-weight: 700;
-}
-
-/* Keep callout headings readable in dark mode without changing other text. */
-.payload-richtext .payload-callout--info .payload-callout__title {
-  color: #174a70;
-}
-
-.payload-richtext .payload-callout--warning .payload-callout__title {
-  color: #765000;
-}
-
-.payload-richtext .payload-callout--error .payload-callout__title {
-  color: #7a2520;
-}
-
-.payload-richtext .payload-callout--success .payload-callout__title {
-  color: #245b38;
 }
 
 .payload-richtext .payload-callout__content {
   white-space: pre-wrap;
 }
 
-.payload-richtext .payload-callout--info {
-  color: #183b59;
-  background: #e8f2ff;
-  border-color: #b8d7f5;
-  border-left-color: #2878b8;
-}
-
-.payload-richtext .payload-callout--warning {
-  color: #634500;
-  background: #fff3d9;
-  border-color: #f0d99f;
-  border-left-color: #c18416;
-}
-
-.payload-richtext .payload-callout--error {
-  color: #70201c;
-  background: #fce8e8;
-  border-color: #efc0bd;
-  border-left-color: #c43d35;
-}
-
-.payload-richtext .payload-callout--success {
-  color: #205333;
-  background: #e5f4e9;
-  border-color: #b9dfc3;
-  border-left-color: #32834d;
+@media (max-width: 40rem) {
+  .payload-richtext .payload-callout {
+    gap: 0.625rem;
+    padding: 0.875rem;
+  }
 }
 
 /* Desktop header dropdown sizing, spacing, and border reset in both themes. */
