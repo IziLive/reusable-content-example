@@ -273,3 +273,8 @@
   background: #000;
   object-fit: contain;
 }
+
+/* Preserve intentional spaces and line breaks in frontend rich-text paragraphs. */
+.payload-richtext p {
+  white-space: pre-wrap;
+}
