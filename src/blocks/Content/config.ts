@@ -116,6 +116,17 @@ const InfoCallout: Block = {
       },
     },
     {
+      name: 'accentWidth',
+      type: 'number',
+      label: 'Толщина боковой полосы',
+      min: 2,
+      max: 12,
+      defaultValue: 4,
+      admin: {
+        description: 'В пикселях. Не зависит от толщины внешней рамки.',
+      },
+    },
+    {
       name: 'borderStyle',
       type: 'select',
       label: 'Стиль рамки',

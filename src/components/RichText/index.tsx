@@ -151,12 +151,16 @@ const createJSXConverters = (enableMediaModal: boolean): JSXConvertersFunction<N
       const radius = Number.isFinite(Number(fields.radius))
         ? Math.min(32, Math.max(0, Number(fields.radius)))
         : 8
+      const accentWidth = Number.isFinite(Number(fields.accentWidth))
+        ? Math.min(12, Math.max(2, Number(fields.accentWidth)))
+        : 4
       const customProperties: CSSProperties = {
         '--callout-background': safeHexColor(fields.backgroundColor),
         '--callout-border': safeHexColor(fields.borderColor),
         '--callout-accent': safeHexColor(fields.accentColor),
         '--callout-icon-color': safeHexColor(fields.iconColor),
         '--callout-border-width': `${borderWidth}px`,
+        '--callout-accent-width': `${accentWidth}px`,
         '--callout-radius': `${radius}px`,
         '--callout-icon-size': `${iconSize}px`,
       } as CSSProperties

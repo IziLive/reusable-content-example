@@ -28,6 +28,7 @@
   --callout-accent: #2563eb;
   --callout-icon-color: var(--callout-accent);
   --callout-border-width: 1px;
+  --callout-accent-width: 4px;
   --callout-radius: 8px;
   --callout-icon-size: 24px;
   position: relative;
@@ -37,7 +38,7 @@
   margin-block: 1.25rem;
   padding: 1rem 1.125rem;
   border: var(--callout-border-width) solid var(--callout-border);
-  border-left-width: max(4px, var(--callout-border-width));
+  border-left-width: var(--callout-accent-width);
   border-radius: var(--callout-radius);
   background: var(--callout-background);
   color: #183b59;
@@ -91,7 +92,7 @@
   top: 0;
   bottom: 0;
   left: 0;
-  width: max(4px, var(--callout-border-width));
+  width: var(--callout-accent-width);
   border-radius: var(--callout-radius) 0 0 var(--callout-radius);
   content: '';
 }
