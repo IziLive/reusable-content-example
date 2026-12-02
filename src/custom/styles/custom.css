@@ -127,7 +127,7 @@
 
 .payload-richtext .payload-relationship-card {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 1rem;
   max-width: 100%;
   margin-block: 1.25rem;
@@ -163,6 +163,7 @@
 @container relationship-card (max-width: 36rem) {
   .payload-richtext .payload-relationship-card {
     flex-direction: column;
+    align-items: stretch;
     gap: 0.625rem;
   }
 
