@@ -352,3 +352,11 @@
   background: #000;
   object-fit: contain;
 }
+
+
+/* Preserve intentional whitespace in rendered rich text. */
+/* pre-wrap preserves repeated/leading spaces and explicit line breaks;
+   unlike pre, it still wraps long text automatically. */
+.payload-richtext {
+  white-space: pre-wrap;
+}
