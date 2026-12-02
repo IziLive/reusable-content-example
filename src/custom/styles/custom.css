@@ -37,8 +37,7 @@
   margin-block: 1.25rem;
   padding: 1rem 1.125rem;
   border: var(--callout-border-width) solid var(--callout-border);
-  border-left-width: 4px;
-  border-left-color: transparent;
+  border-left-width: max(4px, var(--callout-border-width));
   border-radius: var(--callout-radius);
   background: var(--callout-background);
   color: #183b59;
@@ -86,20 +85,15 @@
   color: inherit;
 }
 
-.payload-richtext .payload-callout--accent-solid::before,
 .payload-richtext .payload-callout--accent-gradient::before,
 .payload-richtext .payload-callout--accent-striped::before {
   position: absolute;
   top: 0;
   bottom: 0;
   left: 0;
-  width: 4px;
+  width: max(4px, var(--callout-border-width));
   border-radius: var(--callout-radius) 0 0 var(--callout-radius);
   content: '';
-}
-
-.payload-richtext .payload-callout--accent-solid::before {
-  background: var(--callout-accent);
 }
 
 .payload-richtext .payload-callout--accent-gradient::before {

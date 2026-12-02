@@ -112,7 +112,7 @@ const InfoCallout: Block = {
       max: 8,
       defaultValue: 1,
       admin: {
-        description: 'В пикселях. Для отключения рамки укажи 0.',
+        description: 'В пикселях. Значение 0 отключает внешнюю рамку, боковая полоса остаётся.',
       },
     },
     {
