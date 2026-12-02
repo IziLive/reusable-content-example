@@ -134,6 +134,11 @@ const createJSXConverters = (enableMediaModal: boolean): JSXConvertersFunction<N
           : typeof meta?.description === 'string'
             ? meta.description
             : ''
+    const cardImage = listing?.cardImage as Record<string, unknown> | undefined
+    const imageURL = typeof cardImage?.url === 'string' ? cardImage.url : ''
+    const imageAlt = typeof cardImage?.alt === 'string' ? cardImage.alt : title
+    const imageUpdatedAt =
+      typeof cardImage?.updatedAt === 'string' ? cardImage.updatedAt : undefined
     const slug = typeof document.slug === 'string' ? document.slug : ''
     const href =
       relationshipNode.relationTo === 'pages' && slug
@@ -143,21 +148,35 @@ const createJSXConverters = (enableMediaModal: boolean): JSXConvertersFunction<N
           : null
 
     const cardContent = (
-      <div className="payload-relationship-card__content">
-        <strong className="payload-relationship-card__title">{title}</strong>
-        {description && (
-          <p className="payload-relationship-card__description">{description}</p>
+      <>
+        {imageURL && (
+          <img
+            className="payload-relationship-card__image"
+            src={getMediaUrl(imageURL, imageUpdatedAt)}
+            alt={imageAlt}
+            loading="lazy"
+          />
         )}
-      </div>
+        <div className="payload-relationship-card__content">
+          <strong className="payload-relationship-card__title">{title}</strong>
+          {description && (
+            <p className="payload-relationship-card__description">{description}</p>
+          )}
+        </div>
+      </>
     )
 
-    return href ? (
-      <a className="payload-relationship-card" href={href}>
-        {cardContent}
-      </a>
-    ) : (
-      <div className="payload-relationship-card">
-        {cardContent}
+    return (
+      <div className="payload-relationship-card-container">
+        {href ? (
+          <a className="payload-relationship-card" href={href}>
+            {cardContent}
+          </a>
+        ) : (
+          <div className="payload-relationship-card">
+            {cardContent}
+          </div>
+        )}
       </div>
     )
   },
