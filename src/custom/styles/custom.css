@@ -361,3 +361,8 @@
 .payload-richtext {
   white-space: pre-wrap;
 }
+
+/* Preserve intentional spaces and line breaks in frontend rich-text paragraphs. */
+.payload-richtext p {
+  white-space: pre-wrap;
+}
