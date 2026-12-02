@@ -86,17 +86,12 @@
   color: inherit;
 }
 
-.payload-richtext .payload-callout--accent-gradient,
-.payload-richtext .payload-callout--accent-striped {
-  border-left-color: transparent;
-}
-
 .payload-richtext .payload-callout--accent-gradient::before,
 .payload-richtext .payload-callout--accent-striped::before {
   position: absolute;
   top: 0;
   bottom: 0;
-  left: 0;
+  left: calc(-1 * var(--callout-accent-width));
   width: var(--callout-accent-width);
   border-radius: var(--callout-radius) 0 0 var(--callout-radius);
   content: '';
