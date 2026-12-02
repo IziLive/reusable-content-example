@@ -222,13 +222,14 @@
 
 .payload-richtext .payload-relationship-card__title {
   display: block;
+  color: hsl(var(--foreground));
   font-size: 1.0625rem;
   line-height: 1.4;
 }
 
 .payload-richtext .payload-relationship-card__description {
   margin: 0.375rem 0 0;
-  color: hsl(var(--muted-foreground));
+  color: hsl(var(--foreground) / 0.78);
   font-size: 0.9375rem;
   line-height: 1.55;
 }
