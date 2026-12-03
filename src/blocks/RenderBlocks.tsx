@@ -21,6 +21,7 @@ interface RenderBlocksProps {
   disableInnerContainer?: boolean
   currentPageId?: string | number
   currentPageCategories?: Array<string | number | { id?: string | number | null } | null>
+  relatedMaterialsMaxColumns?: 2
 }
 
 export const RenderBlocks: React.FC<RenderBlocksProps> = ({
@@ -28,6 +29,7 @@ export const RenderBlocks: React.FC<RenderBlocksProps> = ({
   disableInnerContainer = false,
   currentPageId,
   currentPageCategories,
+  relatedMaterialsMaxColumns,
 }) => {
   const hasBlocks = blocks && Array.isArray(blocks) && blocks.length > 0
 
@@ -47,7 +49,13 @@ export const RenderBlocks: React.FC<RenderBlocksProps> = ({
                   key={index}
                 >
                   {/* @ts-expect-error there may be some mismatch between the expected types here */}
-                  <Block {...block} disableInnerContainer={disableInnerContainer} currentPageId={currentPageId} currentPageCategories={currentPageCategories} />
+                  <Block
+                    {...block}
+                    disableInnerContainer={disableInnerContainer}
+                    currentPageId={currentPageId}
+                    currentPageCategories={currentPageCategories}
+                    relatedMaterialsMaxColumns={relatedMaterialsMaxColumns}
+                  />
                 </div>
               )
             }
