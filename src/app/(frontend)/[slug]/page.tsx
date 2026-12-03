@@ -63,22 +63,48 @@ export default async function Page({ params: paramsPromise }: Args) {
 
       <RenderHero {...hero} />
 
-      {topArea && topArea.length > 0 && <RenderBlocks blocks={topArea} currentPageId={currentPageId} currentPageCategories={currentPageCategories} />}
+      {topArea && topArea.length > 0 && (
+        <RenderBlocks
+          blocks={topArea}
+          currentPageId={currentPageId}
+          currentPageCategories={currentPageCategories}
+        />
+      )}
 
       {hasSidebar ? (
         <div className={`container grid grid-cols-1 gap-8 ${sidebarGridClass}`}>
           <div className="min-w-0 space-y-16">
-            <RenderBlocks blocks={layout} disableInnerContainer currentPageId={currentPageId} currentPageCategories={currentPageCategories} />
+            <RenderBlocks
+              blocks={layout}
+              disableInnerContainer
+              currentPageId={currentPageId}
+              currentPageCategories={currentPageCategories}
+            />
           </div>
           <aside className="min-w-0 space-y-16">
-            <RenderBlocks blocks={sidebar?.blocks ?? []} disableInnerContainer currentPageId={currentPageId} currentPageCategories={currentPageCategories} />
+            <RenderBlocks
+              blocks={sidebar?.blocks ?? []}
+              disableInnerContainer
+              currentPageId={currentPageId}
+              currentPageCategories={currentPageCategories}
+            />
           </aside>
         </div>
       ) : (
-        <RenderBlocks blocks={layout} currentPageId={currentPageId} currentPageCategories={currentPageCategories} />
+        <RenderBlocks
+          blocks={layout}
+          currentPageId={currentPageId}
+          currentPageCategories={currentPageCategories}
+        />
       )}
 
-      {bottomArea && bottomArea.length > 0 && <RenderBlocks blocks={bottomArea} currentPageId={currentPageId} currentPageCategories={currentPageCategories} />}
+      {bottomArea && bottomArea.length > 0 && (
+        <RenderBlocks
+          blocks={bottomArea}
+          currentPageId={currentPageId}
+          currentPageCategories={currentPageCategories}
+        />
+      )}
     </article>
   )
 }
