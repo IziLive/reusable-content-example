@@ -77,9 +77,10 @@ export const RelatedMaterialsBlock: React.FC<RelatedMaterialsBlockProps> = async
       })
     : { docs: [] as RelatedMaterial[] }
 
-  const manualByID = new Map(
-    manualDocs.docs.map((doc) => [String(doc.id), doc as RelatedMaterial]),
-  )
+  const manualByID = new Map<string, RelatedMaterial>()
+  for (const doc of manualDocs.docs) {
+    manualByID.set(String(doc.id), doc as RelatedMaterial)
+  }
   const selected = manualIDs
     .map((id) => manualByID.get(id))
     .filter((doc): doc is RelatedMaterial => Boolean(doc))
