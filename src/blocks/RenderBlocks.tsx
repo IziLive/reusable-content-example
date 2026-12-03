@@ -40,7 +40,8 @@ export const RenderBlocks: React.FC<RenderBlocksProps> = ({
           const { blockType } = block
 
           if (blockType && blockType in blockComponents) {
-            const Block = blockComponents[blockType]
+            // Each block has its own props; the shared renderer supplies additional context.
+            const Block = blockComponents[blockType] as React.ComponentType<any>
 
             if (Block) {
               return (
@@ -48,7 +49,6 @@ export const RenderBlocks: React.FC<RenderBlocksProps> = ({
                   className={disableInnerContainer ? undefined : 'my-16'}
                   key={index}
                 >
-                  {/* @ts-expect-error there may be some mismatch between the expected types here */}
                   <Block
                     {...block}
                     disableInnerContainer={disableInnerContainer}
