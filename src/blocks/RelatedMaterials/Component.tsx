@@ -3,6 +3,7 @@ import Link from 'next/link'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import { Media } from '@/components/Media'
+import type { Media as MediaType } from '@/payload-types'
 
 interface RelatedMaterial {
   id: string | number
@@ -10,7 +11,7 @@ interface RelatedMaterial {
   slug?: string | null
   listing?: {
     excerpt?: string | null
-    cardImage?: any
+    cardImage?: MediaType | string | number | null
   } | null
   meta?: {
     description?: string | null
@@ -144,7 +145,7 @@ export const RelatedMaterialsBlock: React.FC<RelatedMaterialsBlockProps> = async
                 {showImage && image && typeof image === 'object' ? (
                   <div className="related-materials__image-frame">
                     <Media
-                      resource={image as any}
+                      resource={image}
                       fill
                       imgClassName="related-materials__image"
                     />
