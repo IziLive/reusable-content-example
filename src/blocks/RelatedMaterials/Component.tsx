@@ -2,6 +2,7 @@ import React from 'react'
 import Link from 'next/link'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
+import { Media } from '@/components/Media'
 
 interface RelatedMaterial {
   id: string | number
@@ -9,10 +10,7 @@ interface RelatedMaterial {
   slug?: string | null
   listing?: {
     excerpt?: string | null
-    cardImage?: {
-      url?: string | null
-      alt?: string | null
-    } | string | number | null
+    cardImage?: any
   } | null
   meta?: {
     description?: string | null
@@ -136,23 +134,21 @@ export const RelatedMaterialsBlock: React.FC<RelatedMaterialsBlockProps> = async
       <div className="related-materials__grid">
         {selected.map((material) => {
           if (!material.slug) return null
-          const image =
-            material.listing?.cardImage && typeof material.listing.cardImage === 'object'
-              ? material.listing.cardImage
-              : null
+          const image = material.listing?.cardImage
           const description =
             material.listing?.excerpt || material.meta?.description || ''
 
           return (
             <article className="related-materials__card" key={material.id}>
               <Link className="related-materials__link" href={`/${material.slug}`}>
-                {showImage && image?.url ? (
-                  <img
-                    className="related-materials__image"
-                    src={image.url}
-                    alt={image.alt || material.title || ''}
-                    loading="lazy"
-                  />
+                {showImage && image && typeof image === 'object' ? (
+                  <div className="related-materials__image-frame">
+                    <Media
+                      resource={image as any}
+                      fill
+                      imgClassName="related-materials__image"
+                    />
+                  </div>
                 ) : null}
                 <div className="related-materials__body">
                   <h3 className="related-materials__title">{material.title}</h3>
