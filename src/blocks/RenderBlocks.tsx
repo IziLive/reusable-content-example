@@ -6,22 +6,30 @@ import { ContentBlock } from '@/blocks/Content/Component'
 import { FormBlock } from '@/blocks/FormBlock/Component'
 import { ReusableContentBlock } from '@/blocks/ReusableContent/Component'
 import { VerticalNavigationBlock } from '@/blocks/VerticalNavigation/Component'
+import { RelatedMaterialsBlock } from '@/blocks/RelatedMaterials/Component'
 
 const blockComponents = {
   content: ContentBlock,
   formBlock: FormBlock,
   reusableContent: ReusableContentBlock,
   verticalNavigation: VerticalNavigationBlock,
+  relatedMaterials: RelatedMaterialsBlock,
 }
 
 interface RenderBlocksProps {
   blocks: Page['layout'][0][]
   disableInnerContainer?: boolean
+  currentPageId?: string | number
+  currentPageCategories?: Array<string | number | { id?: string | number | null } | null>
+  relatedMaterialsMaxColumns?: 2
 }
 
 export const RenderBlocks: React.FC<RenderBlocksProps> = ({
   blocks,
   disableInnerContainer = false,
+  currentPageId,
+  currentPageCategories,
+  relatedMaterialsMaxColumns,
 }) => {
   const hasBlocks = blocks && Array.isArray(blocks) && blocks.length > 0
 
@@ -32,7 +40,8 @@ export const RenderBlocks: React.FC<RenderBlocksProps> = ({
           const { blockType } = block
 
           if (blockType && blockType in blockComponents) {
-            const Block = blockComponents[blockType]
+            // Each block has its own props; the shared renderer supplies additional context.
+            const Block = blockComponents[blockType] as React.ComponentType<any>
 
             if (Block) {
               return (
@@ -40,8 +49,13 @@ export const RenderBlocks: React.FC<RenderBlocksProps> = ({
                   className={disableInnerContainer ? undefined : 'my-16'}
                   key={index}
                 >
-                  {/* @ts-expect-error there may be some mismatch between the expected types here */}
-                  <Block {...block} disableInnerContainer={disableInnerContainer} />
+                  <Block
+                    {...block}
+                    disableInnerContainer={disableInnerContainer}
+                    currentPageId={currentPageId}
+                    currentPageCategories={currentPageCategories}
+                    relatedMaterialsMaxColumns={relatedMaterialsMaxColumns}
+                  />
                 </div>
               )
             }

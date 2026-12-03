@@ -366,3 +366,105 @@
 .payload-richtext p {
   white-space: pre-wrap;
 }
+
+
+/* Reusable related-materials block. The grid adapts to its own available width. */
+.related-materials {
+  container: related-materials / inline-size;
+  margin-block: 2.5rem;
+}
+
+.related-materials__heading {
+  margin: 0 0 1.5rem;
+  color: hsl(var(--foreground));
+  font-size: clamp(1.35rem, 2.2vw, 1.85rem);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.related-materials__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2rem;
+}
+
+.related-materials--max-two .related-materials__grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.related-materials__card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid hsl(var(--border));
+  border-radius: 0.75rem;
+  background: hsl(var(--card));
+  color: hsl(var(--card-foreground));
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.related-materials__link {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  color: inherit;
+  text-decoration: none;
+}
+
+.related-materials__card:hover {
+  border-color: hsl(var(--primary) / 0.6);
+  box-shadow: 0 4px 16px hsl(var(--foreground) / 0.08);
+}
+
+.related-materials__image-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: hsl(var(--muted));
+}
+
+.related-materials__image {
+  object-fit: cover;
+  transition: transform 300ms ease;
+}
+
+.related-materials__link:hover .related-materials__image {
+  transform: scale(1.05);
+}
+
+.related-materials__body {
+  min-width: 0;
+  padding: 1rem 1.125rem 1.25rem;
+}
+
+.related-materials__title {
+  margin: 0;
+  color: hsl(var(--foreground));
+  font-size: 1.125rem;
+  font-weight: 650;
+  line-height: 1.45;
+}
+
+.related-materials__description {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0.625rem 0 0;
+  color: hsl(var(--foreground) / 0.75);
+  font-size: 0.975rem;
+  line-height: 1.6;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+@container related-materials (max-width: 60rem) {
+  .related-materials__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container related-materials (max-width: 42rem) {
+  .related-materials__grid,
+  .related-materials--max-two .related-materials__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
