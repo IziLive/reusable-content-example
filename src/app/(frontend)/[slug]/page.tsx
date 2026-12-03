@@ -103,7 +103,6 @@ export default async function Page({ params: paramsPromise }: Args) {
           blocks={bottomArea}
           currentPageId={currentPageId}
           currentPageCategories={currentPageCategories}
-          relatedMaterialsMaxColumns={2}
         />
       )}
     </article>
