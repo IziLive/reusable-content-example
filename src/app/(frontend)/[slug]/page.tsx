@@ -43,6 +43,8 @@ export default async function Page({ params: paramsPromise }: Args) {
   }
 
   const { hero, layout, topArea, sidebar, bottomArea } = page
+  const currentPageId = page.id
+  const currentPageCategories = page.listing?.categories || []
   const hasSidebar = Boolean(
     sidebar?.enabled && sidebar.blocks && sidebar.blocks.length > 0,
   )
@@ -61,22 +63,22 @@ export default async function Page({ params: paramsPromise }: Args) {
 
       <RenderHero {...hero} />
 
-      {topArea && topArea.length > 0 && <RenderBlocks blocks={topArea} />}
+      {topArea && topArea.length > 0 && <RenderBlocks blocks={topArea} currentPageId={currentPageId} currentPageCategories={currentPageCategories} />}
 
       {hasSidebar ? (
         <div className={`container grid grid-cols-1 gap-8 ${sidebarGridClass}`}>
           <div className="min-w-0 space-y-16">
-            <RenderBlocks blocks={layout} disableInnerContainer />
+            <RenderBlocks blocks={layout} disableInnerContainer currentPageId={currentPageId} currentPageCategories={currentPageCategories} />
           </div>
           <aside className="min-w-0 space-y-16">
-            <RenderBlocks blocks={sidebar?.blocks ?? []} disableInnerContainer />
+            <RenderBlocks blocks={sidebar?.blocks ?? []} disableInnerContainer currentPageId={currentPageId} currentPageCategories={currentPageCategories} />
           </aside>
         </div>
       ) : (
-        <RenderBlocks blocks={layout} />
+        <RenderBlocks blocks={layout} currentPageId={currentPageId} currentPageCategories={currentPageCategories} />
       )}
 
-      {bottomArea && bottomArea.length > 0 && <RenderBlocks blocks={bottomArea} />}
+      {bottomArea && bottomArea.length > 0 && <RenderBlocks blocks={bottomArea} currentPageId={currentPageId} currentPageCategories={currentPageCategories} />}
     </article>
   )
 }
