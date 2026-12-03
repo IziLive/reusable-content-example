@@ -88,7 +88,7 @@ export const Pages: CollectionConfig<'pages'> = {
               name: 'layout',
               type: 'blocks',
               label: 'Main Area',
-              blocks: [Content, FormBlock, ReusableContent, VerticalNavigation],
+              blocks: [Content, FormBlock, ReusableContent, VerticalNavigation, RelatedMaterials],
               required: true,
               admin: {
                 initCollapsed: true,
@@ -132,7 +132,7 @@ export const Pages: CollectionConfig<'pages'> = {
                   name: 'blocks',
                   type: 'blocks',
                   label: 'Sidebar Content',
-                  blocks: [Content, FormBlock, ReusableContent, VerticalNavigation],
+                  blocks: [Content, FormBlock, ReusableContent, VerticalNavigation, RelatedMaterials],
                   admin: {
                     initCollapsed: true,
                     condition: (_data, siblingData) => siblingData?.enabled === true,
@@ -144,7 +144,7 @@ export const Pages: CollectionConfig<'pages'> = {
               name: 'bottomArea',
               type: 'blocks',
               label: 'Bottom Area',
-              blocks: [Content, FormBlock, ReusableContent, VerticalNavigation],
+              blocks: [Content, FormBlock, ReusableContent, VerticalNavigation, RelatedMaterials],
               admin: {
                 initCollapsed: true,
               },
