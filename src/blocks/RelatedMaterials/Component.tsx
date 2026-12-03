@@ -35,6 +35,7 @@ interface RelatedMaterialsBlockProps {
   currentPageId?: string | number
   currentPageCategories?: RelationshipValue[] | null
   disableInnerContainer?: boolean
+  relatedMaterialsMaxColumns?: 2
 }
 
 const getRelationshipID = (value: RelationshipValue): string | null => {
@@ -52,6 +53,7 @@ export const RelatedMaterialsBlock: React.FC<RelatedMaterialsBlockProps> = async
   currentPageId,
   currentPageCategories,
   disableInnerContainer = false,
+  relatedMaterialsMaxColumns,
 }) => {
   const maxItems = Math.min(12, Math.max(1, Number(limit) || 4))
   const excludedID = currentPageId == null ? null : String(currentPageId)
@@ -121,8 +123,15 @@ export const RelatedMaterialsBlock: React.FC<RelatedMaterialsBlockProps> = async
 
   if (!selected.length) return null
 
+  const sectionClassName = [
+    disableInnerContainer ? 'related-materials' : 'container related-materials',
+    relatedMaterialsMaxColumns === 2 ? 'related-materials--max-two' : '',
+  ]
+    .filter(Boolean)
+    .join(' ')
+
   return (
-    <section className={disableInnerContainer ? 'related-materials' : 'container related-materials'}>
+    <section className={sectionClassName}>
       {title ? <h2 className="related-materials__heading">{title}</h2> : null}
       <div className="related-materials__grid">
         {selected.map((material) => {
