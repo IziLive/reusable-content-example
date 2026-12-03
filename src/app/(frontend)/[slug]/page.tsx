@@ -68,7 +68,6 @@ export default async function Page({ params: paramsPromise }: Args) {
           blocks={topArea}
           currentPageId={currentPageId}
           currentPageCategories={currentPageCategories}
-          relatedMaterialsMaxColumns={2}
         />
       )}
 
