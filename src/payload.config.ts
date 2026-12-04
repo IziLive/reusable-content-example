@@ -23,7 +23,28 @@ import { sharpTransformer } from '@payloadcms/transformer-sharp'
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
+const configuredAdminPath = process.env.PAYLOAD_ADMIN_PATH?.trim()
+const adminPath = configuredAdminPath
+  ? `/${configuredAdminPath.replace(/^\/+|\/+$/g, '')}`
+  : '/admin'
+
+if (process.env.NODE_ENV === 'production' && !configuredAdminPath) {
+  throw new Error('PAYLOAD_ADMIN_PATH must be set in production.')
+}
+
+if (
+  configuredAdminPath &&
+  (adminPath === '/admin' || !/^\/[A-Za-z0-9_-]{24,128}$/.test(adminPath))
+) {
+  throw new Error(
+    'PAYLOAD_ADMIN_PATH must be a secret single path segment with 24-128 letters, numbers, hyphens, or underscores, and must not be /admin.',
+  )
+}
+
 export default buildConfig({
+  routes: {
+    admin: adminPath,
+  },
   admin: {
     components: {
       // The `BeforeLogin` component renders a message that you see while logging into your admin panel.
