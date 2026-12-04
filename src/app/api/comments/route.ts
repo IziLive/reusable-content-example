@@ -3,6 +3,7 @@ import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import { enforceCommentRateLimit } from '@/utilities/enforceCommentRateLimit'
 import { verifyCommentTurnstile } from '@/utilities/verifyCommentTurnstile'
+import { assessCommentRisk } from '@/utilities/assessCommentRisk'
 
 const PAGE_SIZE = 30
 const MAX_BODY_LENGTH = 2000
@@ -205,6 +206,21 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Проверка защиты временно недоступна. Попробуйте позже.' }, { status: 503 })
   }
 
+  const recentDuplicate = await payload.find({
+    collection: 'comments',
+    depth: 0,
+    limit: 1,
+    overrideAccess: true,
+    where: {
+      and: [
+        { page: { equals: pageID } },
+        { body: { equals: body } },
+        { createdAt: { greater_than: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString() } },
+      ],
+    },
+  })
+
+  const moderation = assessCommentRisk(authorName, body, recentDuplicate.docs.length > 0)
   const created = await payload.create({
     collection: 'comments',
     overrideAccess: true,
@@ -214,12 +230,20 @@ export async function POST(request: NextRequest) {
       authorName,
       ...(email ? { email } : {}),
       body,
-      status: 'published',
+      status: moderation.status,
+      moderationReason: moderation.reason,
     },
   })
 
+  const message = moderation.status === 'published'
+    ? 'Комментарий опубликован.'
+    : moderation.status === 'pending'
+      ? 'Комментарий отправлен на проверку.'
+      : 'Комментарий не прошёл автоматическую проверку.'
+
   return NextResponse.json({
     id: String(created.id),
-    message: 'Комментарий опубликован.',
+    status: moderation.status,
+    message,
   }, { status: 201 })
 }
