@@ -104,6 +104,10 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   const origin = request.headers.get('origin')
   if (!origin || origin !== request.nextUrl.origin) {
+    console.warn('[comments] request rejected: origin_mismatch', {
+      originPresent: Boolean(origin),
+      originMatchesRequestOrigin: origin === request.nextUrl.origin,
+    })
     return NextResponse.json({ error: 'Недопустимый источник запроса.' }, { status: 403 })
   }
 
