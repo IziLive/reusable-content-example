@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import { enforceCommentRateLimit } from '@/utilities/enforceCommentRateLimit'
+import { verifyCommentTurnstile } from '@/utilities/verifyCommentTurnstile'
 
 const PAGE_SIZE = 30
 const MAX_BODY_LENGTH = 2000
@@ -132,6 +133,17 @@ export async function POST(request: NextRequest) {
   const authorName = typeof input.authorName === 'string' ? input.authorName.trim() : ''
   const body = typeof input.body === 'string' ? input.body.trim() : ''
   const email = typeof input.email === 'string' ? input.email.trim() : ''
+  const turnstileToken = typeof input.turnstileToken === 'string' ? input.turnstileToken : ''
+  const honeypot = typeof input.website === 'string' ? input.website : ''
+  const formStartedAt = typeof input.formStartedAt === 'number' ? input.formStartedAt : 0
+
+  if (honeypot) {
+    return NextResponse.json({ error: 'Не удалось отправить комментарий.' }, { status: 400 })
+  }
+  const formAge = Date.now() - formStartedAt
+  if (!Number.isFinite(formStartedAt) || formAge < 3000 || formAge > 2 * 60 * 60 * 1000) {
+    return NextResponse.json({ error: 'Форма заполнена слишком быстро. Обновите страницу и попробуйте ещё раз.' }, { status: 400 })
+  }
 
   if (!pageID || !plainText(authorName) || authorName.length > MAX_NAME_LENGTH) {
     return NextResponse.json({ error: 'Проверьте имя или псевдоним.' }, { status: 400 })
@@ -165,6 +177,14 @@ export async function POST(request: NextRequest) {
     if (!parent || parent.status !== 'published' || getID(parent.page) !== pageID || parent.parent) {
       return NextResponse.json({ error: 'Нельзя ответить на этот комментарий.' }, { status: 400 })
     }
+  }
+
+  const turnstile = await verifyCommentTurnstile(turnstileToken, request.nextUrl.hostname)
+  if (turnstile === 'invalid') {
+    return NextResponse.json({ error: 'Проверка защиты не пройдена. Повторите её и отправьте комментарий снова.' }, { status: 403 })
+  }
+  if (turnstile === 'unavailable') {
+    return NextResponse.json({ error: 'Проверка защиты временно недоступна. Попробуйте позже.' }, { status: 503 })
   }
 
   const rateLimit = await enforceCommentRateLimit(payload, request.headers)
