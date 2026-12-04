@@ -6,7 +6,9 @@ export const Comments: CollectionConfig = {
   slug: 'comments',
   admin: {
     useAsTitle: 'authorName',
-    defaultColumns: ['authorName', 'page', 'status', 'createdAt'],
+    defaultColumns: ['authorName', 'page', 'parent', 'status', 'moderationReason', 'createdAt'],
+    defaultSort: '-createdAt',
+    listSearchableFields: ['authorName', 'body'],
     group: 'Обратная связь',
     description: 'Комментарии посетителей сайта. Email доступен только администраторам.',
   },
@@ -21,6 +23,7 @@ export const Comments: CollectionConfig = {
     {
       name: 'page',
       type: 'relationship',
+      label: 'Страница',
       relationTo: 'pages',
       required: true,
       index: true,
@@ -28,6 +31,7 @@ export const Comments: CollectionConfig = {
     {
       name: 'parent',
       type: 'relationship',
+      label: 'Ответ на комментарий',
       relationTo: 'comments',
       admin: {
         description: 'Родительский комментарий, если это ответ.',
@@ -70,6 +74,7 @@ export const Comments: CollectionConfig = {
     {
       name: 'status',
       type: 'select',
+      label: 'Статус',
       required: true,
       defaultValue: 'pending',
       options: [
