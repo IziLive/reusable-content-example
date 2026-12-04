@@ -38,6 +38,8 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: 'Комментарии недоступны.' }, { status: 404 })
   }
 
+  // Paginate top-level comments, then fetch all replies for those comments.
+  // This keeps a comment and its replies together even when the discussion spans pages.
   const result = await payload.find({
     collection: 'comments',
     depth: 0,
@@ -49,17 +51,45 @@ export async function GET(request: NextRequest) {
       and: [
         { page: { equals: pageID } },
         { status: { equals: 'published' } },
+        {
+          or: [
+            { parent: { exists: false } },
+            { parent: { equals: null } },
+          ],
+        },
       ],
     },
   })
 
-  const docs = result.docs.map((doc) => ({
+  const rootIDs = result.docs.map((doc) => String(doc.id))
+  const replies = rootIDs.length
+    ? await payload.find({
+        collection: 'comments',
+        depth: 0,
+        pagination: false,
+        sort: 'createdAt',
+        overrideAccess: true,
+        where: {
+          and: [
+            { page: { equals: pageID } },
+            { status: { equals: 'published' } },
+            { parent: { in: rootIDs } },
+          ],
+        },
+      })
+    : { docs: [] }
+
+  const toPublicComment = (doc: (typeof result.docs)[number]) => ({
     id: String(doc.id),
     authorName: doc.authorName,
     body: doc.body,
     createdAt: doc.createdAt,
     parent: getID(doc.parent),
-  }))
+  })
+  const docs = [
+    ...result.docs.map(toPublicComment),
+    ...replies.docs.map(toPublicComment),
+  ]
 
   return NextResponse.json({
     docs,
