@@ -178,20 +178,20 @@ export async function POST(request: NextRequest) {
     }
   }
 
-  const turnstile = await verifyCommentTurnstile(turnstileToken, request.nextUrl.hostname)
-  if (turnstile === 'invalid') {
-    return NextResponse.json({ error: 'Проверка защиты не пройдена. Повторите её и отправьте комментарий снова.' }, { status: 403 })
-  }
-  if (turnstile === 'unavailable') {
-    return NextResponse.json({ error: 'Проверка защиты временно недоступна. Попробуйте позже.' }, { status: 503 })
-  }
-
   const rateLimit = await enforceCommentRateLimit(payload, request.headers)
   if (rateLimit === 'limited') {
     return NextResponse.json({ error: 'Слишком много комментариев. Попробуйте позже.' }, { status: 429 })
   }
   if (rateLimit === 'unavailable') {
     return NextResponse.json({ error: 'Не удалось проверить ограничение отправки. Попробуйте позже.' }, { status: 503 })
+  }
+
+  const turnstile = await verifyCommentTurnstile(turnstileToken, request.nextUrl.hostname)
+  if (turnstile === 'invalid') {
+    return NextResponse.json({ error: 'Проверка защиты не пройдена. Повторите её и отправьте комментарий снова.' }, { status: 403 })
+  }
+  if (turnstile === 'unavailable') {
+    return NextResponse.json({ error: 'Проверка защиты временно недоступна. Попробуйте позже.' }, { status: 503 })
   }
 
   const created = await payload.create({
