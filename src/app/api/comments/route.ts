@@ -5,6 +5,7 @@ import { getPayload } from 'payload'
 const PAGE_SIZE = 30
 const MAX_BODY_LENGTH = 2000
 const MAX_NAME_LENGTH = 60
+const MAX_REQUEST_BYTES = 16 * 1024
 
 const plainText = (value: unknown): value is string =>
   typeof value === 'string' &&
@@ -99,9 +100,28 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const origin = request.headers.get('origin')
+  if (!origin || origin !== request.nextUrl.origin) {
+    return NextResponse.json({ error: 'Недопустимый источник запроса.' }, { status: 403 })
+  }
+
+  const contentLength = Number(request.headers.get('content-length') || 0)
+  if (contentLength > MAX_REQUEST_BYTES) {
+    return NextResponse.json({ error: 'Слишком большой запрос.' }, { status: 413 })
+  }
+
   let input: Record<string, unknown>
   try {
-    input = await request.json()
+    const rawBody = await request.text()
+    if (new TextEncoder().encode(rawBody).byteLength > MAX_REQUEST_BYTES) {
+      return NextResponse.json({ error: 'Слишком большой запрос.' }, { status: 413 })
+    }
+
+    const parsed: unknown = JSON.parse(rawBody)
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return NextResponse.json({ error: 'Некорректный запрос.' }, { status: 400 })
+    }
+    input = parsed as Record<string, unknown>
   } catch {
     return NextResponse.json({ error: 'Некорректный запрос.' }, { status: 400 })
   }
