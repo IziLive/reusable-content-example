@@ -103,6 +103,24 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   const origin = request.headers.get('origin')
+  const host = request.headers.get('host')
+  const forwardedHost = request.headers.get('x-forwarded-host')
+  const forwardedProto = request.headers.get('x-forwarded-proto')
+  const hostnameFrom = (value: string | null) => {
+    if (!value) return null
+    try {
+      return new URL(value.includes('://') ? value : `http://${value}`).hostname
+    } catch {
+      return 'invalid'
+    }
+  }
+  console.info('[comments:request-host]', {
+    originHostname: hostnameFrom(origin),
+    requestHostname: request.nextUrl.hostname,
+    hostHostname: hostnameFrom(host),
+    forwardedHostHostname: hostnameFrom(forwardedHost),
+    forwardedProto,
+  })
   if (!origin || origin !== request.nextUrl.origin) {
     console.warn('[comments] request rejected: origin_mismatch', {
       originPresent: Boolean(origin),
