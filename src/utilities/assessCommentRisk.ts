@@ -44,7 +44,7 @@ export function assessCommentRisk(
 
   return {
     score,
-    status: score >= 6 ? 'rejected' : score >= 3 ? 'pending' : 'published',
+    status: score >= 6 ? 'rejected' : score >= 2 ? 'pending' : 'published',
     reason: reasons.length ? reasons.join('; ') : 'автоматическая проверка пройдена',
   }
 }
