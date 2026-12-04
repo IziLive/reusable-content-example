@@ -7,6 +7,7 @@ import { FormBlock } from '@/blocks/FormBlock/config'
 import { ReusableContent } from '@/blocks/ReusableContent/config'
 import { VerticalNavigation } from '@/blocks/VerticalNavigation/config'
 import { RelatedMaterials } from '@/blocks/RelatedMaterials/config'
+import { CommentsBlock } from '@/blocks/Comments/config'
 import { hero } from '@/heros/config'
 import { populatePublishedAt } from '../../hooks/populatePublishedAt'
 import { generatePreviewPath } from '../../utilities/generatePreviewPath'
@@ -20,6 +21,8 @@ import {
   PreviewField,
 } from '@payloadcms/plugin-seo/fields'
 
+const pageBlocks = [Content, FormBlock, ReusableContent, VerticalNavigation, RelatedMaterials, CommentsBlock]
+
 export const Pages: CollectionConfig<'pages'> = {
   slug: 'pages',
   access: {
@@ -28,9 +31,6 @@ export const Pages: CollectionConfig<'pages'> = {
     read: authenticatedOrPublished,
     update: authenticated,
   },
-  // This config controls what's populated by default when a page is referenced
-  // https://payloadcms.com/docs/queries/select#defaultpopulate-collection-config-property
-  // Type safe if the collection slug generic is passed to `CollectionConfig` - `CollectionConfig<'pages'>
   defaultPopulate: {
     title: true,
     slug: true,
@@ -76,23 +76,28 @@ export const Pages: CollectionConfig<'pages'> = {
         {
           fields: [
             {
+              name: 'commentsEnabled',
+              type: 'checkbox',
+              label: 'Комментарии включены',
+              defaultValue: true,
+              admin: {
+                description: 'Комментарии автоматически отображаются после первого блока Content. При добавлении блока «Комментарии» их расположение задаётся вручную.',
+              },
+            },
+            {
               name: 'topArea',
               type: 'blocks',
               label: 'Top Area',
-              blocks: [Content, FormBlock, ReusableContent, VerticalNavigation, RelatedMaterials],
-              admin: {
-                initCollapsed: true,
-              },
+              blocks: pageBlocks,
+              admin: { initCollapsed: true },
             },
             {
               name: 'layout',
               type: 'blocks',
               label: 'Main Area',
-              blocks: [Content, FormBlock, ReusableContent, VerticalNavigation, RelatedMaterials],
+              blocks: pageBlocks,
               required: true,
-              admin: {
-                initCollapsed: true,
-              },
+              admin: { initCollapsed: true },
             },
             {
               name: 'sidebar',
@@ -111,18 +116,9 @@ export const Pages: CollectionConfig<'pages'> = {
                   label: 'Sidebar Width',
                   defaultValue: 'oneThird',
                   options: [
-                    {
-                      label: 'Narrow (25%)',
-                      value: 'oneQuarter',
-                    },
-                    {
-                      label: 'Standard (33%)',
-                      value: 'oneThird',
-                    },
-                    {
-                      label: 'Wide (50%)',
-                      value: 'oneHalf',
-                    },
+                    { label: 'Narrow (25%)', value: 'oneQuarter' },
+                    { label: 'Standard (33%)', value: 'oneThird' },
+                    { label: 'Wide (50%)', value: 'oneHalf' },
                   ],
                   admin: {
                     condition: (_data, siblingData) => siblingData?.enabled === true,
@@ -132,7 +128,7 @@ export const Pages: CollectionConfig<'pages'> = {
                   name: 'blocks',
                   type: 'blocks',
                   label: 'Sidebar Content',
-                  blocks: [Content, FormBlock, ReusableContent, VerticalNavigation, RelatedMaterials],
+                  blocks: pageBlocks,
                   admin: {
                     initCollapsed: true,
                     condition: (_data, siblingData) => siblingData?.enabled === true,
@@ -144,10 +140,8 @@ export const Pages: CollectionConfig<'pages'> = {
               name: 'bottomArea',
               type: 'blocks',
               label: 'Bottom Area',
-              blocks: [Content, FormBlock, ReusableContent, VerticalNavigation, RelatedMaterials],
-              admin: {
-                initCollapsed: true,
-              },
+              blocks: pageBlocks,
+              admin: { initCollapsed: true },
             },
           ],
           label: 'Page Areas',
@@ -161,24 +155,18 @@ export const Pages: CollectionConfig<'pages'> = {
               type: 'relationship',
               relationTo: 'categories',
               hasMany: true,
-              admin: {
-                description: 'Select the categories this page belongs to.',
-              },
+              admin: { description: 'Select the categories this page belongs to.' },
             },
             {
               name: 'cardImage',
               type: 'upload',
               relationTo: 'media',
-              admin: {
-                description: 'Image used in category and material listing cards. Independent from the Hero image.',
-              },
+              admin: { description: 'Image used in category and material listing cards. Independent from the Hero image.' },
             },
             {
               name: 'excerpt',
               type: 'textarea',
-              admin: {
-                description: 'Short summary displayed in listing cards.',
-              },
+              admin: { description: 'Short summary displayed in listing cards.' },
             },
           ],
         },
@@ -191,19 +179,11 @@ export const Pages: CollectionConfig<'pages'> = {
               descriptionPath: 'meta.description',
               imagePath: 'meta.image',
             }),
-            MetaTitleField({
-              hasGenerateFn: true,
-            }),
-            MetaImageField({
-              relationTo: 'media',
-            }),
-
+            MetaTitleField({ hasGenerateFn: true }),
+            MetaImageField({ relationTo: 'media' }),
             MetaDescriptionField({}),
             PreviewField({
-              // if the `generateUrl` function is configured
               hasGenerateFn: true,
-
-              // field paths to match the target field for data
               titlePath: 'meta.title',
               descriptionPath: 'meta.description',
             }),
@@ -214,9 +194,7 @@ export const Pages: CollectionConfig<'pages'> = {
     {
       name: 'publishedAt',
       type: 'date',
-      admin: {
-        position: 'sidebar',
-      },
+      admin: { position: 'sidebar' },
     },
     {
       name: 'slug',
@@ -231,9 +209,7 @@ export const Pages: CollectionConfig<'pages'> = {
   },
   versions: {
     drafts: {
-      autosave: {
-        interval: 100, // We set this interval for optimal live preview
-      },
+      autosave: { interval: 100 },
       schedulePublish: true,
     },
     maxPerDoc: 50,
