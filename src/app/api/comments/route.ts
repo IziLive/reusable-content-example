@@ -135,13 +135,12 @@ export async function POST(request: NextRequest) {
   const email = typeof input.email === 'string' ? input.email.trim() : ''
   const turnstileToken = typeof input.turnstileToken === 'string' ? input.turnstileToken : ''
   const honeypot = typeof input.website === 'string' ? input.website : ''
-  const formStartedAt = typeof input.formStartedAt === 'number' ? input.formStartedAt : 0
+  const formElapsedMs = typeof input.formElapsedMs === 'number' ? input.formElapsedMs : 0
 
   if (honeypot) {
     return NextResponse.json({ error: 'Не удалось отправить комментарий.' }, { status: 400 })
   }
-  const formAge = Date.now() - formStartedAt
-  if (!Number.isFinite(formStartedAt) || formAge < 3000 || formAge > 2 * 60 * 60 * 1000) {
+  if (!Number.isFinite(formElapsedMs) || formElapsedMs < 3000 || formElapsedMs > 2 * 60 * 60 * 1000) {
     return NextResponse.json({ error: 'Форма заполнена слишком быстро. Обновите страницу и попробуйте ещё раз.' }, { status: 400 })
   }
 
