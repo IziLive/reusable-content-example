@@ -59,6 +59,15 @@ export const Comments: CollectionConfig = {
       maxLength: 2000,
     },
     {
+      name: 'moderationReason',
+      type: 'text',
+      label: 'Причина решения модерации',
+      admin: {
+        readOnly: true,
+        description: 'Заполняется автоматически при отправке комментария.',
+      },
+    },
+    {
       name: 'status',
       type: 'select',
       required: true,
