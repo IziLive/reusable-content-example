@@ -1,6 +1,7 @@
 'use client'
 
-import React, { useCallback, useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
+import Script from 'next/script'
 import type { FormEvent } from 'react'
 
 type CommentItem = {
@@ -18,6 +19,23 @@ type CommentsResponse = {
 }
 
 const MAX_LENGTH = 2000
+const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || ''
+
+declare global {
+  interface Window {
+    turnstile?: {
+      render: (container: HTMLElement, options: {
+        sitekey: string
+        action: string
+        callback: (token: string) => void
+        'expired-callback': () => void
+        'error-callback': () => void
+      }) => string
+      reset: (widgetId?: string) => void
+      remove: (widgetId?: string) => void
+    }
+  }
+}
 
 export const CommentsClient: React.FC<{ pageID: string }> = ({ pageID }) => {
   const [comments, setComments] = useState<CommentItem[]>([])
@@ -31,6 +49,32 @@ export const CommentsClient: React.FC<{ pageID: string }> = ({ pageID }) => {
   const [sending, setSending] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
+  const [turnstileToken, setTurnstileToken] = useState('')
+  const [website, setWebsite] = useState('')
+  const turnstileContainer = useRef<HTMLDivElement>(null)
+  const turnstileWidgetID = useRef<string | null>(null)
+  const formStartedAt = useRef(Date.now())
+
+  const mountTurnstile = useCallback(() => {
+    if (!TURNSTILE_SITE_KEY || !turnstileContainer.current || !window.turnstile || turnstileWidgetID.current) return
+    turnstileWidgetID.current = window.turnstile.render(turnstileContainer.current, {
+      sitekey: TURNSTILE_SITE_KEY,
+      action: 'comments',
+      callback: (token) => setTurnstileToken(token),
+      'expired-callback': () => setTurnstileToken(''),
+      'error-callback': () => setTurnstileToken(''),
+    })
+  }, [])
+
+  useEffect(() => {
+    if (window.turnstile) mountTurnstile()
+    return () => {
+      if (turnstileWidgetID.current && window.turnstile) {
+        window.turnstile.remove(turnstileWidgetID.current)
+        turnstileWidgetID.current = null
+      }
+    }
+  }, [mountTurnstile])
 
   const loadComments = useCallback(async (pageNumber = 1, append = false) => {
     setLoading(true)
@@ -65,6 +109,11 @@ export const CommentsClient: React.FC<{ pageID: string }> = ({ pageID }) => {
       return
     }
 
+    if (!TURNSTILE_SITE_KEY || !turnstileToken) {
+      setError('Пройдите проверку Cloudflare перед отправкой комментария.')
+      return
+    }
+
     setSending(true)
     try {
       const response = await fetch('/api/comments', {
@@ -76,6 +125,9 @@ export const CommentsClient: React.FC<{ pageID: string }> = ({ pageID }) => {
           email: email.trim() || undefined,
           body: body.trim(),
           parentID: replyTo?.id,
+          turnstileToken,
+          website,
+          formStartedAt: formStartedAt.current,
         }),
       })
       const result = await response.json()
@@ -88,6 +140,8 @@ export const CommentsClient: React.FC<{ pageID: string }> = ({ pageID }) => {
       setError(submitError instanceof Error ? submitError.message : 'Произошла ошибка.')
     } finally {
       setSending(false)
+      setTurnstileToken('')
+      if (turnstileWidgetID.current && window.turnstile) window.turnstile.reset(turnstileWidgetID.current)
     }
   }
 
@@ -126,9 +180,14 @@ export const CommentsClient: React.FC<{ pageID: string }> = ({ pageID }) => {
         </button>
       ) : null}
 
+      {TURNSTILE_SITE_KEY ? <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" strategy="afterInteractive" onLoad={mountTurnstile} /> : null}
       <form className="comments__form" onSubmit={submit}>
         <h3>{replyTo ? `Ответ для ${replyTo.authorName}` : 'Оставить комментарий'}</h3>
         {replyTo ? <button className="comments__cancel" type="button" onClick={() => setReplyTo(null)}>Отменить ответ</button> : null}
+        <div className="comments__honeypot" aria-hidden="true">
+          <label htmlFor="comments-website">Не заполняйте это поле</label>
+          <input id="comments-website" name="website" value={website} onChange={(event) => setWebsite(event.target.value)} tabIndex={-1} autoComplete="off" />
+        </div>
         <label>
           Имя или псевдоним
           <input value={name} onChange={(event) => setName(event.target.value)} maxLength={60} required />
@@ -141,9 +200,10 @@ export const CommentsClient: React.FC<{ pageID: string }> = ({ pageID }) => {
           Сообщение
           <textarea value={body} onChange={(event) => setBody(event.target.value)} maxLength={MAX_LENGTH} rows={5} required />
         </label>
+        {TURNSTILE_SITE_KEY ? <div className="comments__turnstile" ref={turnstileContainer} /> : <p className="comments__error">Форма комментариев временно недоступна.</p>}
         <div className="comments__form-footer">
           <span>{body.length} / {MAX_LENGTH}</span>
-          <button type="submit" disabled={sending}>{sending ? 'Отправка…' : 'Отправить'}</button>
+          <button type="submit" disabled={sending || !TURNSTILE_SITE_KEY || !turnstileToken}>{sending ? 'Отправка…' : 'Отправить'}</button>
         </div>
         {error ? <p className="comments__error" role="alert">{error}</p> : null}
         {notice ? <p className="comments__notice" role="status">{notice}</p> : null}
