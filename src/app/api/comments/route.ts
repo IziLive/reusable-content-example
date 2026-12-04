@@ -103,30 +103,19 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   const origin = request.headers.get('origin')
-  const host = request.headers.get('host')
-  const forwardedHost = request.headers.get('x-forwarded-host')
-  const forwardedProto = request.headers.get('x-forwarded-proto')
-  const hostnameFrom = (value: string | null) => {
-    if (!value) return null
-    try {
-      return new URL(value.includes('://') ? value : `http://${value}`).hostname
-    } catch {
-      return 'invalid'
-    }
-  }
-  console.info('[comments:request-host]', {
-    originHostname: hostnameFrom(origin),
-    requestHostname: request.nextUrl.hostname,
-    hostHostname: hostnameFrom(host),
-    forwardedHostHostname: hostnameFrom(forwardedHost),
-    forwardedProto,
-  })
   if (!origin || origin !== request.nextUrl.origin) {
-    console.warn('[comments] request rejected: origin_mismatch', {
-      originPresent: Boolean(origin),
-      originMatchesRequestOrigin: origin === request.nextUrl.origin,
-    })
     return NextResponse.json({ error: 'Недопустимый источник запроса.' }, { status: 403 })
+  }
+
+  // Codespaces terminates HTTPS at its proxy and forwards the external host here.
+  // Keep the Origin check above; use the proxy host for Turnstile's hostname binding.
+  const forwardedHost = request.headers.get('x-forwarded-host')
+  let expectedHostname = new URL(origin).hostname
+  if (forwardedHost) {
+    if (!/^[a-z0-9.-]+(?::\d{1,5})?$/i.test(forwardedHost)) {
+      return NextResponse.json({ error: 'Недопустимый источник запроса.' }, { status: 403 })
+    }
+    expectedHostname = new URL(`http://${forwardedHost}`).hostname
   }
 
   const contentLength = Number(request.headers.get('content-length') || 0)
@@ -208,7 +197,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Не удалось проверить ограничение отправки. Попробуйте позже.' }, { status: 503 })
   }
 
-  const turnstile = await verifyCommentTurnstile(turnstileToken, new URL(origin).hostname)
+  const turnstile = await verifyCommentTurnstile(turnstileToken, expectedHostname)
   if (turnstile === 'invalid') {
     return NextResponse.json({ error: 'Проверка защиты не пройдена. Повторите её и отправьте комментарий снова.' }, { status: 403 })
   }
