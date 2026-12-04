@@ -4,7 +4,7 @@ export type CommentModerationDecision = {
   reason: string
 }
 
-const suspiciousPhrases = /\b(?:заработ(?:ай|ка)|казино|ставк[ыи]|гарантированн(?:ый|ого) доход|купить подписчик(?:ов|и)|seo services|viagra|crypto investment)\b/i
+const suspiciousPhrases = /(?:заработ(?:ай|ка)|казино|ставк[ыи]|гарантированн(?:ый|ого) доход|купить подписчик(?:ов|и)|seo services|viagra|crypto investment)/i
 
 export function assessCommentRisk(
   authorName: string,
@@ -32,7 +32,7 @@ export function assessCommentRisk(
     reasons.push('повторяющиеся символы')
   }
 
-  if (/\b([\p{L}\p{N}]{2,})(?:\s+\1){2,}\b/iu.test(body)) {
+  if (/(?<![\p{L}\p{N}])([\p{L}\p{N}]{2,})(?:\s+\1){2,}(?![\p{L}\p{N}])/iu.test(body)) {
     score += 2
     reasons.push('повторяющиеся слова')
   }
