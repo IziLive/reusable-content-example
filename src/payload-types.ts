@@ -139,19 +139,20 @@ export type SupportedTimezones =
   | 'Pacific/Fiji';
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LexicalNodes_E9C3351B".
+ * via the `definition` "LexicalNodes_1A2E6C41".
  */
-export type LexicalNodes_E9C3351B =
+export type LexicalNodes_1A2E6C41 =
   | SerializedTextNode
   | SerializedTabNode
   | SerializedLineBreakNode
-  | SerializedParagraphNode<LexicalNodes_E9C3351B>
-  | SerializedHeadingNode<LexicalNodes_E9C3351B, 'h1' | 'h2' | 'h3' | 'h4'>
-  | SerializedAutoLinkNode<LexicalNodes_E9C3351B, LexicalLinkFields>
-  | SerializedLinkNode<LexicalNodes_E9C3351B, LexicalLinkFields>
+  | SerializedParagraphNode<LexicalNodes_1A2E6C41>
+  | SerializedHeadingNode<LexicalNodes_1A2E6C41, 'h1' | 'h2' | 'h3' | 'h4'>
+  | SerializedAutoLinkNode<LexicalNodes_1A2E6C41, LexicalLinkFields>
+  | SerializedLinkNode<LexicalNodes_1A2E6C41, LexicalLinkFields>
   | SerializedUploadNode<'media', LexicalUploadFields_277D1FDE>
   | SerializedRelationshipNode<
       | 'pages'
+      | 'comments'
       | 'categories'
       | 'payload-kv'
       | 'payload-jobs'
@@ -161,19 +162,19 @@ export type LexicalNodes_E9C3351B =
     >;
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LexicalNodes_6E328C58".
+ * via the `definition` "LexicalNodes_29D9465F".
  */
-export type LexicalNodes_6E328C58 =
+export type LexicalNodes_29D9465F =
   | SerializedTextNode
   | SerializedTabNode
   | SerializedLineBreakNode
-  | SerializedParagraphNode<LexicalNodes_6E328C58>
+  | SerializedParagraphNode<LexicalNodes_29D9465F>
   | SerializedUploadNode<'media', LexicalUploadFields_277D1FDE>
-  | SerializedTableNode<LexicalNodes_6E328C58>
-  | SerializedTableCellNode<LexicalNodes_6E328C58>
-  | SerializedTableRowNode<LexicalNodes_6E328C58>
+  | SerializedTableNode<LexicalNodes_29D9465F>
+  | SerializedTableCellNode<LexicalNodes_29D9465F>
+  | SerializedTableRowNode<LexicalNodes_29D9465F>
   | SerializedBlockNode<InfoCallout>
-  | SerializedHeadingNode<LexicalNodes_6E328C58, 'h2' | 'h3' | 'h4'>
+  | SerializedHeadingNode<LexicalNodes_29D9465F, 'h2' | 'h3' | 'h4'>
   | {
       type: 'tooltipText';
       version: number;
@@ -187,6 +188,7 @@ export type LexicalNodes_6E328C58 =
     }
   | SerializedRelationshipNode<
       | 'pages'
+      | 'comments'
       | 'categories'
       | 'payload-kv'
       | 'payload-jobs'
@@ -194,27 +196,28 @@ export type LexicalNodes_6E328C58 =
       | 'payload-preferences'
       | 'payload-migrations'
     >
-  | SerializedAutoLinkNode<LexicalNodes_6E328C58, LexicalLinkFields>
-  | SerializedLinkNode<LexicalNodes_6E328C58, LexicalLinkFields>
+  | SerializedAutoLinkNode<LexicalNodes_29D9465F, LexicalLinkFields>
+  | SerializedLinkNode<LexicalNodes_29D9465F, LexicalLinkFields>
   | SerializedHorizontalRuleNode
-  | SerializedQuoteNode<LexicalNodes_6E328C58>
-  | SerializedListNode<LexicalNodes_6E328C58>
-  | SerializedListItemNode<LexicalNodes_6E328C58>;
+  | SerializedQuoteNode<LexicalNodes_29D9465F>
+  | SerializedListNode<LexicalNodes_29D9465F>
+  | SerializedListItemNode<LexicalNodes_29D9465F>;
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LexicalNodes_0CA19465".
+ * via the `definition` "LexicalNodes_8B1D8680".
  */
-export type LexicalNodes_0CA19465 =
+export type LexicalNodes_8B1D8680 =
   | SerializedTextNode
   | SerializedTabNode
   | SerializedLineBreakNode
-  | SerializedParagraphNode<LexicalNodes_0CA19465>
-  | SerializedHeadingNode<LexicalNodes_0CA19465, 'h2' | 'h3' | 'h4'>
-  | SerializedAutoLinkNode<LexicalNodes_0CA19465, LexicalLinkFields>
-  | SerializedLinkNode<LexicalNodes_0CA19465, LexicalLinkFields>
+  | SerializedParagraphNode<LexicalNodes_8B1D8680>
+  | SerializedHeadingNode<LexicalNodes_8B1D8680, 'h2' | 'h3' | 'h4'>
+  | SerializedAutoLinkNode<LexicalNodes_8B1D8680, LexicalLinkFields>
+  | SerializedLinkNode<LexicalNodes_8B1D8680, LexicalLinkFields>
   | SerializedUploadNode<'media', LexicalUploadFields_277D1FDE>
   | SerializedRelationshipNode<
       | 'pages'
+      | 'comments'
       | 'categories'
       | 'payload-kv'
       | 'payload-jobs'
@@ -224,18 +227,19 @@ export type LexicalNodes_0CA19465 =
     >;
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LexicalNodes_DB587D28".
+ * via the `definition` "LexicalNodes_5AAD9440".
  */
-export type LexicalNodes_DB587D28 =
+export type LexicalNodes_5AAD9440 =
   | SerializedTextNode
   | SerializedTabNode
   | SerializedLineBreakNode
-  | SerializedParagraphNode<LexicalNodes_DB587D28>
-  | SerializedAutoLinkNode<LexicalNodes_DB587D28, LexicalLinkFields>
-  | SerializedLinkNode<LexicalNodes_DB587D28, LexicalLinkFields>
+  | SerializedParagraphNode<LexicalNodes_5AAD9440>
+  | SerializedAutoLinkNode<LexicalNodes_5AAD9440, LexicalLinkFields>
+  | SerializedLinkNode<LexicalNodes_5AAD9440, LexicalLinkFields>
   | SerializedUploadNode<'media', LexicalUploadFields_277D1FDE>
   | SerializedRelationshipNode<
       | 'pages'
+      | 'comments'
       | 'categories'
       | 'payload-kv'
       | 'payload-jobs'
@@ -263,6 +267,7 @@ export interface Config {
   blocks: {};
   collections: {
     pages: Page;
+    comments: Comment;
     media: Media;
     folders: Folder;
     categories: Category;
@@ -283,6 +288,7 @@ export interface Config {
   collectionsJoins: {};
   collectionsSelect: {
     pages: PagesSelect<false> | PagesSelect<true>;
+    comments: CommentsSelect<false> | CommentsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     folders: FoldersSelect<false> | FoldersSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
@@ -361,7 +367,7 @@ export interface Page {
   title: string;
   hero: {
     type: 'none' | 'highImpact' | 'mediumImpact' | 'lowImpact';
-    richText?: LexicalRichText<LexicalNodes_E9C3351B> | null;
+    richText?: LexicalRichText<LexicalNodes_1A2E6C41> | null;
     links?:
       | {
           link: {
@@ -383,14 +389,52 @@ export interface Page {
       | null;
     media?: (string | null) | Media;
   };
-  topArea?: (ContentBlock | FormBlock | ReusableContentBlock | VerticalNavigationBlock)[] | null;
-  layout: (ContentBlock | FormBlock | ReusableContentBlock | VerticalNavigationBlock)[];
+  /**
+   * Комментарии автоматически отображаются после первого блока Content. При добавлении блока «Комментарии» их расположение задаётся вручную.
+   */
+  commentsEnabled?: boolean | null;
+  topArea?:
+    | (
+        | ContentBlock
+        | FormBlock
+        | ReusableContentBlock
+        | VerticalNavigationBlock
+        | RelatedMaterialsBlock
+        | CommentsBlock
+      )[]
+    | null;
+  layout: (
+    | ContentBlock
+    | FormBlock
+    | ReusableContentBlock
+    | VerticalNavigationBlock
+    | RelatedMaterialsBlock
+    | CommentsBlock
+  )[];
   sidebar?: {
     enabled?: boolean | null;
     width?: ('oneQuarter' | 'oneThird' | 'oneHalf') | null;
-    blocks?: (ContentBlock | FormBlock | ReusableContentBlock | VerticalNavigationBlock)[] | null;
+    blocks?:
+      | (
+          | ContentBlock
+          | FormBlock
+          | ReusableContentBlock
+          | VerticalNavigationBlock
+          | RelatedMaterialsBlock
+          | CommentsBlock
+        )[]
+      | null;
   };
-  bottomArea?: (ContentBlock | FormBlock | ReusableContentBlock | VerticalNavigationBlock)[] | null;
+  bottomArea?:
+    | (
+        | ContentBlock
+        | FormBlock
+        | ReusableContentBlock
+        | VerticalNavigationBlock
+        | RelatedMaterialsBlock
+        | CommentsBlock
+      )[]
+    | null;
   listing?: {
     /**
      * Select the categories this page belongs to.
@@ -622,7 +666,7 @@ export interface User {
  * via the `definition` "ContentBlock".
  */
 export interface ContentBlock {
-  richText?: LexicalRichText<LexicalNodes_6E328C58> | null;
+  richText?: LexicalRichText<LexicalNodes_29D9465F> | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'content';
@@ -634,7 +678,7 @@ export interface ContentBlock {
 export interface FormBlock {
   form: string | Form;
   enableIntro?: boolean | null;
-  introContent?: LexicalRichText<LexicalNodes_0CA19465> | null;
+  introContent?: LexicalRichText<LexicalNodes_8B1D8680> | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'formBlock';
@@ -649,7 +693,7 @@ export interface Form {
   fields?: (Checkbox | Country | Email | Message | Number | Select | State | Text | Textarea)[] | null;
   submitButtonLabel?: string | null;
   confirmationType?: ('message' | 'redirect') | null;
-  confirmationMessage?: LexicalRichText<LexicalNodes_E9C3351B>;
+  confirmationMessage?: LexicalRichText<LexicalNodes_1A2E6C41>;
   redirect?: {
     url: string;
   };
@@ -661,7 +705,7 @@ export interface Form {
         replyTo?: string | null;
         emailFrom?: string | null;
         subject: string;
-        message?: LexicalRichText<LexicalNodes_DB587D28> | null;
+        message?: LexicalRichText<LexicalNodes_5AAD9440> | null;
         id?: string | null;
       }[]
     | null;
@@ -721,7 +765,7 @@ export interface Email {
  * via the `definition` "Message".
  */
 export interface Message {
-  message?: LexicalRichText<LexicalNodes_DB587D28> | null;
+  message?: LexicalRichText<LexicalNodes_5AAD9440> | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'message';
@@ -877,6 +921,33 @@ export interface VerticalNavigationBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "RelatedMaterialsBlock".
+ */
+export interface RelatedMaterialsBlock {
+  title?: string | null;
+  limit: number;
+  showImage?: boolean | null;
+  showDescription?: boolean | null;
+  /**
+   * Выбранные материалы будут показаны первыми. Оставшиеся места автоматически заполнятся опубликованными страницами из общих категорий.
+   */
+  manualPages?: (string | Page)[] | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'relatedMaterials';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CommentsBlock".
+ */
+export interface CommentsBlock {
+  title?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'comments';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "categories".
  */
 export interface Category {
@@ -896,6 +967,41 @@ export interface Category {
         id?: string | null;
       }[]
     | null;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Очередь комментариев: используйте фильтр по статусу «На проверке», чтобы открыть сообщения для модерации. В списке видны текст, страница и причина автоматического решения. Email доступен только администраторам.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "comments".
+ */
+export interface Comment {
+  id: string;
+  page: string | Page;
+  /**
+   * Родительский комментарий, если это ответ.
+   */
+  parent?: (string | null) | Comment;
+  authorName: string;
+  /**
+   * Необязателен. Не показывается посетителям сайта.
+   */
+  email?: string | null;
+  body: string;
+  /**
+   * Заполняется автоматически при отправке комментария.
+   */
+  moderationReason?: string | null;
+  status: 'published' | 'pending' | 'rejected' | 'removed';
   createdBy?: {
     relationTo: 'users';
     value: string | User;
@@ -1186,6 +1292,10 @@ export interface PayloadLockedDocument {
         value: string | Page;
       } | null)
     | ({
+        relationTo: 'comments';
+        value: string | Comment;
+      } | null)
+    | ({
         relationTo: 'media';
         value: string | Media;
       } | null)
@@ -1317,6 +1427,7 @@ export interface PagesSelect<T extends boolean = true> {
             };
         media?: T;
       };
+  commentsEnabled?: T;
   topArea?:
     | T
     | {
@@ -1324,6 +1435,8 @@ export interface PagesSelect<T extends boolean = true> {
         formBlock?: T | FormBlockSelect<T>;
         reusableContent?: T | ReusableContentBlockSelect<T>;
         verticalNavigation?: T | VerticalNavigationBlockSelect<T>;
+        relatedMaterials?: T | RelatedMaterialsBlockSelect<T>;
+        comments?: T | CommentsBlockSelect<T>;
       };
   layout?:
     | T
@@ -1332,6 +1445,8 @@ export interface PagesSelect<T extends boolean = true> {
         formBlock?: T | FormBlockSelect<T>;
         reusableContent?: T | ReusableContentBlockSelect<T>;
         verticalNavigation?: T | VerticalNavigationBlockSelect<T>;
+        relatedMaterials?: T | RelatedMaterialsBlockSelect<T>;
+        comments?: T | CommentsBlockSelect<T>;
       };
   sidebar?:
     | T
@@ -1345,6 +1460,8 @@ export interface PagesSelect<T extends boolean = true> {
               formBlock?: T | FormBlockSelect<T>;
               reusableContent?: T | ReusableContentBlockSelect<T>;
               verticalNavigation?: T | VerticalNavigationBlockSelect<T>;
+              relatedMaterials?: T | RelatedMaterialsBlockSelect<T>;
+              comments?: T | CommentsBlockSelect<T>;
             };
       };
   bottomArea?:
@@ -1354,6 +1471,8 @@ export interface PagesSelect<T extends boolean = true> {
         formBlock?: T | FormBlockSelect<T>;
         reusableContent?: T | ReusableContentBlockSelect<T>;
         verticalNavigation?: T | VerticalNavigationBlockSelect<T>;
+        relatedMaterials?: T | RelatedMaterialsBlockSelect<T>;
+        comments?: T | CommentsBlockSelect<T>;
       };
   listing?:
     | T
@@ -1448,6 +1567,45 @@ export interface VerticalNavigationBlockSelect<T extends boolean = true> {
   defaultActive?: T;
   id?: T;
   blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "RelatedMaterialsBlock_select".
+ */
+export interface RelatedMaterialsBlockSelect<T extends boolean = true> {
+  title?: T;
+  limit?: T;
+  showImage?: T;
+  showDescription?: T;
+  manualPages?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "CommentsBlock_select".
+ */
+export interface CommentsBlockSelect<T extends boolean = true> {
+  title?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "comments_select".
+ */
+export interface CommentsSelect<T extends boolean = true> {
+  page?: T;
+  parent?: T;
+  authorName?: T;
+  email?: T;
+  body?: T;
+  moderationReason?: T;
+  status?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2169,6 +2327,7 @@ export interface CollectionQueryWidget {
     title?: string | null;
     relatedCollection:
       | 'pages'
+      | 'comments'
       | 'media'
       | 'folders'
       | 'categories'
@@ -2203,6 +2362,7 @@ export interface ActivityWidget {
     excludedCollections?:
       | (
           | 'pages'
+          | 'comments'
           | 'media'
           | 'folders'
           | 'categories'
