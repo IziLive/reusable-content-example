@@ -20,3 +20,6 @@
 .comments__error { color: #b91c1c; }
 .comments__notice { color: #15803d; }
 .comments__hint { margin: 0; }
+
+.comments__honeypot { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.comments__turnstile { min-height: 65px; }
