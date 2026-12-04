@@ -10,9 +10,13 @@ export default function ParentCell({ cellData }: ParentCellProps) {
   }
 
   if (typeof cellData === 'object') {
-    const value = cellData as { authorName?: unknown; id?: unknown }
-    return <span>{String(value.authorName ?? value.id ?? 'Связанный комментарий')}</span>
+    const value = cellData as { authorName?: unknown }
+    if (typeof value.authorName === 'string' && value.authorName.trim()) {
+      return <span>{value.authorName}</span>
+    }
   }
 
-  return <span>{String(cellData)}</span>
+  // Payload returns relationship IDs when the relationship is not populated.
+  // Never expose the raw database ID in the admin list.
+  return <span>Ответ на комментарий</span>
 }
