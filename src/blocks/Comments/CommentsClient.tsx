@@ -53,7 +53,7 @@ export const CommentsClient: React.FC<{ pageID: string }> = ({ pageID }) => {
   const [website, setWebsite] = useState('')
   const turnstileContainer = useRef<HTMLDivElement>(null)
   const turnstileWidgetID = useRef<string | null>(null)
-  const formStartedAt = useRef(Date.now())
+  const formStartedAt = useRef<number | null>(null)
 
   const mountTurnstile = useCallback(() => {
     if (!TURNSTILE_SITE_KEY || !turnstileContainer.current || !window.turnstile || turnstileWidgetID.current) return
@@ -67,6 +67,7 @@ export const CommentsClient: React.FC<{ pageID: string }> = ({ pageID }) => {
   }, [])
 
   useEffect(() => {
+    formStartedAt.current = performance.now()
     if (window.turnstile) mountTurnstile()
     return () => {
       if (turnstileWidgetID.current && window.turnstile) {
@@ -127,7 +128,7 @@ export const CommentsClient: React.FC<{ pageID: string }> = ({ pageID }) => {
           parentID: replyTo?.id,
           turnstileToken,
           website,
-          formStartedAt: formStartedAt.current,
+          formElapsedMs: formStartedAt.current === null ? 0 : performance.now() - formStartedAt.current,
         }),
       })
       const result = await response.json()
