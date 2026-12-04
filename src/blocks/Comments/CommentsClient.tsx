@@ -18,7 +18,6 @@ type CommentsResponse = {
 }
 
 const MAX_LENGTH = 2000
-const EMOJIS = ['😀', '😂', '👍', '❤️', '🎉', '🤔']
 
 export const CommentsClient: React.FC<{ pageID: string }> = ({ pageID }) => {
   const [comments, setComments] = useState<CommentItem[]>([])
@@ -142,13 +141,6 @@ export const CommentsClient: React.FC<{ pageID: string }> = ({ pageID }) => {
           Сообщение
           <textarea value={body} onChange={(event) => setBody(event.target.value)} maxLength={MAX_LENGTH} rows={5} required />
         </label>
-        <div className="comments__emoji" aria-label="Добавить эмодзи">
-          {EMOJIS.map((emoji) => (
-            <button key={emoji} type="button" onClick={() => setBody((current) => (current.length < MAX_LENGTH ? current + emoji : current))} aria-label={`Добавить ${emoji}`}>
-              {emoji}
-            </button>
-          ))}
-        </div>
         <div className="comments__form-footer">
           <span>{body.length} / {MAX_LENGTH}</span>
           <button type="submit" disabled={sending}>{sending ? 'Отправка…' : 'Отправить'}</button>

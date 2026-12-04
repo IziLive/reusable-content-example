@@ -26,7 +26,7 @@ const dirname = path.dirname(filename)
 
 const configuredAdminPath = process.env.PAYLOAD_ADMIN_PATH?.trim()
 const adminPath = configuredAdminPath
-  ? `/${configuredAdminPath.replace(/^\\/+|\\/+$/g, '')}`
+  ? `/${configuredAdminPath.replace(/^\/+|\/+$/g, '')}`
   : '/admin'
 
 if (process.env.NODE_ENV === 'production' && !configuredAdminPath) {
@@ -35,7 +35,7 @@ if (process.env.NODE_ENV === 'production' && !configuredAdminPath) {
 
 if (
   configuredAdminPath &&
-  (adminPath === '/admin' || !/^\\/[A-Za-z0-9_-]{24,128}$/.test(adminPath))
+  (adminPath === '/admin' || !/^\/[A-Za-z0-9_-]{24,128}$/.test(adminPath))
 ) {
   throw new Error(
     'PAYLOAD_ADMIN_PATH must be a secret single path segment with 24-128 letters, numbers, hyphens, or underscores, and must not be /admin.',

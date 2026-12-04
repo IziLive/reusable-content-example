@@ -5,13 +5,12 @@ import { getPayload } from 'payload'
 const PAGE_SIZE = 30
 const MAX_BODY_LENGTH = 2000
 const MAX_NAME_LENGTH = 60
-const MAX_REQUEST_BYTES = 16 * 1024
 
 const plainText = (value: unknown): value is string =>
   typeof value === 'string' &&
   value.length > 0 &&
   !/[<>]/.test(value) &&
-  !/(https?:\/\/|www\.|\b(?:[a-z0-9-]+\.)+[a-z]{2,}(?:\/\S*)?)/i.test(value)
+  !/(https?:\/\/|www\.|\b[a-z0-9-]+\.(?:com|net|org|ru|io|info|xyz)\b)/i.test(value)
 
 const getID = (value: unknown): string | null => {
   if (typeof value === 'string' || typeof value === 'number') return String(value)
@@ -22,37 +21,9 @@ const getID = (value: unknown): string | null => {
   return null
 }
 
-const isSameOrigin = (request: NextRequest): boolean => {
-  const origin = request.headers.get('origin')
-  if (!origin) return true
-  try {
-    return new URL(origin).origin === request.nextUrl.origin
-  } catch {
-    return false
-  }
-}
-
-const toPublicComment = (doc: {
-  id: string | number
-  authorName: string
-  body: string
-  createdAt: string
-  parent?: unknown
-}) => ({
-  id: String(doc.id),
-  authorName: doc.authorName,
-  body: doc.body,
-  createdAt: doc.createdAt,
-  parent: getID(doc.parent),
-})
-
 export async function GET(request: NextRequest) {
   const pageID = request.nextUrl.searchParams.get('pageID')
-  const requestedPage = Number(request.nextUrl.searchParams.get('page') || 1)
-  const pageNumber = Number.isFinite(requestedPage)
-    ? Math.min(10000, Math.max(1, Math.floor(requestedPage)))
-    : 1
-
+  const pageNumber = Math.max(1, Number(request.nextUrl.searchParams.get('page') || 1))
   if (!pageID) return NextResponse.json({ error: 'Не указана страница.' }, { status: 400 })
 
   const payload = await getPayload({ config: configPromise })
@@ -78,47 +49,26 @@ export async function GET(request: NextRequest) {
       and: [
         { page: { equals: pageID } },
         { status: { equals: 'published' } },
-        { parent: { equals: null } },
       ],
     },
   })
 
-  const rootIDs = result.docs.map((doc) => String(doc.id))
-  const replies = rootIDs.length
-    ? await payload.find({
-        collection: 'comments',
-        depth: 0,
-        limit: 100,
-        pagination: false,
-        sort: 'createdAt',
-        overrideAccess: true,
-        where: {
-          and: [
-            { page: { equals: pageID } },
-            { status: { equals: 'published' } },
-            { parent: { in: rootIDs } },
-          ],
-        },
-      })
-    : { docs: [] }
+  const docs = result.docs.map((doc) => ({
+    id: String(doc.id),
+    authorName: doc.authorName,
+    body: doc.body,
+    createdAt: doc.createdAt,
+    parent: getID(doc.parent),
+  }))
 
   return NextResponse.json({
-    docs: [...result.docs.map(toPublicComment), ...replies.docs.map(toPublicComment)],
+    docs,
     hasNextPage: result.hasNextPage,
     nextPage: result.nextPage,
   })
 }
 
 export async function POST(request: NextRequest) {
-  if (!isSameOrigin(request)) {
-    return NextResponse.json({ error: 'Недопустимый источник запроса.' }, { status: 403 })
-  }
-
-  const contentLength = Number(request.headers.get('content-length') || 0)
-  if (contentLength > MAX_REQUEST_BYTES) {
-    return NextResponse.json({ error: 'Слишком большой запрос.' }, { status: 413 })
-  }
-
   let input: Record<string, unknown>
   try {
     input = await request.json()
@@ -161,7 +111,6 @@ export async function POST(request: NextRequest) {
       depth: 0,
       overrideAccess: true,
     }).catch(() => null)
-
     if (!parent || parent.status !== 'published' || getID(parent.page) !== pageID || parent.parent) {
       return NextResponse.json({ error: 'Нельзя ответить на этот комментарий.' }, { status: 400 })
     }
