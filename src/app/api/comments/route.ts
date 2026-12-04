@@ -32,6 +32,20 @@ const isSameOrigin = (request: NextRequest): boolean => {
   }
 }
 
+const toPublicComment = (doc: {
+  id: string | number
+  authorName: string
+  body: string
+  createdAt: string
+  parent?: unknown
+}) => ({
+  id: String(doc.id),
+  authorName: doc.authorName,
+  body: doc.body,
+  createdAt: doc.createdAt,
+  parent: getID(doc.parent),
+})
+
 export async function GET(request: NextRequest) {
   const pageID = request.nextUrl.searchParams.get('pageID')
   const requestedPage = Number(request.nextUrl.searchParams.get('page') || 1)
@@ -64,18 +78,32 @@ export async function GET(request: NextRequest) {
       and: [
         { page: { equals: pageID } },
         { status: { equals: 'published' } },
+        { parent: { equals: null } },
       ],
     },
   })
 
+  const rootIDs = result.docs.map((doc) => String(doc.id))
+  const replies = rootIDs.length
+    ? await payload.find({
+        collection: 'comments',
+        depth: 0,
+        limit: 100,
+        pagination: false,
+        sort: 'createdAt',
+        overrideAccess: true,
+        where: {
+          and: [
+            { page: { equals: pageID } },
+            { status: { equals: 'published' } },
+            { parent: { in: rootIDs } },
+          ],
+        },
+      })
+    : { docs: [] }
+
   return NextResponse.json({
-    docs: result.docs.map((doc) => ({
-      id: String(doc.id),
-      authorName: doc.authorName,
-      body: doc.body,
-      createdAt: doc.createdAt,
-      parent: getID(doc.parent),
-    })),
+    docs: [...result.docs.map(toPublicComment), ...replies.docs.map(toPublicComment)],
     hasNextPage: result.hasNextPage,
     nextPage: result.nextPage,
   })

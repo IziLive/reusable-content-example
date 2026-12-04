@@ -56,6 +56,7 @@ export default async function Page({ params: paramsPromise }: Args) {
   ]
   const hasManualCommentsBlock = allPageBlocks.some((block) => block.blockType === 'comments')
   const autoComments = commentsEnabled && !hasManualCommentsBlock
+  const autoCommentsInTopArea = autoComments && (topArea ?? []).some((block) => block.blockType === 'content')
 
   return (
     <article className="pt-16 pb-24">
@@ -68,6 +69,7 @@ export default async function Page({ params: paramsPromise }: Args) {
           blocks={topArea}
           currentPageId={currentPageId}
           currentPageCategories={currentPageCategories}
+          autoComments={autoCommentsInTopArea}
           commentsEnabled={commentsEnabled}
         />
       )}
@@ -80,7 +82,7 @@ export default async function Page({ params: paramsPromise }: Args) {
               disableInnerContainer
               currentPageId={currentPageId}
               currentPageCategories={currentPageCategories}
-              autoComments={autoComments}
+              autoComments={autoComments && !autoCommentsInTopArea}
               commentsEnabled={commentsEnabled}
             />
           </div>
@@ -99,7 +101,7 @@ export default async function Page({ params: paramsPromise }: Args) {
           blocks={layout}
           currentPageId={currentPageId}
           currentPageCategories={currentPageCategories}
-          autoComments={autoComments}
+          autoComments={autoComments && !autoCommentsInTopArea}
           commentsEnabled={commentsEnabled}
         />
       )}
