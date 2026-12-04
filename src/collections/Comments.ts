@@ -6,10 +6,10 @@ export const Comments: CollectionConfig = {
   slug: 'comments',
   admin: {
     useAsTitle: 'authorName',
-    defaultColumns: ['authorName', 'page', 'parent', 'status', 'moderationReason', 'createdAt'],
+    defaultColumns: ['authorName', 'body', 'page', 'parent', 'status', 'moderationReason', 'createdAt'],
     listSearchableFields: ['authorName', 'body'],
     group: 'Обратная связь',
-    description: 'Комментарии посетителей сайта. Email доступен только администраторам.',
+    description: 'Очередь комментариев: используйте фильтр по статусу «На проверке», чтобы открыть сообщения для модерации. В списке видны текст, страница, родительский комментарий и причина автоматического решения. Email доступен только администраторам.',
   },
   access: {
     read: ({ req }) =>
