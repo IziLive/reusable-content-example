@@ -7,7 +7,6 @@ export const Comments: CollectionConfig = {
   admin: {
     useAsTitle: 'authorName',
     defaultColumns: ['authorName', 'page', 'parent', 'status', 'moderationReason', 'createdAt'],
-    defaultSort: '-createdAt',
     listSearchableFields: ['authorName', 'body'],
     group: 'Обратная связь',
     description: 'Комментарии посетителей сайта. Email доступен только администраторам.',
