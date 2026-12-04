@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
+import { enforceCommentRateLimit } from '@/utilities/enforceCommentRateLimit'
 
 const PAGE_SIZE = 30
 const MAX_BODY_LENGTH = 2000
@@ -164,6 +165,14 @@ export async function POST(request: NextRequest) {
     if (!parent || parent.status !== 'published' || getID(parent.page) !== pageID || parent.parent) {
       return NextResponse.json({ error: 'Нельзя ответить на этот комментарий.' }, { status: 400 })
     }
+  }
+
+  const rateLimit = await enforceCommentRateLimit(payload, request.headers)
+  if (rateLimit === 'limited') {
+    return NextResponse.json({ error: 'Слишком много комментариев. Попробуйте позже.' }, { status: 429 })
+  }
+  if (rateLimit === 'unavailable') {
+    return NextResponse.json({ error: 'Не удалось проверить ограничение отправки. Попробуйте позже.' }, { status: 503 })
   }
 
   const created = await payload.create({
