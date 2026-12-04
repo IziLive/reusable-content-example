@@ -33,7 +33,6 @@ export const Comments: CollectionConfig = {
       label: 'Ответ на комментарий',
       relationTo: 'comments',
       admin: {
-        disableListFilter: true,
         description: 'Родительский комментарий, если это ответ.',
         components: {
           Cell: '@/components/Comments/ParentCell',
