@@ -82,7 +82,7 @@ export const CommentsClient: React.FC<{ pageID: string }> = ({ pageID }) => {
     setError('')
     try {
       const response = await fetch(
-        `/api/comments?pageID=${encodeURIComponent(pageID)}&page=${pageNumber}`,
+        `/api/public-comments?pageID=${encodeURIComponent(pageID)}&page=${pageNumber}`,
         { headers: { Accept: 'application/json' } },
       )
       if (!response.ok) throw new Error('Не удалось загрузить комментарии.')
@@ -117,7 +117,7 @@ export const CommentsClient: React.FC<{ pageID: string }> = ({ pageID }) => {
 
     setSending(true)
     try {
-      const response = await fetch('/api/comments', {
+      const response = await fetch('/api/public-comments', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
