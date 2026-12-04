@@ -34,6 +34,9 @@ export const Comments: CollectionConfig = {
       relationTo: 'comments',
       admin: {
         description: 'Родительский комментарий, если это ответ.',
+        components: {
+          Cell: '@/components/Comments/ParentCell',
+        },
       },
     },
     {
@@ -68,6 +71,9 @@ export const Comments: CollectionConfig = {
       admin: {
         readOnly: true,
         description: 'Заполняется автоматически при отправке комментария.',
+        components: {
+          Cell: '@/components/Comments/ModerationReasonCell',
+        },
       },
     },
     {
