@@ -190,7 +190,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Не удалось проверить ограничение отправки. Попробуйте позже.' }, { status: 503 })
   }
 
-  const turnstile = await verifyCommentTurnstile(turnstileToken, request.nextUrl.hostname)
+  const turnstile = await verifyCommentTurnstile(turnstileToken, new URL(origin).hostname)
   if (turnstile === 'invalid') {
     return NextResponse.json({ error: 'Проверка защиты не пройдена. Повторите её и отправьте комментарий снова.' }, { status: 403 })
   }
