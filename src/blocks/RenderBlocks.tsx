@@ -7,6 +7,7 @@ import { FormBlock } from '@/blocks/FormBlock/Component'
 import { ReusableContentBlock } from '@/blocks/ReusableContent/Component'
 import { VerticalNavigationBlock } from '@/blocks/VerticalNavigation/Component'
 import { RelatedMaterialsBlock } from '@/blocks/RelatedMaterials/Component'
+import { CommentsBlock } from '@/blocks/Comments/Component'
 
 const blockComponents = {
   content: ContentBlock,
@@ -14,6 +15,7 @@ const blockComponents = {
   reusableContent: ReusableContentBlock,
   verticalNavigation: VerticalNavigationBlock,
   relatedMaterials: RelatedMaterialsBlock,
+  comments: CommentsBlock,
 }
 
 interface RenderBlocksProps {
@@ -22,6 +24,8 @@ interface RenderBlocksProps {
   currentPageId?: string | number
   currentPageCategories?: Array<string | number | { id?: string | number | null } | null>
   relatedMaterialsMaxColumns?: 2
+  autoComments?: boolean
+  commentsEnabled?: boolean
 }
 
 export const RenderBlocks: React.FC<RenderBlocksProps> = ({
@@ -30,37 +34,48 @@ export const RenderBlocks: React.FC<RenderBlocksProps> = ({
   currentPageId,
   currentPageCategories,
   relatedMaterialsMaxColumns,
+  autoComments = false,
+  commentsEnabled = true,
 }) => {
   const hasBlocks = blocks && Array.isArray(blocks) && blocks.length > 0
+  let automaticCommentsRendered = false
 
   if (hasBlocks) {
     return (
       <Fragment>
         {blocks.map((block, index) => {
           const { blockType } = block
+          if (!blockType || !(blockType in blockComponents)) return null
+          if (blockType === 'comments' && !commentsEnabled) return null
 
-          if (blockType && blockType in blockComponents) {
-            // Each block has its own props; the shared renderer supplies additional context.
-            const Block = blockComponents[blockType] as React.ComponentType<any>
+          const Block = blockComponents[blockType] as React.ComponentType<any>
+          const renderedBlock = (
+            <div className={disableInnerContainer ? undefined : 'my-16'} key={index}>
+              <Block
+                {...block}
+                pageID={currentPageId}
+                disableInnerContainer={disableInnerContainer}
+                currentPageId={currentPageId}
+                currentPageCategories={currentPageCategories}
+                relatedMaterialsMaxColumns={relatedMaterialsMaxColumns}
+              />
+            </div>
+          )
 
-            if (Block) {
-              return (
-                <div
-                  className={disableInnerContainer ? undefined : 'my-16'}
-                  key={index}
-                >
-                  <Block
-                    {...block}
-                    disableInnerContainer={disableInnerContainer}
-                    currentPageId={currentPageId}
-                    currentPageCategories={currentPageCategories}
-                    relatedMaterialsMaxColumns={relatedMaterialsMaxColumns}
-                  />
+          const shouldInsertComments =
+            autoComments && blockType === 'content' && !automaticCommentsRendered
+          if (shouldInsertComments) automaticCommentsRendered = true
+
+          return (
+            <Fragment key={index}>
+              {renderedBlock}
+              {shouldInsertComments && currentPageId != null ? (
+                <div className={disableInnerContainer ? undefined : 'my-16'} key={`auto-comments-${index}`}>
+                  <CommentsBlock pageID={currentPageId} disableInnerContainer={disableInnerContainer} />
                 </div>
-              )
-            }
-          }
-          return null
+              ) : null}
+            </Fragment>
+          )
         })}
       </Fragment>
     )

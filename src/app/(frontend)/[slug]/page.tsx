@@ -24,30 +24,23 @@ type Args = {
 export default async function Page({ params: paramsPromise }: Args) {
   const { isEnabled: draft } = await draftMode()
   const { slug = 'home' } = await paramsPromise
-  // Decode to support slugs with special characters
   const decodedSlug = decodeURIComponent(slug)
   const url = '/' + decodedSlug
   let page: RequiredDataFromCollectionSlug<'pages'> | null
 
-  page = await queryPageBySlug({
-    slug: decodedSlug,
-  })
+  page = await queryPageBySlug({ slug: decodedSlug })
 
-  // Remove this code once your website is seeded
   if (!page && slug === 'home') {
     page = homeStatic
   }
 
-  if (!page) {
-    return <PayloadRedirects url={url} />
-  }
+  if (!page) return <PayloadRedirects url={url} />
 
   const { hero, layout, topArea, sidebar, bottomArea } = page
   const currentPageId = page.id
   const currentPageCategories = page.listing?.categories || []
-  const hasSidebar = Boolean(
-    sidebar?.enabled && sidebar.blocks && sidebar.blocks.length > 0,
-  )
+  const commentsEnabled = page.commentsEnabled !== false
+  const hasSidebar = Boolean(sidebar?.enabled && sidebar.blocks && sidebar.blocks.length > 0)
   const sidebarGridClass =
     sidebar?.width === 'oneQuarter'
       ? 'lg:grid-cols-[minmax(0,3fr)_minmax(0,1fr)]'
@@ -55,12 +48,19 @@ export default async function Page({ params: paramsPromise }: Args) {
         ? 'lg:grid-cols-2'
         : 'lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]'
 
+  const allPageBlocks = [
+    ...(topArea ?? []),
+    ...(layout ?? []),
+    ...(sidebar?.blocks ?? []),
+    ...(bottomArea ?? []),
+  ]
+  const hasManualCommentsBlock = allPageBlocks.some((block) => block.blockType === 'comments')
+  const autoComments = commentsEnabled && !hasManualCommentsBlock
+
   return (
     <article className="pt-16 pb-24">
       <PageClient />
-
       {draft && <LivePreviewListener />}
-
       <RenderHero {...hero} />
 
       {topArea && topArea.length > 0 && (
@@ -68,6 +68,7 @@ export default async function Page({ params: paramsPromise }: Args) {
           blocks={topArea}
           currentPageId={currentPageId}
           currentPageCategories={currentPageCategories}
+          commentsEnabled={commentsEnabled}
         />
       )}
 
@@ -79,6 +80,8 @@ export default async function Page({ params: paramsPromise }: Args) {
               disableInnerContainer
               currentPageId={currentPageId}
               currentPageCategories={currentPageCategories}
+              autoComments={autoComments}
+              commentsEnabled={commentsEnabled}
             />
           </div>
           <aside className="min-w-0 space-y-16">
@@ -87,6 +90,7 @@ export default async function Page({ params: paramsPromise }: Args) {
               disableInnerContainer
               currentPageId={currentPageId}
               currentPageCategories={currentPageCategories}
+              commentsEnabled={commentsEnabled}
             />
           </aside>
         </div>
@@ -95,6 +99,8 @@ export default async function Page({ params: paramsPromise }: Args) {
           blocks={layout}
           currentPageId={currentPageId}
           currentPageCategories={currentPageCategories}
+          autoComments={autoComments}
+          commentsEnabled={commentsEnabled}
         />
       )}
 
@@ -103,6 +109,7 @@ export default async function Page({ params: paramsPromise }: Args) {
           blocks={bottomArea}
           currentPageId={currentPageId}
           currentPageCategories={currentPageCategories}
+          commentsEnabled={commentsEnabled}
         />
       )}
     </article>
@@ -111,32 +118,24 @@ export default async function Page({ params: paramsPromise }: Args) {
 
 export async function generateMetadata({ params: paramsPromise }: Args): Promise<Metadata> {
   const { slug = 'home' } = await paramsPromise
-  // Decode to support slugs with special characters
   const decodedSlug = decodeURIComponent(slug)
-  const page = await queryPageBySlug({
-    slug: decodedSlug,
-  })
-
+  const page = await queryPageBySlug({ slug: decodedSlug })
   return generateMeta({ doc: page })
 }
 
 const queryPageBySlug = cache(async ({ slug }: { slug: string }) => {
   const { isEnabled: draft } = await draftMode()
-
   const payload = await getPayload({ config: configPromise })
 
   const result = await payload.find({
     collection: 'pages',
-    // Populate nested relationship uploads such as listing.cardImage.
     depth: 2,
     draft,
     limit: 1,
     pagination: false,
     overrideAccess: draft,
     where: {
-      slug: {
-        equals: slug,
-      },
+      slug: { equals: slug },
     },
   })
 

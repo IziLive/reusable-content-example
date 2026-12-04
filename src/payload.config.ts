@@ -7,6 +7,7 @@ import { buildConfig, type CollectionConfig, type PayloadRequest } from 'payload
 import { fileURLToPath } from 'url'
 
 import { Categories } from './collections/Categories'
+import { Comments } from './collections/Comments'
 import { Media } from './collections/Media'
 import { NavigationMenus } from './collections/NavigationMenus'
 import { Folders } from './collections/Folders'
@@ -25,7 +26,7 @@ const dirname = path.dirname(filename)
 
 const configuredAdminPath = process.env.PAYLOAD_ADMIN_PATH?.trim()
 const adminPath = configuredAdminPath
-  ? `/${configuredAdminPath.replace(/^\/+|\/+$/g, '')}`
+  ? `/${configuredAdminPath.replace(/^\\/+|\\/+$/g, '')}`
   : '/admin'
 
 if (process.env.NODE_ENV === 'production' && !configuredAdminPath) {
@@ -34,7 +35,7 @@ if (process.env.NODE_ENV === 'production' && !configuredAdminPath) {
 
 if (
   configuredAdminPath &&
-  (adminPath === '/admin' || !/^\/[A-Za-z0-9_-]{24,128}$/.test(adminPath))
+  (adminPath === '/admin' || !/^\\/[A-Za-z0-9_-]{24,128}$/.test(adminPath))
 ) {
   throw new Error(
     'PAYLOAD_ADMIN_PATH must be a secret single path segment with 24-128 letters, numbers, hyphens, or underscores, and must not be /admin.',
@@ -47,12 +48,7 @@ export default buildConfig({
   },
   admin: {
     components: {
-      // The `BeforeLogin` component renders a message that you see while logging into your admin panel.
-      // Feel free to delete this at any time. Simply remove the line below.
       beforeLogin: ['@/components/BeforeLogin'],
-      // The `BeforeDashboard` component renders the 'welcome' block that you see after logging into your admin panel.
-      // Feel free to delete this at any time. Simply remove the line below.
-      //beforeDashboard: ['@/components/BeforeDashboard'],
     },
     importMap: {
       baseDir: path.resolve(dirname),
@@ -60,40 +56,21 @@ export default buildConfig({
     user: Users.slug,
     livePreview: {
       breakpoints: [
-        {
-          label: 'Mobile',
-          name: 'mobile',
-          width: 375,
-          height: 667,
-        },
-        {
-          label: 'Tablet',
-          name: 'tablet',
-          width: 768,
-          height: 1024,
-        },
-        {
-          label: 'Desktop',
-          name: 'desktop',
-          width: 1440,
-          height: 900,
-        },
+        { label: 'Mobile', name: 'mobile', width: 375, height: 667 },
+        { label: 'Tablet', name: 'tablet', width: 768, height: 1024 },
+        { label: 'Desktop', name: 'desktop', width: 1440, height: 900 },
       ],
     },
   },
-  // This config helps us configure global or default features that the other editors can inherit
   editor: defaultLexical,
   db: mongooseAdapter({
     url: process.env.DATABASE_URI || '',
     prodMigrations: migrations,
   }),
-  collections: [Pages as CollectionConfig, Media, Folders, Categories, NavigationMenus, Users, Templates],
+  collections: [Pages as CollectionConfig, Comments, Media, Folders, Categories, NavigationMenus, Users, Templates],
   cors: [getServerSideURL()].filter(Boolean),
   globals: [Header, Footer],
-  plugins: [
-    ...plugins,
-    // storage-adapter-placeholder
-  ],
+  plugins: [...plugins],
   secret: process.env.PAYLOAD_SECRET,
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
@@ -101,12 +78,7 @@ export default buildConfig({
   jobs: {
     access: {
       run: ({ req }: { req: PayloadRequest }): boolean => {
-        // Allow logged in users to execute this endpoint (default)
         if (req.user) return true
-
-        // If there is no logged in user, then check
-        // for the Vercel Cron secret to be present as an
-        // Authorization header:
         const authHeader = req.headers.get('authorization')
         return authHeader === `Bearer ${process.env.CRON_SECRET}`
       },
@@ -119,37 +91,13 @@ export default buildConfig({
         collections: {
           media: {
             variants: [
-              {
-                name: 'thumbnail',
-                width: 300,
-              },
-              {
-                name: 'square',
-                width: 500,
-                height: 500,
-              },
-              {
-                name: 'small',
-                width: 600,
-              },
-              {
-                name: 'medium',
-                width: 900,
-              },
-              {
-                name: 'large',
-                width: 1400,
-              },
-              {
-                name: 'xlarge',
-                width: 1920,
-              },
-              {
-                name: 'og',
-                width: 1200,
-                height: 630,
-                crop: 'center',
-              },
+              { name: 'thumbnail', width: 300 },
+              { name: 'square', width: 500, height: 500 },
+              { name: 'small', width: 600 },
+              { name: 'medium', width: 900 },
+              { name: 'large', width: 1400 },
+              { name: 'xlarge', width: 1920 },
+              { name: 'og', width: 1200, height: 630, crop: 'center' },
             ],
             focalPoint: true,
           },

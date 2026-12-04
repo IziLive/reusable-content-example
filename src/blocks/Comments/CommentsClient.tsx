@@ -1,0 +1,154 @@
+'use client'
+
+import React, { useCallback, useEffect, useState } from 'react'
+import type { FormEvent } from 'react'
+
+type CommentItem = {
+  id: string
+  authorName: string
+  body: string
+  createdAt: string
+  parent: string | null
+}
+
+type CommentsResponse = {
+  docs: CommentItem[]
+  hasNextPage: boolean
+  nextPage: number | null
+}
+
+const MAX_LENGTH = 2000
+
+export const CommentsClient: React.FC<{ pageID: string }> = ({ pageID }) => {
+  const [comments, setComments] = useState<CommentItem[]>([])
+  const [name, setName] = useState('')
+  const [email, setEmail] = useState('')
+  const [body, setBody] = useState('')
+  const [replyTo, setReplyTo] = useState<CommentItem | null>(null)
+  const [page, setPage] = useState(1)
+  const [hasNextPage, setHasNextPage] = useState(false)
+  const [loading, setLoading] = useState(true)
+  const [sending, setSending] = useState(false)
+  const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
+
+  const loadComments = useCallback(async (pageNumber = 1, append = false) => {
+    setLoading(true)
+    setError('')
+    try {
+      const response = await fetch(
+        `/api/comments?pageID=${encodeURIComponent(pageID)}&page=${pageNumber}`,
+        { headers: { Accept: 'application/json' } },
+      )
+      if (!response.ok) throw new Error('Не удалось загрузить комментарии.')
+      const data = (await response.json()) as CommentsResponse
+      setComments((current) => append ? [...current, ...data.docs] : data.docs)
+      setHasNextPage(data.hasNextPage)
+      setPage(pageNumber)
+    } catch (loadError) {
+      setError(loadError instanceof Error ? loadError.message : 'Произошла ошибка.')
+    } finally {
+      setLoading(false)
+    }
+  }, [pageID])
+
+  useEffect(() => {
+    void loadComments()
+  }, [loadComments])
+
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    setError('')
+    setNotice('')
+    if (!name.trim() || !body.trim()) {
+      setError('Укажите имя и текст комментария.')
+      return
+    }
+
+    setSending(true)
+    try {
+      const response = await fetch('/api/comments', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          pageID,
+          authorName: name.trim(),
+          email: email.trim() || undefined,
+          body: body.trim(),
+          parentID: replyTo?.id,
+        }),
+      })
+      const result = await response.json()
+      if (!response.ok) throw new Error(result.error || 'Не удалось отправить комментарий.')
+      setBody('')
+      setReplyTo(null)
+      setNotice(result.message || 'Комментарий отправлен.')
+      await loadComments()
+    } catch (submitError) {
+      setError(submitError instanceof Error ? submitError.message : 'Произошла ошибка.')
+    } finally {
+      setSending(false)
+    }
+  }
+
+  const roots = comments.filter((comment) => !comment.parent)
+  const repliesFor = (id: string) => comments.filter((comment) => comment.parent === id)
+
+  return (
+    <div className="comments">
+      <div className="comments__list" aria-live="polite">
+        {loading && comments.length === 0 ? <p>Загрузка комментариев…</p> : null}
+        {!loading && comments.length === 0 ? <p className="comments__empty">Пока нет комментариев. Будьте первым!</p> : null}
+        {roots.map((comment) => (
+          <article className="comments__item" key={comment.id}>
+            <div className="comments__meta">
+              <strong>{comment.authorName}</strong>
+              <time dateTime={comment.createdAt}>{new Date(comment.createdAt).toLocaleDateString('ru-RU')}</time>
+            </div>
+            <p className="comments__body">{comment.body}</p>
+            <button className="comments__reply" type="button" onClick={() => setReplyTo(comment)}>Ответить</button>
+            {repliesFor(comment.id).map((reply) => (
+              <article className="comments__item comments__item--reply" key={reply.id}>
+                <div className="comments__meta">
+                  <strong>{reply.authorName}</strong>
+                  <time dateTime={reply.createdAt}>{new Date(reply.createdAt).toLocaleDateString('ru-RU')}</time>
+                </div>
+                <p className="comments__body">{reply.body}</p>
+              </article>
+            ))}
+          </article>
+        ))}
+      </div>
+
+      {hasNextPage ? (
+        <button className="comments__more" type="button" disabled={loading} onClick={() => void loadComments(page + 1, true)}>
+          {loading ? 'Загрузка…' : 'Показать ещё'}
+        </button>
+      ) : null}
+
+      <form className="comments__form" onSubmit={submit}>
+        <h3>{replyTo ? `Ответ для ${replyTo.authorName}` : 'Оставить комментарий'}</h3>
+        {replyTo ? <button className="comments__cancel" type="button" onClick={() => setReplyTo(null)}>Отменить ответ</button> : null}
+        <label>
+          Имя или псевдоним
+          <input value={name} onChange={(event) => setName(event.target.value)} maxLength={60} required />
+        </label>
+        <label>
+          Email <span>(необязательно, не публикуется)</span>
+          <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} maxLength={254} />
+        </label>
+        <label>
+          Сообщение
+          <textarea value={body} onChange={(event) => setBody(event.target.value)} maxLength={MAX_LENGTH} rows={5} required />
+        </label>
+        <div className="comments__form-footer">
+          <span>{body.length} / {MAX_LENGTH}</span>
+          <button type="submit" disabled={sending}>{sending ? 'Отправка…' : 'Отправить'}</button>
+        </div>
+        {error ? <p className="comments__error" role="alert">{error}</p> : null}
+        {notice ? <p className="comments__notice" role="status">{notice}</p> : null}
+        <p className="comments__hint">Не добавляйте ссылки и личные данные. Комментарии могут проверяться модератором.</p>
+      </form>
+    </div>
+  )
+}
