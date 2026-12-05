@@ -8,7 +8,6 @@ import React, { cache } from 'react'
 import { homeStatic } from '@/endpoints/seed/home-static'
 
 import { RenderBlocks } from '@/blocks/RenderBlocks'
-import { CommentsBlock } from '@/blocks/Comments/Component'
 import { RenderHero } from '@/heros/RenderHero'
 import { generateMeta } from '@/utilities/generateMeta'
 import PageClient from './page.client'
@@ -82,6 +81,7 @@ export default async function Page({ params: paramsPromise }: Args) {
               currentPageId={currentPageId}
               currentPageCategories={currentPageCategories}
               commentsEnabled={commentsEnabled}
+              autoCommentsAfterContent={autoComments}
             />
           </div>
           <aside className="min-w-0 space-y-16">
@@ -100,6 +100,7 @@ export default async function Page({ params: paramsPromise }: Args) {
           currentPageId={currentPageId}
           currentPageCategories={currentPageCategories}
           commentsEnabled={commentsEnabled}
+              autoCommentsAfterContent={autoComments}
         />
       )}
 
@@ -110,14 +111,7 @@ export default async function Page({ params: paramsPromise }: Args) {
           currentPageCategories={currentPageCategories}
           commentsEnabled={commentsEnabled}
         />
-      )}
-
-      {autoComments && currentPageId != null ? (
-        <div className="my-16">
-          <CommentsBlock pageID={currentPageId} />
-        </div>
-      ) : null}
-    </article>
+      )}</article>
   )
 }
 
