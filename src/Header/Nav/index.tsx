@@ -26,7 +26,8 @@ const getMenuItemHref = (item: MenuItem): string | null => {
     return null
   }
 
-  return relationTo === 'categories' ? `/category/${value.slug}` : `/${value.slug}`
+  const href = relationTo === 'categories' ? `/category/${value.slug}` : `/${value.slug}`
+  return isLegacyAdminHref(href) ? null : href
 }
 
 export const HeaderNav: React.FC<{ data: HeaderType }> = ({ data }) => {
