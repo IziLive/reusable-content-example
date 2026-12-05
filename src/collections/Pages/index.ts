@@ -82,7 +82,7 @@ export const Pages: CollectionConfig<'pages'> = {
               label: 'Комментарии включены',
               defaultValue: true,
               admin: {
-                description: 'Комментарии автоматически отображаются после первого блока Content. При добавлении блока «Комментарии» их расположение задаётся вручную.',
+                description: 'Если блок «Комментарии» не добавлен вручную, они отображаются в самом конце содержимого страницы.',
               },
             },
             {
@@ -110,6 +110,9 @@ export const Pages: CollectionConfig<'pages'> = {
                   type: 'checkbox',
                   label: 'Enable Sidebar',
                   defaultValue: false,
+                  admin: {
+                    description: 'Включите, чтобы блоки из Sidebar Content отображались на странице.',
+                  },
                 },
                 {
                   name: 'width',

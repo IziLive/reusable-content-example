@@ -46,11 +46,25 @@ export const Polls: CollectionConfig = {
     ],
     beforeDelete: [
       async ({ id, req }) => {
+        const poll = await req.payload.findByID({
+          collection: 'polls',
+          id,
+          depth: 0,
+          overrideAccess: true,
+        })
+
         const votes = getVotesCollection(req)
         const totalVotes = await votes.countDocuments({ pollID: String(id) })
-        if (totalVotes) {
-          throw new Error('Нельзя удалить опрос, в котором уже есть голоса. Закройте его, чтобы сохранить статистику.')
+
+        if (totalVotes && poll.status !== 'closed') {
+          throw new Error('Сначала закройте опрос. После закрытия его можно удалить вместе с результатами голосования.')
         }
+      },
+    ],
+    afterDelete: [
+      async ({ id, req }) => {
+        const votes = getVotesCollection(req)
+        await votes.deleteMany({ pollID: String(id) })
       },
     ],
   },
