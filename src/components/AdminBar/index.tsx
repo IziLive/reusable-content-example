@@ -25,8 +25,9 @@ const Title: React.FC = () => <span>Dashboard</span>
 
 export const AdminBar: React.FC<{
   adminBarProps?: PayloadAdminBarProps
+  adminPath?: string
 }> = (props) => {
-  const { adminBarProps } = props || {}
+  const { adminBarProps, adminPath } = props || {}
   const segments = useSelectedLayoutSegments()
   const [show, setShow] = useState(false)
   const collection = (
@@ -37,6 +38,8 @@ export const AdminBar: React.FC<{
   const onAuthChange = React.useCallback((user: PayloadMeUser) => {
     setShow(Boolean(user?.id))
   }, [])
+
+  if (!adminPath) return null
 
   return (
     <div
@@ -55,6 +58,7 @@ export const AdminBar: React.FC<{
             user: 'text-white',
           }}
           cmsURL={getClientSideURL()}
+          adminPath={adminPath}
           collectionSlug={collection}
           collectionLabels={{
             plural: collectionLabels[collection]?.plural || 'Pages',
