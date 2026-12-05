@@ -79,11 +79,11 @@ export const PollClient: React.FC<{ pollID: string }> = ({ pollID }) => {
     }
   }
 
-  if (loading && !poll) return <div className="rounded-lg border border-border bg-card p-5 text-foreground">Загрузка опроса…</div>
+  if (loading && !poll) return <div className="rounded-lg border border-border bg-card p-5 text-foreground" style={{ borderRadius: '0.4rem' }}>Загрузка опроса…</div>
   if (!poll) return error ? <p role="alert" className="text-destructive">{error}</p> : null
 
   return (
-    <div className="w-full rounded-lg border border-border bg-card p-5 text-foreground">
+    <div className="w-full rounded-lg border border-border bg-card p-5 text-foreground" style={{ borderRadius: '0.4rem' }}>
       <h2 className="mb-4 text-xl font-semibold text-foreground">
         {poll.question}
       </h2>
@@ -117,7 +117,7 @@ export const PollClient: React.FC<{ pollID: string }> = ({ pollID }) => {
               <label
                 key={option.id}
                 className="flex cursor-pointer items-start gap-2 rounded border border-border bg-background px-1 py-1 text-foreground"
-                style={{ padding: optionPadding, cursor: sending ? 'default' : 'pointer' }}
+                style={{ padding: optionPadding, cursor: sending ? 'default' : 'pointer', borderRadius: '0.4rem' }}
               >
                 <input
                   type={poll.selectionMode === 'single' ? 'radio' : 'checkbox'}
@@ -137,6 +137,7 @@ export const PollClient: React.FC<{ pollID: string }> = ({ pollID }) => {
               onClick={vote}
               disabled={sending || !selected.length}
               className="rounded-md bg-primary px-4 py-2 text-primary-foreground disabled:opacity-50"
+              style={{ borderRadius: '0.4rem' }}
             >
               {sending ? 'Отправка…' : poll.hasVoted ? 'Изменить голос' : 'Голосовать'}
             </button>
