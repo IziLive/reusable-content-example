@@ -30,7 +30,7 @@ export const HeaderClient: React.FC<HeaderClientProps> = ({ data }) => {
   }, [headerTheme])
 
   const logoColorClass =
-    theme === 'dark' ? 'invert' : theme === 'light' ? 'invert-0' : 'invert dark:invert-0'
+    theme === 'dark' ? 'invert-0' : theme === 'light' ? 'invert' : 'invert dark:invert-0'
 
   return (
     <header className="container relative z-20" {...(theme ? { 'data-theme': theme } : {})}>
