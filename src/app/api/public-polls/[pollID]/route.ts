@@ -20,6 +20,7 @@ type PollDocument = {
   startsAt?: string | null
   endsAt?: string | null
   status?: 'draft' | 'open' | 'closed' | null
+  appearance?: Record<string, unknown> | null
 }
 
 const getSecret = () => process.env.PAYLOAD_SECRET || ''
@@ -95,6 +96,34 @@ const getResults = async (collection: Awaited<ReturnType<typeof getVotesCollecti
   return new Map(rows.map((row) => [String(row._id), Number(row.votes)]))
 }
 
+const appearanceChoices: Record<string, string[]> = {
+  cardStyle: ['card', 'plain'],
+  width: ['full', 'compact'],
+  borderWidth: ['none', 'thin', 'medium'],
+  radius: ['none', 'small', 'medium', 'large'],
+  buttonRadius: ['inherit', 'rounded', 'pill', 'square'],
+  spacing: ['compact', 'normal', 'relaxed'],
+}
+const appearanceColors = [
+  'backgroundColor', 'borderColor', 'titleColor', 'textColor',
+  'optionBackgroundColor', 'optionBorderColor', 'selectedColor',
+  'buttonColor', 'buttonTextColor', 'resultBarColor',
+]
+const mergeAppearance = (defaults: unknown, overrides: unknown) => {
+  const base = defaults && typeof defaults === 'object' ? defaults as Record<string, unknown> : {}
+  const custom = overrides && typeof overrides === 'object' ? overrides as Record<string, unknown> : {}
+  const merged: Record<string, string> = {}
+  for (const [key, choices] of Object.entries(appearanceChoices)) {
+    const value = custom[key] || base[key]
+    if (typeof value === 'string' && choices.includes(value)) merged[key] = value
+  }
+  for (const key of appearanceColors) {
+    const value = custom[key] || base[key]
+    if (typeof value === 'string' && /^#[0-9a-f]{3}(?:[0-9a-f]{3})?$/i.test(value)) merged[key] = value
+  }
+  return merged
+}
+
 const getAllowedOrigins = () => new Set([
   DEFAULT_PUBLIC_SITE_ORIGIN,
   ...(process.env.POLL_ALLOWED_ORIGINS || '').split(',').map((origin) => origin.trim()).filter(Boolean),
@@ -113,7 +142,8 @@ export async function GET(request: NextRequest, context: { params: Promise<{ pol
   }
 
   try {
-    const { collection } = await getVotesCollection()
+    const { payload, collection } = await getVotesCollection()
+    const settings = await payload.findGlobal({ slug: 'poll-settings', depth: 0, overrideAccess: true })
     const voterHash = readVoterCookie(request.cookies.get(COOKIE_NAME)?.value)
     const existingVote = voterHash
       ? await collection.findOne({ pollID: String(poll.id), voterHash })
@@ -144,6 +174,7 @@ export async function GET(request: NextRequest, context: { params: Promise<{ pol
       hasVoted,
       showResults,
       totalVotes: showResults ? totalVotes : 0,
+      appearance: mergeAppearance(settings.appearance, poll.appearance),
       message: isOpen(poll) ? '' : hasStarted(poll) ? 'Голосование закрыто.' : 'Голосование ещё не началось.',
     }, { headers: { 'Cache-Control': 'no-store, private' } })
     if (!voterHash && getSecret()) {
