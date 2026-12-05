@@ -26,7 +26,9 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
 ARG NEXT_PUBLIC_SERVER_URL
+ARG PAYLOAD_ADMIN_PATH
 ENV NEXT_PUBLIC_SERVER_URL=${NEXT_PUBLIC_SERVER_URL}
+ENV PAYLOAD_ADMIN_PATH=${PAYLOAD_ADMIN_PATH}
 
 # Next.js collects completely anonymous telemetry data about general usage.
 # Learn more here: https://nextjs.org/telemetry

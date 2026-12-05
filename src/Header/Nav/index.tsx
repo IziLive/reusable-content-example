@@ -7,12 +7,13 @@ import { usePathname } from 'next/navigation'
 
 import type { Header as HeaderType, NavigationMenu } from '@/payload-types'
 import { CMSLink } from '@/components/Link'
+import { isLegacyAdminHref } from '@/utilities/isLegacyAdminHref'
 
 type MenuItem = NonNullable<NavigationMenu['items']>[number]
 
 const getMenuItemHref = (item: MenuItem): string | null => {
   if (item.linkType === 'custom') {
-    return item.url || null
+    return item.url && !isLegacyAdminHref(item.url) ? item.url : null
   }
 
   if (item.linkType !== 'reference' || !item.reference) {
@@ -25,7 +26,8 @@ const getMenuItemHref = (item: MenuItem): string | null => {
     return null
   }
 
-  return relationTo === 'categories' ? `/category/${value.slug}` : `/${value.slug}`
+  const href = relationTo === 'categories' ? `/category/${value.slug}` : `/${value.slug}`
+  return isLegacyAdminHref(href) ? null : href
 }
 
 export const HeaderNav: React.FC<{ data: HeaderType }> = ({ data }) => {

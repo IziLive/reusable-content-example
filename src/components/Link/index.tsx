@@ -1,5 +1,6 @@
 import { Button, type ButtonProps } from '@/components/ui/button'
 import { cn } from '@/utilities/ui'
+import { isLegacyAdminHref } from '@/utilities/isLegacyAdminHref'
 import Link from 'next/link'
 import React from 'react'
 
@@ -38,7 +39,7 @@ export const CMSLink: React.FC<CMSLinkType> = (props) => {
       ? `/${reference.value.slug}`
       : url
 
-  if (!href) return null
+  if (!href || isLegacyAdminHref(href)) return null
 
   const size = appearance === 'link' ? 'clear' : sizeFromProps
   const newTabProps = newTab ? { rel: 'noopener noreferrer', target: '_blank' } : {}
