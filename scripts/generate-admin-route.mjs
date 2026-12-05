@@ -1,5 +1,10 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
+import dotenv from 'dotenv'
+
+// Next.js loads these files later; the route generator needs them first.
+dotenv.config({ path: '.env.local' })
+dotenv.config()
 import { fileURLToPath } from 'node:url'
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
