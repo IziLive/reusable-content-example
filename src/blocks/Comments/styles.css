@@ -23,3 +23,6 @@
 
 .comments__honeypot { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 .comments__turnstile { min-height: 65px; }
+
+.comments__altcha { min-height: 3rem; max-width: 100%; }
+.comments__altcha altcha-widget { display: block; max-width: 100%; }
