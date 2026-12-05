@@ -53,14 +53,30 @@ export const CommentsClient: React.FC<{ pageID: string; captchaMode: 'turnstile'
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [turnstileToken, setTurnstileToken] = useState('')
+  const [altchaReady, setAltchaReady] = useState(false)
   const [website, setWebsite] = useState('')
   const turnstileContainer = useRef<HTMLDivElement>(null)
   const turnstileWidgetID = useRef<string | null>(null)
   const altchaWidget = useRef<HTMLElement & { reset?: () => void }>(null)
+  const altchaLocaleLoading = useRef(false)
   const formStartedAt = useRef<number | null>(null)
   const useTurnstile = captchaMode === 'turnstile' && Boolean(TURNSTILE_SITE_KEY)
   const useAltcha = captchaMode === 'altcha'
   const turnstileMisconfigured = captchaMode === 'turnstile' && !TURNSTILE_SITE_KEY
+
+  const loadAltchaLocale = useCallback(() => {
+    if (altchaLocaleLoading.current) return
+    altchaLocaleLoading.current = true
+    const script = document.createElement('script')
+    script.type = 'module'
+    script.src = '/altcha-ru.js'
+    script.onload = () => setAltchaReady(true)
+    script.onerror = () => {
+      altchaLocaleLoading.current = false
+      setError('Не удалось загрузить русскую локализацию проверки.')
+    }
+    document.head.appendChild(script)
+  }, [])
 
   const mountTurnstile = useCallback(() => {
     if (!useTurnstile || !turnstileContainer.current || !window.turnstile || turnstileWidgetID.current) return
@@ -123,6 +139,10 @@ export const CommentsClient: React.FC<{ pageID: string; captchaMode: 'turnstile'
     }
     if (turnstileMisconfigured) {
       setError('Проверка Cloudflare не настроена. Сообщите администратору сайта.')
+      return
+    }
+    if (useAltcha && !altchaReady) {
+      setError('Проверка ALTCHA ещё загружается. Попробуйте через несколько секунд.')
       return
     }
     const altchaToken = useAltcha ? new FormData(event.currentTarget).get('altcha') : null
@@ -204,7 +224,7 @@ export const CommentsClient: React.FC<{ pageID: string; captchaMode: 'turnstile'
       ) : null}
 
       {useTurnstile ? <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" strategy="afterInteractive" onLoad={mountTurnstile} /> : null}
-      {useAltcha ? <Script src="/altcha.min.js" strategy="afterInteractive" type="module" /> : null}
+      {useAltcha ? <Script src="/altcha.min.js" strategy="afterInteractive" type="module" onLoad={loadAltchaLocale} /> : null}
       <form className="comments__form" onSubmit={submit}>
         {replyTo ? <button className="comments__cancel" type="button" onClick={() => setReplyTo(null)}>Отменить ответ</button> : null}
         <div className="comments__honeypot" aria-hidden="true">
@@ -224,7 +244,8 @@ export const CommentsClient: React.FC<{ pageID: string; captchaMode: 'turnstile'
           <textarea value={body} onChange={(event) => setBody(event.target.value)} maxLength={MAX_LENGTH} rows={5} required />
         </label>
         {useTurnstile ? <div className="comments__turnstile" ref={turnstileContainer} /> : null}
-        {useAltcha ? (
+        {useAltcha && !altchaReady ? <p className="comments__hint">Загрузка проверки…</p> : null}
+        {useAltcha && altchaReady ? (
           <div className="comments__altcha">
             {React.createElement('altcha-widget', {
               ref: altchaWidget,
@@ -241,7 +262,7 @@ export const CommentsClient: React.FC<{ pageID: string; captchaMode: 'turnstile'
         ) : null}
         <div className="comments__form-footer">
           <span>{body.length} / {MAX_LENGTH}</span>
-          <button type="submit" disabled={sending || (useTurnstile && !turnstileToken) || captchaMode === 'invalid' || turnstileMisconfigured}>{sending ? 'Отправка…' : 'Отправить'}</button>
+          <button type="submit" disabled={sending || (useTurnstile && !turnstileToken) || (useAltcha && !altchaReady) || captchaMode === 'invalid' || turnstileMisconfigured}>{sending ? 'Отправка…' : 'Отправить'}</button>
         </div>
         {error ? <p className="comments__error" role="alert">{error}</p> : null}
         {notice ? <p className="comments__notice" role="status">{notice}</p> : null}
