@@ -153,7 +153,6 @@ export const CommentsClient: React.FC<{ pageID: string }> = ({ pageID }) => {
     <div className="comments">
       <div className="comments__list" aria-live="polite">
         {loading && comments.length === 0 ? <p>Загрузка комментариев…</p> : null}
-        {!loading && comments.length === 0 ? <p className="comments__empty">Пока нет комментариев. Будьте первым!</p> : null}
         {roots.map((comment) => (
           <article className="comments__item" key={comment.id}>
             <div className="comments__meta">
@@ -183,7 +182,6 @@ export const CommentsClient: React.FC<{ pageID: string }> = ({ pageID }) => {
 
       {TURNSTILE_SITE_KEY ? <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" strategy="afterInteractive" onLoad={mountTurnstile} /> : null}
       <form className="comments__form" onSubmit={submit}>
-        <h3>{replyTo ? `Ответ для ${replyTo.authorName}` : 'Оставить комментарий'}</h3>
         {replyTo ? <button className="comments__cancel" type="button" onClick={() => setReplyTo(null)}>Отменить ответ</button> : null}
         <div className="comments__honeypot" aria-hidden="true">
           <label htmlFor="comments-website">Не заполняйте это поле</label>
