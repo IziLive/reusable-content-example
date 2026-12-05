@@ -3,6 +3,8 @@ import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import { enforceCommentRateLimit } from '@/utilities/enforceCommentRateLimit'
 import { verifyCommentTurnstile } from '@/utilities/verifyCommentTurnstile'
+import { verifyCommentAltcha } from '@/utilities/verifyCommentAltcha'
+import { getCommentsCaptchaMode } from '@/utilities/getCommentsCaptchaMode'
 import { assessCommentRisk } from '@/utilities/assessCommentRisk'
 
 const PAGE_SIZE = 30
@@ -10,6 +12,24 @@ const MAX_BODY_LENGTH = 2000
 const MAX_NAME_LENGTH = 60
 const MAX_REQUEST_BYTES = 16 * 1024
 const PUBLIC_SITE_ORIGIN = 'https://payload.nonventra.space'
+
+// Additional exact origins are intended for local/preview testing only.
+// Production remains restricted to PUBLIC_SITE_ORIGIN unless explicitly configured.
+const getAllowedCommentOrigins = (): Set<string> => {
+  const configuredOrigins = (process.env.COMMENTS_ALLOWED_ORIGINS || '')
+    .split(',')
+    .map((value) => value.trim())
+    .filter(Boolean)
+    .flatMap((value) => {
+      try {
+        return [new URL(value).origin]
+      } catch {
+        return []
+      }
+    })
+
+  return new Set([PUBLIC_SITE_ORIGIN, ...configuredOrigins])
+}
 
 const plainText = (value: unknown): value is string =>
   typeof value === 'string' &&
@@ -114,11 +134,14 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Недопустимый источник запроса.' }, { status: 403 })
   }
 
-  if (originURL.origin !== PUBLIC_SITE_ORIGIN) {
+  if (!getAllowedCommentOrigins().has(originURL.origin)) {
     return NextResponse.json({ error: 'Недопустимый источник запроса.' }, { status: 403 })
   }
 
-  const turnstileEnabled = process.env.COMMENTS_TURNSTILE_ENABLED !== 'false'
+  const captchaMode = getCommentsCaptchaMode()
+  if (!captchaMode) {
+    return NextResponse.json({ error: 'Настройки проверки защиты некорректны.' }, { status: 503 })
+  }
   const expectedHostname = new URL(PUBLIC_SITE_ORIGIN).hostname
 
   const contentLength = Number(request.headers.get('content-length') || 0)
@@ -147,7 +170,7 @@ export async function POST(request: NextRequest) {
   const authorName = typeof input.authorName === 'string' ? input.authorName.trim() : ''
   const body = typeof input.body === 'string' ? input.body.trim() : ''
   const email = typeof input.email === 'string' ? input.email.trim() : ''
-  const turnstileToken = typeof input.turnstileToken === 'string' ? input.turnstileToken : ''
+  const captchaToken = typeof input.captchaToken === 'string' ? input.captchaToken : ''
   const honeypot = typeof input.website === 'string' ? input.website : ''
   const formElapsedMs = typeof input.formElapsedMs === 'number' ? input.formElapsedMs : 0
 
@@ -200,12 +223,20 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Не удалось проверить ограничение отправки. Попробуйте позже.' }, { status: 503 })
   }
 
-  if (turnstileEnabled) {
-    const turnstile = await verifyCommentTurnstile(turnstileToken, expectedHostname)
+  if (captchaMode === 'turnstile') {
+    const turnstile = await verifyCommentTurnstile(captchaToken, expectedHostname)
     if (turnstile === 'invalid') {
       return NextResponse.json({ error: 'Проверка защиты не пройдена. Повторите её и отправьте комментарий снова.' }, { status: 403 })
     }
     if (turnstile === 'unavailable') {
+      return NextResponse.json({ error: 'Проверка защиты временно недоступна. Попробуйте позже.' }, { status: 503 })
+    }
+  } else if (captchaMode === 'altcha') {
+    const altcha = await verifyCommentAltcha(captchaToken, payload)
+    if (altcha === 'invalid') {
+      return NextResponse.json({ error: 'Проверка защиты не пройдена. Повторите её и отправьте комментарий снова.' }, { status: 403 })
+    }
+    if (altcha === 'unavailable') {
       return NextResponse.json({ error: 'Проверка защиты временно недоступна. Попробуйте позже.' }, { status: 503 })
     }
   }
