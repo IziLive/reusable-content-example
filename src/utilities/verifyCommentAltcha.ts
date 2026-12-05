@@ -1,6 +1,5 @@
 import { createChallenge, verifySolution } from 'altcha-lib'
 import { deriveKey } from 'altcha-lib/algorithms/pbkdf2'
-import { randomInt } from 'node:crypto'
 import type { Challenge, Solution } from 'altcha-lib'
 import type { Payload } from 'payload'
 
@@ -36,7 +35,7 @@ export async function createCommentAltchaChallenge() {
   return createChallenge({
     algorithm: 'PBKDF2/SHA-256',
     cost: 5_000,
-    counter: randomInt(5_000, 10_000),
+    keyPrefix: '000',
     deriveKey,
     expiresAt: new Date(Date.now() + 5 * 60 * 1000),
     hmacSignatureSecret: secret,
