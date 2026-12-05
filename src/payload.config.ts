@@ -9,6 +9,7 @@ import { fileURLToPath } from 'url'
 import { Categories } from './collections/Categories'
 import { Comments } from './collections/Comments'
 import { Polls } from './collections/Polls'
+import { PollSettings } from './globals/PollSettings'
 import { Media } from './collections/Media'
 import { NavigationMenus } from './collections/NavigationMenus'
 import { Folders } from './collections/Folders'
@@ -70,7 +71,7 @@ export default buildConfig({
   }),
   collections: [Pages as CollectionConfig, Comments, Polls, Media, Folders, Categories, NavigationMenus, Users, Templates],
   cors: [getServerSideURL()].filter(Boolean),
-  globals: [Header, Footer],
+  globals: [Header, Footer, PollSettings],
   plugins: [...plugins],
   secret: process.env.PAYLOAD_SECRET,
   typescript: {
