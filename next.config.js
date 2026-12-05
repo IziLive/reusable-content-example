@@ -32,6 +32,7 @@ const nextConfig = {
           : [],
     },
   },
+  serverExternalPackages: ['file-type'],
   webpack: (webpackConfig) => {
     webpackConfig.resolve.extensionAlias = {
       '.cjs': ['.cts', '.cjs'],
