@@ -1,4 +1,5 @@
 'use client'
+
 import { useHeaderTheme } from '@/providers/HeaderTheme'
 import React, { useEffect } from 'react'
 
@@ -8,30 +9,53 @@ import { CMSLink } from '@/components/Link'
 import { Media } from '@/components/Media'
 import RichText from '@/components/RichText'
 
-export const HighImpactHero: React.FC<Page['hero']> = ({ links, media, richText }) => {
+export const HighImpactHero: React.FC<Page['hero']> = ({
+  highImpactOverlay = 'none',
+  highImpactOverlayOpacity = 35,
+  highImpactTextColor = 'light',
+  links,
+  media,
+  richText,
+}) => {
   const { setHeaderTheme } = useHeaderTheme()
+  const headerTheme = highImpactTextColor === 'dark' ? 'light' : 'dark'
 
   useEffect(() => {
-    setHeaderTheme('dark')
-  })
+    setHeaderTheme(headerTheme)
+  }, [headerTheme, setHeaderTheme])
+
+  const overlayColor = highImpactTextColor === 'dark' ? '255, 255, 255' : '0, 0, 0'
+  const overlayAlpha = Math.min(80, Math.max(0, Number(highImpactOverlayOpacity ?? 35))) / 100
+
+  const overlayBackground =
+    highImpactOverlay === 'gradient'
+      ? `linear-gradient(to bottom, rgba(${overlayColor}, ${overlayAlpha}) 0%, rgba(${overlayColor}, ${overlayAlpha * 0.65}) 45%, rgba(${overlayColor}, 0) 100%)`
+      : highImpactOverlay === 'solid'
+        ? `rgba(${overlayColor}, ${overlayAlpha})`
+        : undefined
 
   return (
     <div
-      className="relative -mt-[10.4rem] flex items-center justify-center text-white"
-      data-theme="dark"
+      className="relative isolate -mt-[10.4rem] flex items-center justify-center"
+      data-theme={headerTheme}
     >
-      <div className="container mb-8 z-10 relative flex items-center justify-center">
+      {overlayBackground && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-0"
+          style={{ background: overlayBackground }}
+        />
+      )}
+      <div className="container relative z-10 mb-8 flex items-center justify-center">
         <div className="max-w-[36.5rem] md:text-center">
           {richText && <RichText className="mb-6" data={richText} enableGutter={false} />}
           {Array.isArray(links) && links.length > 0 && (
-            <ul className="flex md:justify-center gap-4">
-              {links.map(({ link }, i) => {
-                return (
-                  <li key={i}>
-                    <CMSLink {...link} />
-                  </li>
-                )
-              })}
+            <ul className="flex gap-4 md:justify-center">
+              {links.map(({ link }, i) => (
+                <li key={i}>
+                  <CMSLink {...link} />
+                </li>
+              ))}
             </ul>
           )}
         </div>
