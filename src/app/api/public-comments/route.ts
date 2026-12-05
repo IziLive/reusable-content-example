@@ -15,7 +15,7 @@ const plainText = (value: unknown): value is string =>
   typeof value === 'string' &&
   value.length > 0 &&
   !/[<>]/.test(value) &&
-  !/(https?:\\/\\/|www\\.|\\b[a-z0-9-]+\\.(?:com|net|org|ru|io|info|xyz)\\b)/i.test(value)
+  !/(https?:\/\/|www\.|\b[a-z0-9-]+\.(?:com|net|org|ru|io|info|xyz)\b)/i.test(value)
 
 const getID = (value: unknown): string | null => {
   if (typeof value === 'string' || typeof value === 'number') return String(value)
