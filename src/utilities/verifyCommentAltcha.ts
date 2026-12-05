@@ -26,6 +26,18 @@ export type AltchaVerification = 'valid' | 'invalid' | 'unavailable'
 
 const USED_CHALLENGES_COLLECTION = 'comment_altcha_used'
 const indexPromises = new WeakMap<object, Promise<void>>()
+
+const getAltchaCost = (): number => {
+  const configuredCost = process.env.ALTCHA_COST
+  const cost = configuredCost === undefined ? 5_000 : Number(configuredCost)
+
+  if (!Number.isSafeInteger(cost) || cost < 1_000 || cost > 100_000) {
+    throw new Error('ALTCHA_COST must be an integer between 1000 and 100000.')
+  }
+
+  return cost
+}
+
 export async function createCommentAltchaChallenge() {
   const secret = process.env.ALTCHA_HMAC_SECRET
   if (!secret || secret.length < 32) {
@@ -34,7 +46,7 @@ export async function createCommentAltchaChallenge() {
 
   return createChallenge({
     algorithm: 'PBKDF2/SHA-256',
-    cost: 5_000,
+    cost: getAltchaCost(),
     keyPrefix: '00',
     deriveKey,
     expiresAt: new Date(Date.now() + 5 * 60 * 1000),
