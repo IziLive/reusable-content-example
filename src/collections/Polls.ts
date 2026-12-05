@@ -1,9 +1,9 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig, PayloadRequest } from 'payload'
 import { authenticated } from '../access/authenticated'
 
 type OptionWithID = { id?: string | null }
 
-const getVotesCollection = (req: Parameters<NonNullable<CollectionConfig['hooks']>['beforeChange'][number]>[0]['req']) => {
+const getVotesCollection = (req: PayloadRequest) => {
   const database = req.payload.db.connection.db
   if (!database) throw new Error('База данных недоступна: нельзя проверить сохранённые голоса.')
   return database.collection('poll_votes')
