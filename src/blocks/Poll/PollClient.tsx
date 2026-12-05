@@ -81,8 +81,9 @@ export const PollClient: React.FC<{ pollID: string }> = ({ pollID }) => {
     <div className="rounded-lg border p-5">
       <h2 className="mb-4 text-xl font-semibold">{poll.question}</h2>
       {poll.message ? <p className="mb-3 text-sm text-muted-foreground">{poll.message}</p> : null}
+
       {poll.showResults ? (
-        <div className="space-y-4" aria-live="polite">
+        <div className="mb-5 space-y-4" aria-live="polite">
           {poll.options.map((option) => {
             const percent = poll.totalVotes ? Math.round(option.votes / poll.totalVotes * 100) : 0
             return (
@@ -97,9 +98,11 @@ export const PollClient: React.FC<{ pollID: string }> = ({ pollID }) => {
               </div>
             )
           })}
-          <p className="text-sm text-muted-foreground">Всего голосов: {poll.totalVotes}</p>
+          <p className="text-sm text-muted-foreground">Всего проголосовало: {poll.totalVotes}</p>
         </div>
-      ) : (
+      ) : null}
+
+      {poll.canVote ? (
         <div className="space-y-3">
           {poll.options.map((option) => (
             <label key={option.id} className="flex cursor-pointer items-start gap-3">
@@ -108,19 +111,18 @@ export const PollClient: React.FC<{ pollID: string }> = ({ pollID }) => {
                 name={`poll-${pollID}`}
                 checked={selected.includes(option.id)}
                 onChange={() => toggle(option.id)}
-                disabled={!poll.canVote || sending}
+                disabled={sending}
                 className="mt-1"
               />
               <span>{option.label}</span>
             </label>
           ))}
-          {poll.canVote ? (
-            <button type="button" onClick={vote} disabled={sending || !selected.length} className="rounded-md bg-primary px-4 py-2 text-primary-foreground disabled:opacity-50">
-              {sending ? 'Отправка…' : poll.hasVoted ? 'Изменить голос' : 'Голосовать'}
-            </button>
-          ) : null}
+          <button type="button" onClick={vote} disabled={sending || !selected.length} className="rounded-md bg-primary px-4 py-2 text-primary-foreground disabled:opacity-50">
+            {sending ? 'Отправка…' : poll.hasVoted ? 'Изменить голос' : 'Голосовать'}
+          </button>
         </div>
-      )}
+      ) : null}
+
       {error ? <p role="alert" className="mt-3 text-sm text-destructive">{error}</p> : null}
     </div>
   )
