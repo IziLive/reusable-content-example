@@ -8,6 +8,7 @@ import { ReusableContentBlock } from '@/blocks/ReusableContent/Component'
 import { VerticalNavigationBlock } from '@/blocks/VerticalNavigation/Component'
 import { RelatedMaterialsBlock } from '@/blocks/RelatedMaterials/Component'
 import { CommentsBlock } from '@/blocks/Comments/Component'
+import { PollBlock } from '@/blocks/Poll/Component'
 
 const blockComponents = {
   content: ContentBlock,
@@ -16,6 +17,7 @@ const blockComponents = {
   verticalNavigation: VerticalNavigationBlock,
   relatedMaterials: RelatedMaterialsBlock,
   comments: CommentsBlock,
+  poll: PollBlock,
 }
 
 interface RenderBlocksProps {
