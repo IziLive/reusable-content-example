@@ -8,6 +8,7 @@ import { ReusableContent } from '@/blocks/ReusableContent/config'
 import { VerticalNavigation } from '@/blocks/VerticalNavigation/config'
 import { RelatedMaterials } from '@/blocks/RelatedMaterials/config'
 import { CommentsBlock } from '@/blocks/Comments/config'
+import { PollBlock } from '@/blocks/Poll/config'
 import { hero } from '@/heros/config'
 import { populatePublishedAt } from '../../hooks/populatePublishedAt'
 import { generatePreviewPath } from '../../utilities/generatePreviewPath'
@@ -21,7 +22,7 @@ import {
   PreviewField,
 } from '@payloadcms/plugin-seo/fields'
 
-const pageBlocks = [Content, FormBlock, ReusableContent, VerticalNavigation, RelatedMaterials, CommentsBlock]
+const pageBlocks = [Content, FormBlock, ReusableContent, VerticalNavigation, RelatedMaterials, CommentsBlock, PollBlock]
 
 export const Pages: CollectionConfig<'pages'> = {
   slug: 'pages',
