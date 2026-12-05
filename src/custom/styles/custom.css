@@ -468,3 +468,35 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+
+/* High Impact Hero rich-text color follows its dedicated text-color setting. */
+.high-impact-hero__rich-text[data-text-color='light'] {
+  --tw-prose-body: #ffffff;
+  --tw-prose-headings: #ffffff;
+  --tw-prose-lead: #ffffff;
+  --tw-prose-links: #ffffff;
+  --tw-prose-bold: #ffffff;
+  --tw-prose-counters: #ffffff;
+  --tw-prose-bullets: #ffffff;
+  --tw-prose-hr: rgb(255 255 255 / 0.35);
+  --tw-prose-quotes: #ffffff;
+  --tw-prose-quote-borders: rgb(255 255 255 / 0.35);
+  --tw-prose-captions: rgb(255 255 255 / 0.8);
+  --tw-prose-code: #ffffff;
+}
+
+.high-impact-hero__rich-text[data-text-color='dark'] {
+  --tw-prose-body: #111827;
+  --tw-prose-headings: #111827;
+  --tw-prose-lead: #111827;
+  --tw-prose-links: #111827;
+  --tw-prose-bold: #111827;
+  --tw-prose-counters: #111827;
+  --tw-prose-bullets: #111827;
+  --tw-prose-hr: rgb(17 24 39 / 0.3);
+  --tw-prose-quotes: #111827;
+  --tw-prose-quote-borders: rgb(17 24 39 / 0.3);
+  --tw-prose-captions: rgb(17 24 39 / 0.75);
+  --tw-prose-code: #111827;
+}
