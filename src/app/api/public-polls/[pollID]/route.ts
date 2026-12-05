@@ -102,7 +102,6 @@ const appearanceChoices: Record<string, string[]> = {
   borderWidth: ['none', 'thin', 'medium'],
   radius: ['none', 'small', 'medium', 'large'],
   buttonRadius: ['inherit', 'rounded', 'pill', 'square'],
-  spacing: ['compact', 'normal', 'relaxed'],
 }
 const appearanceColors = [
   'backgroundColor', 'borderColor', 'titleColor', 'textColor',
