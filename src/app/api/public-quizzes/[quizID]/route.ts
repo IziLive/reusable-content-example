@@ -64,9 +64,10 @@ export async function GET(request: NextRequest, context: { params: Promise<{ qui
   if (!quiz || quiz.status !== 'published') return NextResponse.json({ error: 'Тест не найден.' }, { status: 404 })
   const settings = quiz.settings || {}
   const active = await readAttempt(request, quizID).catch(() => null)
+  const activeSettings = active?.settings || settings
   return NextResponse.json({
     id: String(quiz.id), title: quiz.title, description: quiz.description || '',
-    settings: { allowBack: settings.allowBack !== false, feedbackMode: settings.feedbackMode || 'end', timeLimitMinutes: settings.timeLimitMinutes || null },
+    settings: { allowBack: activeSettings.allowBack !== false, feedbackMode: activeSettings.feedbackMode || 'end', timeLimitMinutes: activeSettings.timeLimitMinutes || null },
     questions: active ? (active.snapshot || []).map(publicQuestion) : [],
     activeAttempt: active ? { attemptID: active.attemptID, startedAt: active.startedAt, answers: active.answers || {} } : null,
   }, { headers: { 'Cache-Control': 'no-store, private' } })
@@ -90,6 +91,8 @@ export async function POST(request: NextRequest, context: { params: Promise<{ qu
     if (!/^[A-Za-z0-9_-]{40,60}$/.test(participantToken)) participantToken = randomBytes(32).toString('base64url')
     const participantHash = tokenHash(participantToken)
     const previousCount = await collection.countDocuments({ quizID, participantHash })
+    const activeCount = await collection.countDocuments({ quizID, participantHash, status: 'in_progress' })
+    if (activeCount > 0) return NextResponse.json({ error: 'У вас уже есть незавершённая попытка. Откройте её в этом браузере или дождитесь окончания.' }, { status: 409 })
     if (settings.attemptLimit && previousCount >= settings.attemptLimit) return NextResponse.json({ error: 'Достигнут лимит попыток.' }, { status: 409 })
     if (settings.allowRetake === false && previousCount > 0) return NextResponse.json({ error: 'Повторное прохождение запрещено.' }, { status: 409 })
     const ordered = settings.shuffleQuestions ? shuffle(questions) : questions
@@ -127,7 +130,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ qu
       answers[questionID] = ids
     }
     const saved = await collection.updateOne({ _id: existing._id, status: 'in_progress' }, { $set: { answers, updatedAt: new Date() } })
-    if (!saved.modifiedCount && Object.keys(answers).length) return NextResponse.json({ error: 'Не удалось сохранить ответы.' }, { status: 409 })
+    if (!saved.matchedCount) return NextResponse.json({ error: 'Не удалось сохранить ответы.' }, { status: 409 })
     return NextResponse.json({ success: true })
   }
   if (input.action === 'submit') {
