@@ -118,7 +118,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Недопустимый источник запроса.' }, { status: 403 })
   }
 
-  // Bind Turnstile verification to the configured public site hostname.
+  const turnstileEnabled = process.env.COMMENTS_TURNSTILE_ENABLED !== 'false'
   const expectedHostname = new URL(PUBLIC_SITE_ORIGIN).hostname
 
   const contentLength = Number(request.headers.get('content-length') || 0)
@@ -200,12 +200,14 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Не удалось проверить ограничение отправки. Попробуйте позже.' }, { status: 503 })
   }
 
-  const turnstile = await verifyCommentTurnstile(turnstileToken, expectedHostname)
-  if (turnstile === 'invalid') {
-    return NextResponse.json({ error: 'Проверка защиты не пройдена. Повторите её и отправьте комментарий снова.' }, { status: 403 })
-  }
-  if (turnstile === 'unavailable') {
-    return NextResponse.json({ error: 'Проверка защиты временно недоступна. Попробуйте позже.' }, { status: 503 })
+  if (turnstileEnabled) {
+    const turnstile = await verifyCommentTurnstile(turnstileToken, expectedHostname)
+    if (turnstile === 'invalid') {
+      return NextResponse.json({ error: 'Проверка защиты не пройдена. Повторите её и отправьте комментарий снова.' }, { status: 403 })
+    }
+    if (turnstile === 'unavailable') {
+      return NextResponse.json({ error: 'Проверка защиты временно недоступна. Попробуйте позже.' }, { status: 503 })
+    }
   }
 
   const recentDuplicate = await payload.find({
