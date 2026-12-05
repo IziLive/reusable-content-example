@@ -48,7 +48,7 @@ const readAttempt = async (request: NextRequest, quizID: string) => {
   const cookie = request.cookies.get(attemptCookie(quizID))?.value || ''
   const [attemptID, token, supplied] = cookie.split('.')
   if (!attemptID || !token || !supplied) return null
-  const expected = sign(token), a = Buffer.from(supplied), b = Buffer.from(expected)
+  const expected = sign(token), a = Uint8Array.from(Buffer.from(supplied)), b = Uint8Array.from(Buffer.from(expected))
   if (a.length !== b.length || !timingSafeEqual(a, b)) return null
   const { collection } = await getAttemptCollection()
   return collection.findOne({ attemptID, quizID, capabilityHash: tokenHash(token), status: 'in_progress' })
@@ -150,7 +150,7 @@ export async function POST(request: NextRequest, context: { params: Promise<{ qu
     const feedbackMode = activeSettings.feedbackMode || 'end'
     return NextResponse.json({
       success: true, score, maxPoints, percent, passed,
-      review: feedbackMode === 'never' ? [] : review.map((item) => ({ ...item, correct: feedbackMode === 'end' ? item.correct : undefined, explanation: feedbackMode === 'end' ? item.explanation : undefined })),
+      review: feedbackMode === 'never' ? [] : review.map((item: { correct: string[]; explanation: unknown }) => ({ ...item, correct: feedbackMode === 'end' ? item.correct : undefined, explanation: feedbackMode === 'end' ? item.explanation : undefined })),
     })
   }
   return NextResponse.json({ error: 'Неизвестное действие.' }, { status: 400 })
