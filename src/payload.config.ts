@@ -21,14 +21,13 @@ import { defaultLexical } from '@/fields/defaultLexical'
 import { getServerSideURL } from './utilities/getURL'
 import { Templates } from '@/collections/Templates'
 import { sharpTransformer } from '@payloadcms/transformer-sharp'
+import { getAdminPath } from './utilities/getAdminPath'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
 const configuredAdminPath = process.env.PAYLOAD_ADMIN_PATH?.trim()
-const adminPath = configuredAdminPath
-  ? `/${configuredAdminPath.replace(/^\/+|\/+$/g, '')}`
-  : '/admin'
+const adminPath = getAdminPath()
 
 if (process.env.NODE_ENV === 'production' && !configuredAdminPath) {
   throw new Error('PAYLOAD_ADMIN_PATH must be set in production.')
