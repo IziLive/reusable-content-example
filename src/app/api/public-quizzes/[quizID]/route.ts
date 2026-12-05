@@ -55,7 +55,7 @@ const readAttempt = async (request: NextRequest, quizID: string) => {
   const expected = sign(token), a = Buffer.from(supplied), b = Buffer.from(expected)
   if (a.length !== b.length || !timingSafeEqual(a, b)) return null
   const { collection } = await getAttemptCollection()
-  return collection.findOne({ attemptID, quizID, participantHash: tokenHash(token), status: 'in_progress' })
+  return collection.findOne({ attemptID, quizID, capabilityHash: tokenHash(token), status: 'in_progress' })
 }
 const publicQuestion = (q: any) => ({ id: String(q.questionID || q.id), prompt: q.prompt, image: q.image, answerMode: q.answerMode || 'single', options: (q.options || []).map((o: any) => ({ id: String(o.id), label: o.label })), points: q.points || 1 })
 export async function GET(request: NextRequest, context: { params: Promise<{ quizID: string }> }) {
