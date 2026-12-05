@@ -19,7 +19,7 @@ type PollData = {
 
 const spacing = '0.25rem'
 const optionGap = '0.125rem'
-const optionPadding = '0.125rem 0.25rem'
+const optionPadding = '0.125rem 0.25rem 0.125rem 0.5rem'
 const buttonGap = '0.625rem'
 
 export const PollClient: React.FC<{ pollID: string }> = ({ pollID }) => {
