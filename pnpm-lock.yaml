@@ -56,6 +56,9 @@ importers:
       '@radix-ui/react-slot':
         specifier: ^1.0.2
         version: 1.2.4(@types/react@19.3.0)(react@19.3.1)
+      altcha-lib:
+        specifier: 2.10.0
+        version: 2.10.0
       class-variance-authority:
         specifier: ^0.7.0
         version: 0.7.1
@@ -182,6 +185,10 @@ importers:
         version: 3.2.3(@types/debug@4.1.13)(@types/node@22.5.4)(happy-dom@21.0.4)(jiti@1.21.7)(jsdom@26.1.0)(sass@1.77.4)(tsx@4.23.15)
 
 packages:
+  altcha-lib@2.10.0:
+    resolution: {tarball: https://registry.npmjs.org/altcha-lib/-/altcha-lib-2.10.0.tgz}
+    engines: {node: '>=20'}
+
 
   '@alloc/quick-lru@5.2.0':
     resolution: {integrity: sha512-UrcABB+4bUrFABwbluTIBErXwvbsU/V7TZWfmbgJfbkwiBuziS9gxdODUyuiecfdGQ85jglMW6juS3+z5TsKLw==}
@@ -4973,6 +4980,8 @@ packages:
     resolution: {integrity: sha512-bXE4cR/kVZhKZX/RjPEflHaKVhUVl85noU3v6b8apfQEc1x4A+zBxjZ4lN8LqGd6WZ3dl98pY4o717VFmoPp+A==}
 
 snapshots:
+  altcha-lib@2.10.0: {}
+
 
   '@alloc/quick-lru@5.2.0': {}
 
