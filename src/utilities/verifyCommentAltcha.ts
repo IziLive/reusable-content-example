@@ -1,4 +1,4 @@
-import { createChallenge, deriveHmacKeySecret, verifySolution } from 'altcha-lib'
+import { createChallenge, verifySolution } from 'altcha-lib'
 import { deriveKey } from 'altcha-lib/algorithms/pbkdf2'
 import { randomInt } from 'node:crypto'
 import type { Challenge, Solution } from 'altcha-lib'
@@ -27,17 +27,6 @@ export type AltchaVerification = 'valid' | 'invalid' | 'unavailable'
 
 const USED_CHALLENGES_COLLECTION = 'comment_altcha_used'
 const indexPromises = new WeakMap<object, Promise<void>>()
-let cachedSecret = ''
-let cachedKeySecret: Promise<string> | null = null
-
-const getKeySecret = (secret: string): Promise<string> => {
-  if (secret !== cachedSecret || !cachedKeySecret) {
-    cachedSecret = secret
-    cachedKeySecret = deriveHmacKeySecret(secret)
-  }
-  return cachedKeySecret
-}
-
 export async function createCommentAltchaChallenge() {
   const secret = process.env.ALTCHA_HMAC_SECRET
   if (!secret || secret.length < 32) {
@@ -51,7 +40,6 @@ export async function createCommentAltchaChallenge() {
     deriveKey,
     expiresAt: new Date(Date.now() + 5 * 60 * 1000),
     hmacSignatureSecret: secret,
-    hmacKeySignatureSecret: await getKeySecret(secret),
     data: { purpose: 'public-comments' },
   })
 }
@@ -110,7 +98,6 @@ export async function verifyCommentAltcha(
       solution: solution as unknown as Solution,
       deriveKey,
       hmacSignatureSecret: secret,
-      hmacKeySignatureSecret: await getKeySecret(secret),
     })
     verified = result.verified === true
   } catch {
