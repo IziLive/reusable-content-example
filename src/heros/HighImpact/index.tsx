@@ -2,6 +2,7 @@
 
 import { useHeaderTheme } from '@/providers/HeaderTheme'
 import React, { useEffect } from 'react'
+import type { CSSProperties } from 'react'
 
 import type { Page } from '@/payload-types'
 
@@ -48,12 +49,30 @@ export const HighImpactHero: React.FC<Page['hero']> = ({
       )}
       <div className="container relative z-10 mb-8 flex items-center justify-center">
         <div className="max-w-[36.5rem] md:text-center">
-          {richText && <RichText
+          {richText && (
+            <RichText
               className="high-impact-hero__rich-text mb-6"
-              data-text-color={highImpactTextColor}
               data={richText}
               enableGutter={false}
-            />}
+              style={
+                {
+                  color: highImpactTextColor === 'dark' ? '#111827' : '#ffffff',
+                  '--tw-prose-body': highImpactTextColor === 'dark' ? '#111827' : '#ffffff',
+                  '--tw-prose-headings': highImpactTextColor === 'dark' ? '#111827' : '#ffffff',
+                  '--tw-prose-lead': highImpactTextColor === 'dark' ? '#111827' : '#ffffff',
+                  '--tw-prose-links': highImpactTextColor === 'dark' ? '#111827' : '#ffffff',
+                  '--tw-prose-bold': highImpactTextColor === 'dark' ? '#111827' : '#ffffff',
+                  '--tw-prose-counters': highImpactTextColor === 'dark' ? '#111827' : '#ffffff',
+                  '--tw-prose-bullets': highImpactTextColor === 'dark' ? '#111827' : '#ffffff',
+                  '--tw-prose-quotes': highImpactTextColor === 'dark' ? '#111827' : '#ffffff',
+                  '--tw-prose-code': highImpactTextColor === 'dark' ? '#111827' : '#ffffff',
+                  '--tw-prose-hr': highImpactTextColor === 'dark' ? 'rgb(17 24 39 / 0.3)' : 'rgb(255 255 255 / 0.35)',
+                  '--tw-prose-quote-borders': highImpactTextColor === 'dark' ? 'rgb(17 24 39 / 0.3)' : 'rgb(255 255 255 / 0.35)',
+                  '--tw-prose-captions': highImpactTextColor === 'dark' ? 'rgb(17 24 39 / 0.75)' : 'rgb(255 255 255 / 0.8)',
+                } as CSSProperties
+              }
+            />
+          )}
           {Array.isArray(links) && links.length > 0 && (
             <ul className="flex gap-4 md:justify-center">
               {links.map(({ link }, i) => (
