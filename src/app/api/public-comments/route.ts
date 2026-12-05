@@ -9,6 +9,7 @@ const PAGE_SIZE = 30
 const MAX_BODY_LENGTH = 2000
 const MAX_NAME_LENGTH = 60
 const MAX_REQUEST_BYTES = 16 * 1024
+const PUBLIC_SITE_ORIGIN = 'https://payload.nonventra.space'
 
 const plainText = (value: unknown): value is string =>
   typeof value === 'string' &&
@@ -104,20 +105,21 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   const origin = request.headers.get('origin')
-  if (!origin || origin !== request.nextUrl.origin) {
+  let originURL: URL
+
+  try {
+    if (!origin) throw new Error('Missing origin')
+    originURL = new URL(origin)
+  } catch {
     return NextResponse.json({ error: 'Недопустимый источник запроса.' }, { status: 403 })
   }
 
-  // Codespaces terminates HTTPS at its proxy and forwards the external host here.
-  // Keep the Origin check above; use the proxy host for Turnstile's hostname binding.
-  const forwardedHost = request.headers.get('x-forwarded-host')
-  let expectedHostname = new URL(origin).hostname
-  if (forwardedHost) {
-    if (!/^[a-z0-9.-]+(?::\d{1,5})?$/i.test(forwardedHost)) {
-      return NextResponse.json({ error: 'Недопустимый источник запроса.' }, { status: 403 })
-    }
-    expectedHostname = new URL(`http://${forwardedHost}`).hostname
+  if (originURL.origin !== PUBLIC_SITE_ORIGIN) {
+    return NextResponse.json({ error: 'Недопустимый источник запроса.' }, { status: 403 })
   }
+
+  // Bind Turnstile verification to the configured public site hostname.
+  const expectedHostname = new URL(PUBLIC_SITE_ORIGIN).hostname
 
   const contentLength = Number(request.headers.get('content-length') || 0)
   if (contentLength > MAX_REQUEST_BYTES) {
