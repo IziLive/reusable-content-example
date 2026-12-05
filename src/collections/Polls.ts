@@ -1,5 +1,6 @@
 import type { CollectionConfig, PayloadRequest } from 'payload'
 import { authenticated } from '../access/authenticated'
+import { pollAppearanceFields } from '../blocks/Poll/appearanceFields'
 
 type OptionWithID = { id?: string | null }
 
@@ -56,6 +57,13 @@ export const Polls: CollectionConfig = {
   },
   fields: [
     { name: 'question', type: 'text', label: 'Вопрос', required: true, maxLength: 300 },
+    {
+      name: 'appearance',
+      type: 'group',
+      label: 'Оформление опроса',
+      admin: { description: 'Необязательные индивидуальные настройки. Пустые значения наследуются из глобальных настроек опросов.' },
+      fields: pollAppearanceFields,
+    },
     {
       name: 'options',
       type: 'array',
