@@ -114,7 +114,7 @@ export async function POST(request: NextRequest) {
     if (
       !origin ||
       !requestHost ||
-      !/^[a-z0-9.-]+(?::\\d{1,5})?$/i.test(requestHost) ||
+      !/^[a-z0-9.-]+(?::\d{1,5})?$/i.test(requestHost) ||
       !['http', 'https'].includes(forwardedProto)
     ) {
       throw new Error('Invalid request origin')
