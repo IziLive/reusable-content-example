@@ -86,7 +86,7 @@ export const QuizClient: React.FC<{ quizID: string }> = ({ quizID }) => {
     {result.review.map((item, index) => {
       const question = quiz.questions.find((q) => q.id === item.questionID)
       return <div key={item.questionID} className="mt-4 border-t border-border pt-3">
-        <p className="mb-2 font-medium">{index + 1}. {question ? <RichText value={question.prompt} /> : 'Вопрос'}</p>
+        <div className="mb-2 font-medium"><span>{index + 1}. </span>{question ? <RichText value={question.prompt} /> : 'Вопрос'}</div>
         <p>{item.isCorrect ? 'Правильно' : 'Неправильно'} — {item.points} баллов</p>
         {item.correct?.length ? <p className="text-sm text-muted-foreground">Правильные варианты: {item.correct.map((id) => question?.options.find((o) => o.id === id)?.label || id).join(', ')}</p> : null}
         {item.explanation ? <div className="mt-2"><RichText value={item.explanation} /></div> : null}
@@ -107,7 +107,7 @@ export const QuizClient: React.FC<{ quizID: string }> = ({ quizID }) => {
           if (!question) return null
           const image = typeof question.image === 'object' && question.image ? question.image.url : null
           return <fieldset className="mb-5">
-            <legend className="mb-3 font-medium"><RichText value={question.prompt} /></legend>
+            <div className="mb-3 font-medium"><RichText value={question.prompt} /></div>
             {image ? <img src={image} alt="" className="mb-4 max-h-80 rounded object-contain" /> : null}
             <div className="grid gap-2">{question.options.map((option) => <label key={option.id} className="flex items-start gap-2 rounded border border-border bg-background p-3">
               <input type={question.answerMode === 'single' ? 'radio' : 'checkbox'} name={'q-' + question.id} checked={(answers[question.id] || []).includes(option.id)} onChange={() => change(question, option.id)} disabled={busy} className="mt-1 accent-primary" />
