@@ -13,6 +13,24 @@ const MAX_NAME_LENGTH = 60
 const MAX_REQUEST_BYTES = 16 * 1024
 const PUBLIC_SITE_ORIGIN = 'https://payload.nonventra.space'
 
+// Additional exact origins are intended for local/preview testing only.
+// Production remains restricted to PUBLIC_SITE_ORIGIN unless explicitly configured.
+const getAllowedCommentOrigins = (): Set<string> => {
+  const configuredOrigins = (process.env.COMMENTS_ALLOWED_ORIGINS || '')
+    .split(',')
+    .map((value) => value.trim())
+    .filter(Boolean)
+    .flatMap((value) => {
+      try {
+        return [new URL(value).origin]
+      } catch {
+        return []
+      }
+    })
+
+  return new Set([PUBLIC_SITE_ORIGIN, ...configuredOrigins])
+}
+
 const plainText = (value: unknown): value is string =>
   typeof value === 'string' &&
   value.length > 0 &&
@@ -116,7 +134,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Недопустимый источник запроса.' }, { status: 403 })
   }
 
-  if (originURL.origin !== PUBLIC_SITE_ORIGIN) {
+  if (!getAllowedCommentOrigins().has(originURL.origin)) {
     return NextResponse.json({ error: 'Недопустимый источник запроса.' }, { status: 403 })
   }
 
