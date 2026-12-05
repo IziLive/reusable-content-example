@@ -2,9 +2,9 @@
 
 import React, { useEffect, useState } from 'react'
 
-type Question = { id: string; prompt: any; answerMode: 'single' | 'multiple'; options: { id: string; label: string }[]; points: number }
+type Question = { id: string; prompt: any; image?: { url?: string; alt?: string } | string | null; answerMode: 'single' | 'multiple'; options: { id: string; label: string }[]; points: number }
 type QuizData = { id: string; title: string; description: string; settings: { allowBack: boolean; feedbackMode: string; timeLimitMinutes: number | null }; questions: Question[]; activeAttempt?: { answers: Record<string, string[]> } | null }
-type Result = { score: number; maxPoints: number; percent: number; passed: boolean; review: { questionID: string; selected: string[]; correct?: string[]; isCorrect: boolean; explanation?: any }[] }
+type Result = { score: number; maxPoints: number; percent: number; passed: boolean; review: { questionID: string; selected: string[]; correct?: string[]; isCorrect: boolean; points: number; explanation?: any }[] }
 
 const RichText: React.FC<{ value: any }> = ({ value }) => {
   const render = (node: any, key: number): React.ReactNode => {
@@ -18,6 +18,7 @@ const RichText: React.FC<{ value: any }> = ({ value }) => {
       if (node.type === 'heading') return <h3 key={key} className="mb-3 text-lg font-semibold">{children}</h3>
       if (node.type === 'list') return <ul key={key} className="mb-3 list-disc pl-6">{children}</ul>
       if (node.type === 'listitem') return <li key={key}>{children}</li>
+      if (node.type === 'link') return <a key={key} href={node.fields?.url} className="underline">{children}</a>
       return <React.Fragment key={key}>{children}</React.Fragment>
     }
     return null
@@ -29,6 +30,7 @@ export const QuizClient: React.FC<{ quizID: string }> = ({ quizID }) => {
   const [quiz, setQuiz] = useState<QuizData | null>(null)
   const [answers, setAnswers] = useState<Record<string, string[]>>({})
   const [result, setResult] = useState<Result | null>(null)
+  const [current, setCurrent] = useState(0)
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -51,59 +53,75 @@ export const QuizClient: React.FC<{ quizID: string }> = ({ quizID }) => {
   useEffect(() => { void load() }, [quizID])
   const start = async () => {
     setBusy(true); setError('')
-    try {
-      await call({ action: 'start' })
-      setAnswers({})
-      await load()
-    } catch (e) { setError(e instanceof Error ? e.message : 'Не удалось начать тест.') }
+    try { await call({ action: 'start' }); setAnswers({}); setCurrent(0); await load() }
+    catch (e) { setError(e instanceof Error ? e.message : 'Не удалось начать тест.') }
     finally { setBusy(false) }
   }
   const change = (question: Question, optionID: string) => {
-    setAnswers((current) => {
-      const selected = current[question.id] || []
+    setAnswers((currentAnswers) => {
+      const selected = currentAnswers[question.id] || []
       const next = question.answerMode === 'single' ? [optionID] : selected.includes(optionID) ? selected.filter((id) => id !== optionID) : [...selected, optionID]
-      return { ...current, [question.id]: next }
+      return { ...currentAnswers, [question.id]: next }
     })
   }
-  const save = async () => {
+  const save = async () => { await call({ action: 'save', answers }) }
+  const next = async () => {
     setBusy(true); setError('')
-    try { await call({ action: 'save', answers }) }
-    catch (e) { setError(e instanceof Error ? e.message : 'Не удалось сохранить ответы.') }
+    try { await save(); setCurrent((value) => Math.min(value + 1, (quiz?.questions.length || 1) - 1)) }
+    catch (e) { setError(e instanceof Error ? e.message : 'Не удалось сохранить ответ.') }
     finally { setBusy(false) }
   }
+  const previous = () => setCurrent((value) => Math.max(0, value - 1))
   const submit = async () => {
     setBusy(true); setError('')
-    try { await call({ action: 'save', answers }); const data = await call({ action: 'submit' }); setResult(data) }
+    try { await save(); const data = await call({ action: 'submit' }); setResult(data) }
     catch (e) { setError(e instanceof Error ? e.message : 'Не удалось завершить тест.') }
     finally { setBusy(false) }
   }
   if (loading) return <div className="rounded-lg border border-border bg-card p-5 text-foreground">Загрузка теста…</div>
   if (!quiz) return <p role="alert" className="text-destructive">{error || 'Тест недоступен.'}</p>
-  if (result) return <div className="rounded-lg border border-border bg-card p-5 text-foreground">
+  if (result) return <div className="rounded-lg border border-border bg-card p-5 text-foreground" style={{ borderRadius: '0.4rem' }}>
     <h2 className="mb-3 text-xl font-semibold">Результат: {result.percent}%</h2>
     <p>{result.passed ? 'Тест пройден!' : 'Тест не пройден.'} Баллы: {result.score} из {result.maxPoints}.</p>
-    {result.review.map((item) => <div key={item.questionID} className="mt-4 border-t border-border pt-3">
-      <p>{item.isCorrect ? 'Правильно' : 'Неправильно'}</p>
-      {item.correct?.length ? <p className="text-sm text-muted-foreground">Правильные варианты: {item.correct.join(', ')}</p> : null}
-      {item.explanation ? <RichText value={item.explanation} /> : null}
-    </div>)}
+    {result.review.map((item, index) => {
+      const question = quiz.questions.find((q) => q.id === item.questionID)
+      return <div key={item.questionID} className="mt-4 border-t border-border pt-3">
+        <p className="mb-2 font-medium">{index + 1}. {question ? <RichText value={question.prompt} /> : 'Вопрос'}</p>
+        <p>{item.isCorrect ? 'Правильно' : 'Неправильно'} — {item.points} баллов</p>
+        {item.correct?.length ? <p className="text-sm text-muted-foreground">Правильные варианты: {item.correct.map((id) => question?.options.find((o) => o.id === id)?.label || id).join(', ')}</p> : null}
+        {item.explanation ? <div className="mt-2"><RichText value={item.explanation} /></div> : null}
+      </div>
+    })}
   </div>
   return <div className="w-full rounded-lg border border-border bg-card p-5 text-foreground" style={{ borderRadius: '0.4rem' }}>
     <h2 className="mb-2 text-xl font-semibold">{quiz.title}</h2>
     {quiz.description ? <p className="mb-4 text-muted-foreground">{quiz.description}</p> : null}
     {!quiz.activeAttempt ? <button type="button" onClick={start} disabled={busy} className="rounded-md bg-primary px-4 py-2 text-primary-foreground disabled:opacity-50">{busy ? 'Подготовка…' : 'Начать тест'}</button> : <>
-      {quiz.questions.map((question, index) => <fieldset key={question.id} className="mb-5">
-        <legend className="mb-3 font-medium">{index + 1}. <RichText value={question.prompt} /></legend>
-        <div className="grid gap-2">{question.options.map((option) => <label key={option.id} className="flex items-start gap-2 rounded border border-border bg-background p-3">
-          <input type={question.answerMode === 'single' ? 'radio' : 'checkbox'} name={'q-' + question.id} checked={(answers[question.id] || []).includes(option.id)} onChange={() => change(question, option.id)} disabled={busy} className="mt-1 accent-primary" />
-          <span>{option.label}</span>
-        </label>)}</div>
-      </fieldset>)}
-      <div className="flex flex-wrap gap-2">
-        <button type="button" onClick={save} disabled={busy} className="rounded-md border border-border px-4 py-2">Сохранить ответы</button>
-        <button type="button" onClick={submit} disabled={busy} className="rounded-md bg-primary px-4 py-2 text-primary-foreground">{busy ? 'Проверка…' : 'Завершить тест'}</button>
-      </div>
+      {quiz.questions.length ? <>
+        <div className="mb-4">
+          <div className="mb-1 flex justify-between text-sm text-muted-foreground"><span>Вопрос {current + 1} из {quiz.questions.length}</span><span>{Math.round((current + 1) / quiz.questions.length * 100)}%</span></div>
+          <div className="h-2 overflow-hidden rounded bg-muted"><div className="h-full bg-primary" style={{ width: ((current + 1) / quiz.questions.length * 100) + '%' }} /></div>
+        </div>
+        {(() => {
+          const question = quiz.questions[current]
+          if (!question) return null
+          const image = typeof question.image === 'object' && question.image ? question.image.url : null
+          return <fieldset className="mb-5">
+            <legend className="mb-3 font-medium"><RichText value={question.prompt} /></legend>
+            {image ? <img src={image} alt="" className="mb-4 max-h-80 rounded object-contain" /> : null}
+            <div className="grid gap-2">{question.options.map((option) => <label key={option.id} className="flex items-start gap-2 rounded border border-border bg-background p-3">
+              <input type={question.answerMode === 'single' ? 'radio' : 'checkbox'} name={'q-' + question.id} checked={(answers[question.id] || []).includes(option.id)} onChange={() => change(question, option.id)} disabled={busy} className="mt-1 accent-primary" />
+              <span>{option.label}</span>
+            </label>)}</div>
+          </fieldset>
+        })()}
+        <div className="flex flex-wrap gap-2">
+          {quiz.settings.allowBack && current > 0 ? <button type="button" onClick={previous} disabled={busy} className="rounded-md border border-border px-4 py-2">Назад</button> : null}
+          {current < quiz.questions.length - 1 ? <button type="button" onClick={next} disabled={busy} className="rounded-md bg-primary px-4 py-2 text-primary-foreground">{busy ? 'Сохранение…' : 'Следующий вопрос'}</button> : <button type="button" onClick={submit} disabled={busy} className="rounded-md bg-primary px-4 py-2 text-primary-foreground">{busy ? 'Проверка…' : 'Завершить тест'}</button>}
+        </div>
+      </> : <p>В тесте пока нет вопросов.</p>}
     </>}
+    {quiz.settings.timeLimitMinutes ? <p className="mt-3 text-sm text-muted-foreground">На прохождение отведено {quiz.settings.timeLimitMinutes} мин.</p> : null}
     {error ? <p role="alert" className="mt-3 text-sm text-destructive">{error}</p> : null}
   </div>
 }
