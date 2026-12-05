@@ -3,23 +3,6 @@
 import React, { useEffect, useState } from 'react'
 
 type PollOption = { id: string; label: string; votes: number }
-type PollAppearance = {
-  cardStyle?: 'card' | 'plain'
-  width?: 'full' | 'compact'
-  backgroundColor?: string
-  borderColor?: string
-  borderWidth?: 'none' | 'thin' | 'medium'
-  radius?: 'none' | 'small' | 'medium' | 'large'
-  titleColor?: string
-  textColor?: string
-  optionBackgroundColor?: string
-  optionBorderColor?: string
-  selectedColor?: string
-  buttonColor?: string
-  buttonTextColor?: string
-  buttonRadius?: 'inherit' | 'rounded' | 'pill' | 'square'
-  resultBarColor?: string
-}
 type PollData = {
   id: string
   question: string
@@ -31,34 +14,13 @@ type PollData = {
   hasVoted: boolean
   showResults: boolean
   totalVotes: number
-  appearance?: PollAppearance
   message?: string
 }
 
-const defaults: Required<PollAppearance> = {
-  cardStyle: 'card',
-  width: 'full',
-  backgroundColor: '',
-  borderColor: '',
-  borderWidth: 'thin',
-  radius: 'medium',
-  titleColor: '',
-  textColor: '',
-  optionBackgroundColor: '',
-  optionBorderColor: '',
-  selectedColor: '',
-  buttonColor: '',
-  buttonTextColor: '',
-  buttonRadius: 'inherit',
-  resultBarColor: '',
-}
-
-const radiusValues = { none: '0', small: '0.375rem', medium: '0.75rem', large: '1.25rem' }
 const spacing = '0.25rem'
 const optionGap = '0.125rem'
 const optionPadding = '0.125rem 0.25rem'
 const buttonGap = '0.625rem'
-const buttonRadiusValues = { inherit: 'inherit', rounded: '0.5rem', pill: '9999px', square: '0' }
 
 export const PollClient: React.FC<{ pollID: string }> = ({ pollID }) => {
   const [poll, setPoll] = useState<PollData | null>(null)
@@ -117,39 +79,12 @@ export const PollClient: React.FC<{ pollID: string }> = ({ pollID }) => {
     }
   }
 
-  if (loading && !poll) return <div className="rounded-lg border p-5">Загрузка опроса…</div>
-  if (!poll) return error ? <p role="alert">{error}</p> : null
-
-  const appearance = { ...defaults, ...(poll.appearance || {}) }
-  const compact = appearance.width === 'compact'
-  const borderWidth = appearance.cardStyle === 'plain' || appearance.borderWidth === 'none' ? 0 : appearance.borderWidth === 'medium' ? 2 : 1
-  const rootStyle: React.CSSProperties = {
-    boxSizing: 'border-box',
-    width: '100%',
-    maxWidth: compact ? '680px' : 'none',
-    marginInline: compact ? 'auto' : undefined,
-    padding: appearance.cardStyle === 'plain' ? 0 : '1.25rem',
-    border: borderWidth ? `${borderWidth}px solid ${appearance.borderColor || 'hsl(var(--border))'}` : 'none',
-    borderRadius: radiusValues[appearance.radius],
-    backgroundColor: appearance.cardStyle === 'plain' ? 'transparent' : appearance.backgroundColor || 'hsl(var(--card))',
-    color: appearance.textColor || 'hsl(var(--foreground))',
-  }
-  const optionStyle = (isSelected: boolean): React.CSSProperties => ({
-    display: 'flex',
-    alignItems: 'flex-start',
-    gap: '0.5rem',
-    padding: optionPadding,
-    border: isSelected && appearance.selectedColor
-      ? `2px solid ${appearance.selectedColor}`
-      : appearance.optionBorderColor ? `1px solid ${appearance.optionBorderColor}` : undefined,
-    borderRadius: radiusValues[appearance.radius === 'none' ? 'none' : 'small'],
-    backgroundColor: appearance.optionBackgroundColor || 'transparent',
-    cursor: sending ? 'default' : 'pointer',
-  })
+  if (loading && !poll) return <div className="rounded-lg border border-border bg-card p-5 text-foreground">Загрузка опроса…</div>
+  if (!poll) return error ? <p role="alert" className="text-destructive">{error}</p> : null
 
   return (
-    <div style={rootStyle}>
-      <h2 className="mb-4 text-xl font-semibold" style={{ color: appearance.titleColor || undefined }}>
+    <div className="w-full rounded-lg border border-border bg-card p-5 text-foreground">
+      <h2 className="mb-4 text-xl font-semibold text-foreground">
         {poll.question}
       </h2>
       {poll.message ? <p className="mb-3 text-sm text-muted-foreground">{poll.message}</p> : null}
@@ -160,12 +95,12 @@ export const PollClient: React.FC<{ pollID: string }> = ({ pollID }) => {
             const percent = poll.totalVotes ? Math.round(option.votes / poll.totalVotes * 100) : 0
             return (
               <div key={option.id}>
-                <div className="mb-1 flex justify-between gap-3 text-sm">
+                <div className="mb-1 flex justify-between gap-3 text-sm text-foreground">
                   <span>{option.label}</span>
                   <span>{percent}% ({option.votes})</span>
                 </div>
                 <div className="h-2 overflow-hidden rounded bg-muted">
-                  <div className="h-full rounded bg-primary" style={{ width: `${percent}%`, backgroundColor: appearance.resultBarColor || undefined }} />
+                  <div className="h-full rounded bg-primary" style={{ width: `${percent}%` }} />
                 </div>
               </div>
             )
@@ -179,15 +114,18 @@ export const PollClient: React.FC<{ pollID: string }> = ({ pollID }) => {
           {poll.options.map((option) => {
             const isSelected = selected.includes(option.id)
             return (
-              <label key={option.id} style={optionStyle(isSelected)}>
+              <label
+                key={option.id}
+                className="flex cursor-pointer items-start gap-2 rounded border border-border bg-background px-1 py-1 text-foreground"
+                style={{ padding: optionPadding, cursor: sending ? 'default' : 'pointer' }}
+              >
                 <input
                   type={poll.selectionMode === 'single' ? 'radio' : 'checkbox'}
                   name={`poll-${pollID}`}
                   checked={isSelected}
                   onChange={() => toggle(option.id)}
                   disabled={sending}
-                  className="mt-1"
-                  style={{ accentColor: appearance.selectedColor || undefined }}
+                  className="mt-1 accent-primary"
                 />
                 <span>{option.label}</span>
               </label>
@@ -199,11 +137,6 @@ export const PollClient: React.FC<{ pollID: string }> = ({ pollID }) => {
               onClick={vote}
               disabled={sending || !selected.length}
               className="rounded-md bg-primary px-4 py-2 text-primary-foreground disabled:opacity-50"
-              style={{
-                backgroundColor: appearance.buttonColor || undefined,
-                color: appearance.buttonTextColor || undefined,
-                borderRadius: buttonRadiusValues[appearance.buttonRadius],
-              }}
             >
               {sending ? 'Отправка…' : poll.hasVoted ? 'Изменить голос' : 'Голосовать'}
             </button>
