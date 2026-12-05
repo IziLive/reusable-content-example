@@ -73,14 +73,4 @@ export const pollAppearanceFields: Field[] = [
     ],
   },
   colorField('resultBarColor', 'Цвет полос результатов'),
-  {
-    name: 'spacing',
-    type: 'select',
-    label: 'Отступы',
-    options: [
-      { label: 'Компактные', value: 'compact' },
-      { label: 'Обычные', value: 'normal' },
-      { label: 'Свободные', value: 'relaxed' },
-    ],
-  },
 ]
