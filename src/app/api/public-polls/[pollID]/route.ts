@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 
-const PUBLIC_SITE_ORIGIN = 'https://payload.nonventra.space'
+const DEFAULT_PUBLIC_SITE_ORIGIN = 'https://payload.nonventra.space'
 const COOKIE_NAME = 'poll_voter'
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 400
 const VOTES_COLLECTION = 'poll_votes'
@@ -95,7 +95,15 @@ const getResults = async (collection: Awaited<ReturnType<typeof getVotesCollecti
   return new Map(rows.map((row) => [String(row._id), Number(row.votes)]))
 }
 
-const validOrigin = (request: NextRequest) => request.headers.get('origin') === PUBLIC_SITE_ORIGIN
+const getAllowedOrigins = () => new Set([
+  DEFAULT_PUBLIC_SITE_ORIGIN,
+  ...(process.env.POLL_ALLOWED_ORIGINS || '').split(',').map((origin) => origin.trim()).filter(Boolean),
+])
+
+const validOrigin = (request: NextRequest) => {
+  const origin = request.headers.get('origin')
+  return Boolean(origin && getAllowedOrigins().has(origin))
+}
 
 export async function GET(request: NextRequest, context: { params: Promise<{ pollID: string }> }) {
   const { pollID } = await context.params
