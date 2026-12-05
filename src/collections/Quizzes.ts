@@ -15,6 +15,28 @@ export const Quizzes: CollectionConfig = {
     update: authenticated,
     delete: authenticated,
   },
+  hooks: {
+    beforeChange: [
+      ({ data }) => {
+        if (!Array.isArray(data.questions)) return data
+        for (const [index, question] of data.questions.entries()) {
+          const options = Array.isArray(question.options) ? question.options : []
+          const correctCount = options.filter((option: { isCorrect?: boolean }) => option.isCorrect === true).length
+          if (options.length < 2) throw new Error(`Вопрос ${index + 1}: добавьте минимум два варианта ответа.`)
+          if (question.answerMode === 'single' && correctCount !== 1) {
+            throw new Error(`Вопрос ${index + 1}: для одиночного выбора отметьте ровно один правильный ответ.`)
+          }
+          if (question.answerMode === 'multiple' && correctCount < 1) {
+            throw new Error(`Вопрос ${index + 1}: отметьте хотя бы один правильный ответ.`)
+          }
+          if (!Number.isInteger(question.points) || question.points < 1 || question.points > 100) {
+            throw new Error(`Вопрос ${index + 1}: количество баллов должно быть целым числом от 1 до 100.`)
+          }
+        }
+        return data
+      },
+    ],
+  },
   fields: [
     { name: 'title', type: 'text', label: 'Название теста', required: true },
     { name: 'description', type: 'textarea', label: 'Описание' },
