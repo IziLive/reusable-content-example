@@ -53,7 +53,7 @@ export const Quizzes: CollectionConfig = {
         { name: 'allowBack', type: 'checkbox', label: 'Разрешить возвращаться к предыдущим вопросам', defaultValue: true },
         {
           name: 'feedbackMode', type: 'select', label: 'Когда показывать правильные ответы и решения', defaultValue: 'end', required: true,
-          options: [{ label: 'Сразу после каждого ответа', value: 'immediate' }, { label: 'После завершения теста', value: 'end' }, { label: 'Не показывать', value: 'never' }],
+          options: [{ label: 'После завершения теста', value: 'end' }, { label: 'Не показывать', value: 'never' }],
         },
         { name: 'allowRetake', type: 'checkbox', label: 'Разрешить повторное прохождение', defaultValue: true },
       ],
