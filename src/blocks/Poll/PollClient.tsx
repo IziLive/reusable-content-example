@@ -27,7 +27,7 @@ export const PollClient: React.FC<{ pollID: string }> = ({ pollID }) => {
   const load = async () => {
     setLoading(true)
     try {
-      const response = await fetch(`/api/polls/${encodeURIComponent(pollID)}`, {
+      const response = await fetch(`/api/public-polls/${encodeURIComponent(pollID)}`, {
         headers: { Accept: 'application/json' },
         cache: 'no-store',
       })
@@ -58,7 +58,7 @@ export const PollClient: React.FC<{ pollID: string }> = ({ pollID }) => {
     setSending(true)
     setError('')
     try {
-      const response = await fetch(`/api/polls/${encodeURIComponent(pollID)}`, {
+      const response = await fetch(`/api/public-polls/${encodeURIComponent(pollID)}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({ optionIDs: selected }),
