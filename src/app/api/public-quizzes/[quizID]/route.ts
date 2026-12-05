@@ -44,10 +44,6 @@ const shuffle = <T,>(items: T[]) => {
   }
   return result
 }
-const readParticipant = (request: NextRequest, quizID: string) => {
-  const token = request.cookies.get(participantCookie(quizID))?.value || ''
-  return /^[A-Za-z0-9_-]{40,60}$/.test(token) ? tokenHash(token) : null
-}
 const readAttempt = async (request: NextRequest, quizID: string) => {
   const cookie = request.cookies.get(attemptCookie(quizID))?.value || ''
   const [attemptID, token, supplied] = cookie.split('.')
@@ -74,6 +70,8 @@ export async function GET(request: NextRequest, context: { params: Promise<{ qui
 }
 export async function POST(request: NextRequest, context: { params: Promise<{ quizID: string }> }) {
   if (!validOrigin(request)) return NextResponse.json({ error: 'Недопустимый источник запроса.' }, { status: 403 })
+  const contentLength = Number(request.headers.get('content-length') || 0)
+  if (contentLength > 32 * 1024) return NextResponse.json({ error: 'Слишком большой запрос.' }, { status: 413 })
   const { quizID } = await context.params
   const quiz = await loadQuiz(quizID)
   if (!quiz || quiz.status !== 'published') return NextResponse.json({ error: 'Тест недоступен.' }, { status: 404 })
