@@ -57,7 +57,7 @@ export const CommentsClient: React.FC<{ pageID: string; captchaMode: 'turnstile'
   const [website, setWebsite] = useState('')
   const turnstileContainer = useRef<HTMLDivElement>(null)
   const turnstileWidgetID = useRef<string | null>(null)
-  const altchaWidget = useRef<HTMLElement & { reset?: () => void }>(null)
+  const altchaWidget = useRef<HTMLElement & { reset?: () => void; verify?: () => Promise<void> | void }>(null)
   const altchaLocaleLoading = useRef(false)
   const formStartedAt = useRef<number | null>(null)
   const useTurnstile = captchaMode === 'turnstile' && Boolean(TURNSTILE_SITE_KEY)
@@ -185,7 +185,10 @@ export const CommentsClient: React.FC<{ pageID: string; captchaMode: 'turnstile'
       if (useTurnstile && turnstileWidgetID.current && window.turnstile) {
         window.turnstile.reset(turnstileWidgetID.current)
       }
-      if (useAltcha) altchaWidget.current?.reset?.()
+      if (useAltcha && altchaWidget.current) {
+        altchaWidget.current.reset?.()
+        void altchaWidget.current.verify?.()
+      }
     }
   }
 
@@ -252,7 +255,7 @@ export const CommentsClient: React.FC<{ pageID: string; captchaMode: 'turnstile'
               challenge: '/api/public-comments/altcha-challenge',
               language: 'ru',
               type: 'checkbox',
-              auto: 'off',
+              auto: 'onload',
               name: 'altcha',
             })}
           </div>
