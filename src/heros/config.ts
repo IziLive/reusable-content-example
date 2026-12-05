@@ -19,22 +19,10 @@ export const hero: Field = {
       defaultValue: 'lowImpact',
       label: 'Type',
       options: [
-        {
-          label: 'None',
-          value: 'none',
-        },
-        {
-          label: 'High Impact',
-          value: 'highImpact',
-        },
-        {
-          label: 'Medium Impact',
-          value: 'mediumImpact',
-        },
-        {
-          label: 'Low Impact',
-          value: 'lowImpact',
-        },
+        { label: 'None', value: 'none' },
+        { label: 'High Impact', value: 'highImpact' },
+        { label: 'Medium Impact', value: 'mediumImpact' },
+        { label: 'Low Impact', value: 'lowImpact' },
       ],
       required: true,
     },
@@ -66,6 +54,48 @@ export const hero: Field = {
       },
       relationTo: 'media',
       required: true,
+    },
+    {
+      name: 'highImpactTextColor',
+      type: 'select',
+      label: 'Цвет текста и навигации (High Impact)',
+      defaultValue: 'light',
+      options: [
+        { label: 'Светлый (белый)', value: 'light' },
+        { label: 'Тёмный', value: 'dark' },
+      ],
+      admin: {
+        condition: (_, siblingData) => siblingData?.type === 'highImpact',
+        description: 'Влияет на текст Hero, меню, поиск, иконки и логотип.',
+      },
+    },
+    {
+      name: 'highImpactOverlay',
+      type: 'select',
+      label: 'Подложка изображения (High Impact)',
+      defaultValue: 'none',
+      options: [
+        { label: 'Выключена', value: 'none' },
+        { label: 'Градиент сверху вниз', value: 'gradient' },
+        { label: 'Сплошная', value: 'solid' },
+      ],
+      admin: {
+        condition: (_, siblingData) => siblingData?.type === 'highImpact',
+      },
+    },
+    {
+      name: 'highImpactOverlayOpacity',
+      type: 'number',
+      label: 'Прозрачность подложки (%)',
+      defaultValue: 35,
+      min: 0,
+      max: 80,
+      admin: {
+        step: 5,
+        condition: (_, siblingData) =>
+          siblingData?.type === 'highImpact' && siblingData?.highImpactOverlay !== 'none',
+        description: '0 — прозрачная, 80 — наиболее плотная подложка.',
+      },
     },
   ],
   label: false,
