@@ -42,13 +42,18 @@ export const HighImpactHero: React.FC<Page['hero']> = ({
       {overlayBackground && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-0"
+          className="pointer-events-none absolute inset-x-0 top-0 z-0 h-[10.4rem]"
           style={{ background: overlayBackground }}
         />
       )}
       <div className="container relative z-10 mb-8 flex items-center justify-center">
         <div className="max-w-[36.5rem] md:text-center">
-          {richText && <RichText className="mb-6" data={richText} enableGutter={false} />}
+          {richText && <RichText
+              className="high-impact-hero__rich-text mb-6"
+              data-text-color={highImpactTextColor}
+              data={richText}
+              enableGutter={false}
+            />}
           {Array.isArray(links) && links.length > 0 && (
             <ul className="flex gap-4 md:justify-center">
               {links.map(({ link }, i) => (
