@@ -138,7 +138,7 @@ export async function GET(request: NextRequest, context: { params: Promise<{ pol
       totalVotes: showResults ? totalVotes : 0,
       message: isOpen(poll) ? '' : hasStarted(poll) ? 'Голосование закрыто.' : 'Голосование ещё не началось.',
     }, { headers: { 'Cache-Control': 'no-store, private' } })
-    if (!request.cookies.get(COOKIE_NAME)?.value && getSecret()) {
+    if (!voterHash && getSecret()) {
       response.cookies.set(COOKIE_NAME, createVoterCookie(), {
         httpOnly: true,
         secure: true,
