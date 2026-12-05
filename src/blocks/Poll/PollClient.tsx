@@ -56,7 +56,8 @@ const defaults: Required<PollAppearance> = {
 }
 
 const radiusValues = { none: '0', small: '0.375rem', medium: '0.75rem', large: '1.25rem' }
-const spacingValues = { compact: '0.5rem', normal: '0.875rem', relaxed: '1.25rem' }
+const spacingValues = { compact: '0.25rem', normal: '0.75rem', relaxed: '1rem' }
+const optionGapValues = { compact: '0.375rem', normal: '0.625rem', relaxed: '0.875rem' }
 const buttonRadiusValues = { inherit: 'inherit', rounded: '0.5rem', pill: '9999px', square: '0' }
 
 export const PollClient: React.FC<{ pollID: string }> = ({ pollID }) => {
@@ -134,10 +135,11 @@ export const PollClient: React.FC<{ pollID: string }> = ({ pollID }) => {
     color: appearance.textColor || 'inherit',
   }
   const gap = spacingValues[appearance.spacing]
+  const optionGap = optionGapValues[appearance.spacing]
   const optionStyle = (isSelected: boolean): React.CSSProperties => ({
     display: 'flex',
     alignItems: 'flex-start',
-    gap: '0.75rem',
+    gap: '0.5rem',
     padding: gap,
     border: isSelected && appearance.selectedColor
       ? `2px solid ${appearance.selectedColor}`
@@ -175,7 +177,7 @@ export const PollClient: React.FC<{ pollID: string }> = ({ pollID }) => {
       ) : null}
 
       {poll.canVote ? (
-        <div style={{ display: 'grid', gap }}>
+        <div style={{ display: 'grid', gap: optionGap }}>
           {poll.options.map((option) => {
             const isSelected = selected.includes(option.id)
             return (
