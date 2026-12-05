@@ -129,10 +129,10 @@ export const PollClient: React.FC<{ pollID: string }> = ({ pollID }) => {
     maxWidth: compact ? '680px' : 'none',
     marginInline: compact ? 'auto' : undefined,
     padding: appearance.cardStyle === 'plain' ? 0 : '1.25rem',
-    border: borderWidth ? `${borderWidth}px solid ${appearance.borderColor || 'var(--theme-border-color, #e5e7eb)'}` : 'none',
+    border: borderWidth ? `${borderWidth}px solid ${appearance.borderColor || 'hsl(var(--border))'}` : 'none',
     borderRadius: radiusValues[appearance.radius],
-    backgroundColor: appearance.cardStyle === 'plain' ? 'transparent' : appearance.backgroundColor || 'var(--theme-elevation-0, #ffffff)',
-    color: appearance.textColor || 'inherit',
+    backgroundColor: appearance.cardStyle === 'plain' ? 'transparent' : appearance.backgroundColor || 'hsl(var(--card))',
+    color: appearance.textColor || 'hsl(var(--foreground))',
   }
   const optionStyle = (isSelected: boolean): React.CSSProperties => ({
     display: 'flex',
