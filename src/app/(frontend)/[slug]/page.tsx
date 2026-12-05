@@ -8,6 +8,7 @@ import React, { cache } from 'react'
 import { homeStatic } from '@/endpoints/seed/home-static'
 
 import { RenderBlocks } from '@/blocks/RenderBlocks'
+import { CommentsBlock } from '@/blocks/Comments/Component'
 import { RenderHero } from '@/heros/RenderHero'
 import { generateMeta } from '@/utilities/generateMeta'
 import PageClient from './page.client'
@@ -56,7 +57,6 @@ export default async function Page({ params: paramsPromise }: Args) {
   ]
   const hasManualCommentsBlock = allPageBlocks.some((block) => block.blockType === 'comments')
   const autoComments = commentsEnabled && !hasManualCommentsBlock
-  const topAreaHasContent = (topArea ?? []).some((block) => block.blockType === 'content')
 
   return (
     <article className="pt-16 pb-24">
@@ -69,7 +69,6 @@ export default async function Page({ params: paramsPromise }: Args) {
           blocks={topArea}
           currentPageId={currentPageId}
           currentPageCategories={currentPageCategories}
-          autoComments={autoComments && topAreaHasContent}
           commentsEnabled={commentsEnabled}
         />
       )}
@@ -82,7 +81,6 @@ export default async function Page({ params: paramsPromise }: Args) {
               disableInnerContainer
               currentPageId={currentPageId}
               currentPageCategories={currentPageCategories}
-              autoComments={autoComments && !topAreaHasContent}
               commentsEnabled={commentsEnabled}
             />
           </div>
@@ -101,7 +99,6 @@ export default async function Page({ params: paramsPromise }: Args) {
           blocks={layout}
           currentPageId={currentPageId}
           currentPageCategories={currentPageCategories}
-          autoComments={autoComments && !topAreaHasContent}
           commentsEnabled={commentsEnabled}
         />
       )}
@@ -114,6 +111,12 @@ export default async function Page({ params: paramsPromise }: Args) {
           commentsEnabled={commentsEnabled}
         />
       )}
+
+      {autoComments && currentPageId != null ? (
+        <div className="my-16">
+          <CommentsBlock pageID={currentPageId} />
+        </div>
+      ) : null}
     </article>
   )
 }
