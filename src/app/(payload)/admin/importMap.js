@@ -44,6 +44,7 @@ import { default as default_8a7ab0eb7ab5c511aba12e68480bfe5e } from '@/component
 import { default as ParentCell_Comments } from '@/components/Comments/ParentCell'
 import { default as ModerationReasonCell_Comments } from '@/components/Comments/ModerationReasonCell'
 import { default as PollResultsField } from '@/components/Polls/ResultsField'
+import { default as QuizStatisticsField } from '@/components/Quizzes/StatisticsField'
 import { FolderIcon as FolderIcon_3817bf644402e67bfe6577f60ef982de } from '@payloadcms/ui'
 import { HierarchySidebarTabServer as HierarchySidebarTabServer_ab83ff7e88da8d3530831f296ec4756a } from '@payloadcms/ui/rsc'
 import { WelcomeWidget as WelcomeWidget_ab83ff7e88da8d3530831f296ec4756a } from '@payloadcms/ui/rsc'
@@ -104,6 +105,7 @@ export const importMap = {
   "@/components/Comments/ParentCell#default": ParentCell_Comments,
   "@/components/Comments/ModerationReasonCell#default": ModerationReasonCell_Comments,
   "@/components/Polls/ResultsField#default": PollResultsField,
+  "@/components/Quizzes/StatisticsField#default": QuizStatisticsField,
   "@payloadcms/ui#FolderIcon": FolderIcon_3817bf644402e67bfe6577f60ef982de,
   "@payloadcms/ui/rsc#HierarchySidebarTabServer": HierarchySidebarTabServer_ab83ff7e88da8d3530831f296ec4756a,
   "@payloadcms/ui/rsc#WelcomeWidget": WelcomeWidget_ab83ff7e88da8d3530831f296ec4756a,

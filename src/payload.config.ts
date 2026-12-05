@@ -9,6 +9,7 @@ import { fileURLToPath } from 'url'
 import { Categories } from './collections/Categories'
 import { Comments } from './collections/Comments'
 import { Polls } from './collections/Polls'
+import { Quizzes } from './collections/Quizzes'
 import { Media } from './collections/Media'
 import { NavigationMenus } from './collections/NavigationMenus'
 import { Folders } from './collections/Folders'
@@ -67,7 +68,7 @@ export default buildConfig({
     url: process.env.DATABASE_URI || '',
     prodMigrations: migrations,
   }),
-  collections: [Pages as CollectionConfig, Comments, Polls, Media, Folders, Categories, NavigationMenus, Users, Templates],
+  collections: [Pages as CollectionConfig, Comments, Polls, Quizzes, Media, Folders, Categories, NavigationMenus, Users, Templates],
   cors: [getServerSideURL()].filter(Boolean),
   globals: [Header, Footer],
   plugins: [...plugins],
