@@ -121,7 +121,7 @@ export const PollClient: React.FC<{ pollID: string }> = ({ pollID }) => {
 
   const appearance = { ...defaults, ...(poll.appearance || {}) }
   const compact = appearance.width === 'compact'
-  const borderWidth = appearance.borderWidth === 'none' ? 0 : appearance.borderWidth === 'medium' ? 2 : 1
+  const borderWidth = appearance.cardStyle === 'plain' || appearance.borderWidth === 'none' ? 0 : appearance.borderWidth === 'medium' ? 2 : 1
   const rootStyle: React.CSSProperties = {
     boxSizing: 'border-box',
     width: '100%',
