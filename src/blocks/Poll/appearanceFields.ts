@@ -6,6 +6,7 @@ const colorField = (name: string, label: string, description?: string): Field =>
   label,
   maxLength: 7,
   admin: {
+    components: { Field: '@/components/Polls/ColorField' },
     placeholder: '#2563eb',
     description: description || 'HEX-цвет, например #2563eb. Оставьте пустым для наследования.',
   },
