@@ -49,10 +49,14 @@ const getOptions = (poll: PollDocument) =>
     option.id && option.label ? [{ id: String(option.id), label: option.label }] : [],
   )
 
+const hasStarted = (poll: PollDocument, now = Date.now()) =>
+  !poll.startsAt || new Date(poll.startsAt).getTime() <= now
+
+const hasEnded = (poll: PollDocument, now = Date.now()) =>
+  poll.status === 'closed' || Boolean(poll.endsAt && new Date(poll.endsAt).getTime() < now)
+
 const isOpen = (poll: PollDocument, now = Date.now()) =>
-  poll.status === 'open' &&
-  (!poll.startsAt || new Date(poll.startsAt).getTime() <= now) &&
-  (!poll.endsAt || new Date(poll.endsAt).getTime() >= now)
+  poll.status === 'open' && hasStarted(poll, now) && !hasEnded(poll, now)
 
 const getVotesCollection = async () => {
   const payload = await getPayload({ config: configPromise })
@@ -109,10 +113,10 @@ export async function GET(request: NextRequest, context: { params: Promise<{ pol
     const counts = await getResults(collection, String(poll.id))
     const options = getOptions(poll).map((option) => ({
       ...option,
-      votes: counts.get(option.id) || 0,
+      votes: showResults ? counts.get(option.id) || 0 : 0,
     }))
-    const totalVotes = [...counts.values()].reduce((sum, value) => sum + value, 0)
-    const closed = !isOpen(poll)
+    const totalVotes = await collection.countDocuments({ pollID: String(poll.id) })
+    const closed = hasEnded(poll)
     const hasVoted = Boolean(existingVote)
     const visibility = poll.resultsVisibility || 'afterVote'
     const showResults =
@@ -131,9 +135,9 @@ export async function GET(request: NextRequest, context: { params: Promise<{ pol
       canVote,
       hasVoted,
       showResults,
-      totalVotes,
-      message: isOpen(poll) ? '' : 'Голосование закрыто.',
-    })
+      totalVotes: showResults ? totalVotes : 0,
+      message: isOpen(poll) ? '' : hasStarted(poll) ? 'Голосование закрыто.' : 'Голосование ещё не началось.',
+    }, { headers: { 'Cache-Control': 'no-store, private' } })
     if (!request.cookies.get(COOKIE_NAME)?.value && getSecret()) {
       response.cookies.set(COOKIE_NAME, createVoterCookie(), {
         httpOnly: true,
