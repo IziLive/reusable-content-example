@@ -19,7 +19,6 @@ type PollAppearance = {
   buttonTextColor?: string
   buttonRadius?: 'inherit' | 'rounded' | 'pill' | 'square'
   resultBarColor?: string
-  spacing?: 'compact' | 'normal' | 'relaxed'
 }
 type PollData = {
   id: string
@@ -52,19 +51,13 @@ const defaults: Required<PollAppearance> = {
   buttonTextColor: '',
   buttonRadius: 'inherit',
   resultBarColor: '',
-  spacing: 'normal',
 }
 
 const radiusValues = { none: '0', small: '0.375rem', medium: '0.75rem', large: '1.25rem' }
-const spacingValues = { compact: '0.25rem', normal: '0.75rem', relaxed: '1rem' }
-// Compact is the baseline; normal and relaxed scale up gently instead of jumping to large gaps.
-const optionGapValues = { compact: '0.125rem', normal: '0.25rem', relaxed: '0.375rem' }
-const optionPaddingValues = {
-  compact: '0.125rem 0.25rem',
-  normal: '0.25rem 0.375rem',
-  relaxed: '0.375rem 0.5rem',
-}
-const buttonGapValues = { compact: '0.625rem', normal: '0.75rem', relaxed: '1rem' }
+const spacing = '0.25rem'
+const optionGap = '0.125rem'
+const optionPadding = '0.125rem 0.25rem'
+const buttonGap = '0.625rem'
 const buttonRadiusValues = { inherit: 'inherit', rounded: '0.5rem', pill: '9999px', square: '0' }
 
 export const PollClient: React.FC<{ pollID: string }> = ({ pollID }) => {
@@ -141,13 +134,11 @@ export const PollClient: React.FC<{ pollID: string }> = ({ pollID }) => {
     backgroundColor: appearance.cardStyle === 'plain' ? 'transparent' : appearance.backgroundColor || 'var(--theme-elevation-0, #ffffff)',
     color: appearance.textColor || 'inherit',
   }
-  const gap = spacingValues[appearance.spacing]
-  const optionGap = optionGapValues[appearance.spacing]
   const optionStyle = (isSelected: boolean): React.CSSProperties => ({
     display: 'flex',
     alignItems: 'flex-start',
     gap: '0.5rem',
-    padding: optionPaddingValues[appearance.spacing],
+    padding: optionPadding,
     border: isSelected && appearance.selectedColor
       ? `2px solid ${appearance.selectedColor}`
       : appearance.optionBorderColor ? `1px solid ${appearance.optionBorderColor}` : undefined,
@@ -164,7 +155,7 @@ export const PollClient: React.FC<{ pollID: string }> = ({ pollID }) => {
       {poll.message ? <p className="mb-3 text-sm text-muted-foreground">{poll.message}</p> : null}
 
       {poll.showResults ? (
-        <div className="mb-5" style={{ display: 'grid', gap }} aria-live="polite">
+        <div className="mb-5" style={{ display: 'grid', gap: spacing }} aria-live="polite">
           {poll.options.map((option) => {
             const percent = poll.totalVotes ? Math.round(option.votes / poll.totalVotes * 100) : 0
             return (
@@ -202,7 +193,7 @@ export const PollClient: React.FC<{ pollID: string }> = ({ pollID }) => {
               </label>
             )
           })}
-          <div style={{ marginTop: buttonGapValues[appearance.spacing] }}>
+          <div style={{ marginTop: buttonGap }}>
             <button
               type="button"
               onClick={vote}
