@@ -1,6 +1,7 @@
 import { createChallenge, deriveHmacKeySecret, verifySolution } from 'altcha-lib'
 import { deriveKey } from 'altcha-lib/algorithms/pbkdf2'
 import { randomInt } from 'node:crypto'
+import type { Challenge, Solution } from 'altcha-lib'
 import type { Payload } from 'payload'
 
 type AltchaChallenge = {
@@ -105,8 +106,8 @@ export async function verifyCommentAltcha(
   let verified = false
   try {
     const result = await verifySolution({
-      challenge: challenge as never,
-      solution: solution as never,
+      challenge: challenge as unknown as Challenge,
+      solution: solution as unknown as Solution,
       deriveKey,
       hmacSignatureSecret: secret,
       hmacKeySignatureSecret: await getKeySecret(secret),
