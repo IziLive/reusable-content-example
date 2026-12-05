@@ -26,7 +26,6 @@ interface RenderBlocksProps {
   currentPageId?: string | number
   currentPageCategories?: Array<string | number | { id?: string | number | null } | null>
   relatedMaterialsMaxColumns?: 2
-  autoComments?: boolean
   commentsEnabled?: boolean
 }
 
@@ -36,11 +35,9 @@ export const RenderBlocks: React.FC<RenderBlocksProps> = ({
   currentPageId,
   currentPageCategories,
   relatedMaterialsMaxColumns,
-  autoComments = false,
   commentsEnabled = true,
 }) => {
   const hasBlocks = blocks && Array.isArray(blocks) && blocks.length > 0
-  let automaticCommentsRendered = false
 
   if (hasBlocks) {
     return (
@@ -51,7 +48,7 @@ export const RenderBlocks: React.FC<RenderBlocksProps> = ({
           if (blockType === 'comments' && !commentsEnabled) return null
 
           const Block = blockComponents[blockType] as React.ComponentType<any>
-          const renderedBlock = (
+          return (
             <div className={disableInnerContainer ? undefined : 'my-16'} key={index}>
               <Block
                 {...block}
@@ -62,21 +59,6 @@ export const RenderBlocks: React.FC<RenderBlocksProps> = ({
                 relatedMaterialsMaxColumns={relatedMaterialsMaxColumns}
               />
             </div>
-          )
-
-          const shouldInsertComments =
-            autoComments && blockType === 'content' && !automaticCommentsRendered
-          if (shouldInsertComments) automaticCommentsRendered = true
-
-          return (
-            <Fragment key={index}>
-              {renderedBlock}
-              {shouldInsertComments && currentPageId != null ? (
-                <div className={disableInnerContainer ? undefined : 'my-16'} key={`auto-comments-${index}`}>
-                  <CommentsBlock pageID={currentPageId} disableInnerContainer={disableInnerContainer} />
-                </div>
-              ) : null}
-            </Fragment>
           )
         })}
       </Fragment>
