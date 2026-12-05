@@ -104,20 +104,33 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   const origin = request.headers.get('origin')
-  if (!origin || origin !== request.nextUrl.origin) {
+  const forwardedHost = request.headers.get('x-forwarded-host')?.split(',')[0].trim()
+  const requestHost = forwardedHost || request.headers.get('host')
+  const forwardedProto = request.headers.get('x-forwarded-proto')?.split(',')[0].trim() || 'https'
+
+  let originURL: URL
+  let requestURL: URL
+  try {
+    if (
+      !origin ||
+      !requestHost ||
+      !/^[a-z0-9.-]+(?::\\d{1,5})?$/i.test(requestHost) ||
+      !['http', 'https'].includes(forwardedProto)
+    ) {
+      throw new Error('Invalid request origin')
+    }
+    originURL = new URL(origin)
+    requestURL = new URL(`${forwardedProto}://${requestHost}`)
+  } catch {
     return NextResponse.json({ error: 'Недопустимый источник запроса.' }, { status: 403 })
   }
 
-  // Codespaces terminates HTTPS at its proxy and forwards the external host here.
-  // Keep the Origin check above; use the proxy host for Turnstile's hostname binding.
-  const forwardedHost = request.headers.get('x-forwarded-host')
-  let expectedHostname = new URL(origin).hostname
-  if (forwardedHost) {
-    if (!/^[a-z0-9.-]+(?::\d{1,5})?$/i.test(forwardedHost)) {
-      return NextResponse.json({ error: 'Недопустимый источник запроса.' }, { status: 403 })
-    }
-    expectedHostname = new URL(`http://${forwardedHost}`).hostname
+  if (originURL.origin !== requestURL.origin) {
+    return NextResponse.json({ error: 'Недопустимый источник запроса.' }, { status: 403 })
   }
+
+  // Use the externally visible host for Turnstile's hostname binding.
+  const expectedHostname = requestURL.hostname
 
   const contentLength = Number(request.headers.get('content-length') || 0)
   if (contentLength > MAX_REQUEST_BYTES) {
