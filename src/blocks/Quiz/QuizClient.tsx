@@ -12,9 +12,43 @@ const RichText: React.FC<{ value: any }> = ({ value }) => {
     if (Array.isArray(node)) return node.map((item, i) => render(item, i))
     if (node.type === 'text') return <React.Fragment key={key}>{node.text}</React.Fragment>
     if (node.type === 'linebreak') return <br key={key} />
+
+    if (node.type === 'relationship') {
+      const document = node.value && typeof node.value === 'object' ? node.value : null
+      if (!document) return null
+      const title = typeof document.title === 'string' ? document.title : typeof document.name === 'string' ? document.name : 'Связанный материал'
+      const slug = typeof document.slug === 'string' ? document.slug : ''
+      const href = node.relationTo === 'pages' && slug ? `/${slug}` : node.relationTo === 'categories' && slug ? `/category/${slug}` : null
+      const listing = document.listing && typeof document.listing === 'object' ? document.listing : {}
+      const cardImage = listing.cardImage && typeof listing.cardImage === 'object' ? listing.cardImage : null
+      const imageURL = typeof cardImage?.url === 'string' ? cardImage.url : ''
+      const excerpt = typeof listing.excerpt === 'string' ? listing.excerpt : typeof document.description === 'string' ? document.description : ''
+      const card = <span className="flex items-center gap-3">
+        {imageURL ? <img src={imageURL} alt={typeof cardImage?.alt === 'string' ? cardImage.alt : title} loading="lazy" className="h-16 w-24 shrink-0 rounded object-cover" /> : null}
+        <span className="min-w-0"><strong className="block">{title}</strong>{excerpt ? <span className="mt-1 block text-sm text-muted-foreground">{excerpt}</span> : null}</span>
+      </span>
+      return <div key={key} className="my-3 rounded-lg border border-border p-3">
+        {href ? <a href={href} className="block underline-offset-4 hover:underline">{card}</a> : card}
+      </div>
+    }
+
+    if (node.type === 'upload') {
+      const media = node.value && typeof node.value === 'object' ? node.value : null
+      if (!media || typeof media.url !== 'string') return null
+      const mimeType = typeof media.mimeType === 'string' ? media.mimeType : ''
+      const filename = typeof media.filename === 'string' ? media.filename : 'Скачать файл'
+      const alt = typeof node.fields?.alt === 'string' ? node.fields.alt : typeof media.alt === 'string' ? media.alt : ''
+      if (mimeType.startsWith('image/')) {
+        return <figure key={key} className="my-3"><img src={media.url} alt={alt} loading="lazy" className="max-h-96 max-w-full rounded object-contain" /></figure>
+      }
+      if (mimeType.startsWith('audio/')) return <div key={key} className="my-3"><audio controls preload="none" src={media.url} className="w-full" /></div>
+      if (mimeType.startsWith('video/')) return <div key={key} className="my-3"><video controls preload="metadata" src={media.url} className="max-h-96 max-w-full rounded" /></div>
+      return <a key={key} href={media.url} download={filename} className="my-2 inline-flex underline">{filename}</a>
+    }
+
     if (node.children) {
       const children = render(node.children, key)
-      if (node.type === 'paragraph') return <p key={key} className="mb-3">{children}</p>
+      if (node.type === 'paragraph') return <div key={key} className="mb-3">{children}</div>
       if (node.type === 'heading') return <h3 key={key} className="mb-3 text-lg font-semibold">{children}</h3>
       if (node.type === 'list') return <ul key={key} className="mb-3 list-disc pl-6">{children}</ul>
       if (node.type === 'listitem') return <li key={key}>{children}</li>
