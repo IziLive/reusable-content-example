@@ -9,12 +9,13 @@ const PAGE_SIZE = 30
 const MAX_BODY_LENGTH = 2000
 const MAX_NAME_LENGTH = 60
 const MAX_REQUEST_BYTES = 16 * 1024
+const PUBLIC_SITE_ORIGIN = 'https://payload.nonventra.space'
 
 const plainText = (value: unknown): value is string =>
   typeof value === 'string' &&
   value.length > 0 &&
   !/[<>]/.test(value) &&
-  !/(https?:\/\/|www\.|\b[a-z0-9-]+\.(?:com|net|org|ru|io|info|xyz)\b)/i.test(value)
+  !/(https?:\\/\\/|www\\.|\\b[a-z0-9-]+\\.(?:com|net|org|ru|io|info|xyz)\\b)/i.test(value)
 
 const getID = (value: unknown): string | null => {
   if (typeof value === 'string' || typeof value === 'number') return String(value)
@@ -104,33 +105,21 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   const origin = request.headers.get('origin')
-  const forwardedHost = request.headers.get('x-forwarded-host')?.split(',')[0].trim()
-  const requestHost = forwardedHost || request.headers.get('host')
-  const forwardedProto = request.headers.get('x-forwarded-proto')?.split(',')[0].trim() || 'https'
-
   let originURL: URL
-  let requestURL: URL
+
   try {
-    if (
-      !origin ||
-      !requestHost ||
-      !/^[a-z0-9.-]+(?::\d{1,5})?$/i.test(requestHost) ||
-      !['http', 'https'].includes(forwardedProto)
-    ) {
-      throw new Error('Invalid request origin')
-    }
+    if (!origin) throw new Error('Missing origin')
     originURL = new URL(origin)
-    requestURL = new URL(`${forwardedProto}://${requestHost}`)
   } catch {
     return NextResponse.json({ error: 'Недопустимый источник запроса.' }, { status: 403 })
   }
 
-  if (originURL.origin !== requestURL.origin) {
+  if (originURL.origin !== PUBLIC_SITE_ORIGIN) {
     return NextResponse.json({ error: 'Недопустимый источник запроса.' }, { status: 403 })
   }
 
-  // Use the externally visible host for Turnstile's hostname binding.
-  const expectedHostname = requestURL.hostname
+  // Bind Turnstile verification to the configured public site hostname.
+  const expectedHostname = new URL(PUBLIC_SITE_ORIGIN).hostname
 
   const contentLength = Number(request.headers.get('content-length') || 0)
   if (contentLength > MAX_REQUEST_BYTES) {
@@ -175,7 +164,7 @@ export async function POST(request: NextRequest) {
   if (!plainText(body) || body.length > MAX_BODY_LENGTH) {
     return NextResponse.json({ error: 'Текст должен содержать до 2000 символов и не содержать ссылок или HTML.' }, { status: 400 })
   }
-  if (email && (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254)) {
+  if (email && (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || email.length > 254)) {
     return NextResponse.json({ error: 'Проверьте адрес электронной почты.' }, { status: 400 })
   }
 
