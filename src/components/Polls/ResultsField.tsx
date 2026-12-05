@@ -23,7 +23,7 @@ export default function PollResultsField() {
       setLoading(true)
       setError('')
       try {
-        const response = await fetch(`/api/polls/${encodeURIComponent(String(id))}/admin-results`, {
+        const response = await fetch(`/api/public-polls/${encodeURIComponent(String(id))}/admin-results`, {
           headers: { Accept: 'application/json' },
           cache: 'no-store',
         })
