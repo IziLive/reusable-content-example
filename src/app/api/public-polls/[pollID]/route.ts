@@ -163,6 +163,10 @@ export async function GET(request: NextRequest, context: { params: Promise<{ pol
 
 export async function POST(request: NextRequest, context: { params: Promise<{ pollID: string }> }) {
   if (!validOrigin(request)) {
+    console.warn('[public-polls] Rejected Origin', {
+      origin: request.headers.get('origin'),
+      allowedOrigins: Array.from(getAllowedOrigins()),
+    })
     return NextResponse.json({ error: 'Недопустимый источник запроса.' }, { status: 403 })
   }
 
