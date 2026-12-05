@@ -164,7 +164,7 @@ export async function POST(request: NextRequest) {
   if (!plainText(body) || body.length > MAX_BODY_LENGTH) {
     return NextResponse.json({ error: 'Текст должен содержать до 2000 символов и не содержать ссылок или HTML.' }, { status: 400 })
   }
-  if (email && (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || email.length > 254)) {
+  if (email && (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254)) {
     return NextResponse.json({ error: 'Проверьте адрес электронной почты.' }, { status: 400 })
   }
 
