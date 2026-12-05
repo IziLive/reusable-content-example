@@ -67,7 +67,8 @@ export const QuizClient: React.FC<{ quizID: string }> = ({ quizID }) => {
   const [current, setCurrent] = useState(0)
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')  const call = async (body: Record<string, unknown>) => {
+  const [error, setError] = useState('')
+  const call = async (body: Record<string, unknown>) => {
     const response = await fetch('/api/public-quizzes/' + encodeURIComponent(quizID), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
     const data = await response.json()
     if (!response.ok) throw new Error(data.error || 'Не удалось выполнить действие.')
