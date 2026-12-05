@@ -38,8 +38,8 @@ const readVoterCookie = (value?: string) => {
   const token = value.slice(0, separator)
   const supplied = value.slice(separator + 1)
   const expected = sign(token)
-  const suppliedBuffer = Buffer.from(supplied)
-  const expectedBuffer = Buffer.from(expected)
+  const suppliedBuffer = Uint8Array.from(Buffer.from(supplied))
+  const expectedBuffer = Uint8Array.from(Buffer.from(expected))
   if (suppliedBuffer.length !== expectedBuffer.length || !timingSafeEqual(suppliedBuffer, expectedBuffer)) return null
   return createHash('sha256').update(token).digest('hex')
 }
