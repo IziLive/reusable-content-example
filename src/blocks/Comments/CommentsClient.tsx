@@ -37,7 +37,10 @@ declare global {
   }
 }
 
-export const CommentsClient: React.FC<{ pageID: string }> = ({ pageID }) => {
+export const CommentsClient: React.FC<{ pageID: string; turnstileEnabled: boolean }> = ({
+  pageID,
+  turnstileEnabled,
+}) => {
   const [comments, setComments] = useState<CommentItem[]>([])
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -54,9 +57,10 @@ export const CommentsClient: React.FC<{ pageID: string }> = ({ pageID }) => {
   const turnstileContainer = useRef<HTMLDivElement>(null)
   const turnstileWidgetID = useRef<string | null>(null)
   const formStartedAt = useRef<number | null>(null)
+  const useTurnstile = turnstileEnabled && Boolean(TURNSTILE_SITE_KEY)
 
   const mountTurnstile = useCallback(() => {
-    if (!TURNSTILE_SITE_KEY || !turnstileContainer.current || !window.turnstile || turnstileWidgetID.current) return
+    if (!useTurnstile || !turnstileContainer.current || !window.turnstile || turnstileWidgetID.current) return
     turnstileWidgetID.current = window.turnstile.render(turnstileContainer.current, {
       sitekey: TURNSTILE_SITE_KEY,
       action: 'comments',
@@ -64,18 +68,18 @@ export const CommentsClient: React.FC<{ pageID: string }> = ({ pageID }) => {
       'expired-callback': () => setTurnstileToken(''),
       'error-callback': () => setTurnstileToken(''),
     })
-  }, [])
+  }, [useTurnstile])
 
   useEffect(() => {
     formStartedAt.current = performance.now()
-    if (window.turnstile) mountTurnstile()
+    if (useTurnstile && window.turnstile) mountTurnstile()
     return () => {
       if (turnstileWidgetID.current && window.turnstile) {
         window.turnstile.remove(turnstileWidgetID.current)
         turnstileWidgetID.current = null
       }
     }
-  }, [mountTurnstile])
+  }, [mountTurnstile, useTurnstile])
 
   const loadComments = useCallback(async (pageNumber = 1, append = false) => {
     setLoading(true)
@@ -110,7 +114,7 @@ export const CommentsClient: React.FC<{ pageID: string }> = ({ pageID }) => {
       return
     }
 
-    if (!TURNSTILE_SITE_KEY || !turnstileToken) {
+    if (useTurnstile && !turnstileToken) {
       setError('Пройдите проверку Cloudflare перед отправкой комментария.')
       return
     }
@@ -142,7 +146,9 @@ export const CommentsClient: React.FC<{ pageID: string }> = ({ pageID }) => {
     } finally {
       setSending(false)
       setTurnstileToken('')
-      if (turnstileWidgetID.current && window.turnstile) window.turnstile.reset(turnstileWidgetID.current)
+      if (useTurnstile && turnstileWidgetID.current && window.turnstile) {
+        window.turnstile.reset(turnstileWidgetID.current)
+      }
     }
   }
 
@@ -180,7 +186,7 @@ export const CommentsClient: React.FC<{ pageID: string }> = ({ pageID }) => {
         </button>
       ) : null}
 
-      {TURNSTILE_SITE_KEY ? <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" strategy="afterInteractive" onLoad={mountTurnstile} /> : null}
+      {useTurnstile ? <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" strategy="afterInteractive" onLoad={mountTurnstile} /> : null}
       <form className="comments__form" onSubmit={submit}>
         {replyTo ? <button className="comments__cancel" type="button" onClick={() => setReplyTo(null)}>Отменить ответ</button> : null}
         <div className="comments__honeypot" aria-hidden="true">
@@ -199,10 +205,10 @@ export const CommentsClient: React.FC<{ pageID: string }> = ({ pageID }) => {
           Сообщение
           <textarea value={body} onChange={(event) => setBody(event.target.value)} maxLength={MAX_LENGTH} rows={5} required />
         </label>
-        {TURNSTILE_SITE_KEY ? <div className="comments__turnstile" ref={turnstileContainer} /> : <p className="comments__error">Форма комментариев временно недоступна.</p>}
+        {useTurnstile ? <div className="comments__turnstile" ref={turnstileContainer} /> : null}
         <div className="comments__form-footer">
           <span>{body.length} / {MAX_LENGTH}</span>
-          <button type="submit" disabled={sending || !TURNSTILE_SITE_KEY || !turnstileToken}>{sending ? 'Отправка…' : 'Отправить'}</button>
+          <button type="submit" disabled={sending || (useTurnstile && !turnstileToken)}>{sending ? 'Отправка…' : 'Отправить'}</button>
         </div>
         {error ? <p className="comments__error" role="alert">{error}</p> : null}
         {notice ? <p className="comments__notice" role="status">{notice}</p> : null}
