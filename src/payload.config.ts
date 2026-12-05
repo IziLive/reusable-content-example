@@ -9,7 +9,6 @@ import { fileURLToPath } from 'url'
 import { Categories } from './collections/Categories'
 import { Comments } from './collections/Comments'
 import { Polls } from './collections/Polls'
-import { PollSettings } from './globals/PollSettings'
 import { Media } from './collections/Media'
 import { NavigationMenus } from './collections/NavigationMenus'
 import { Folders } from './collections/Folders'
@@ -28,7 +27,7 @@ const dirname = path.dirname(filename)
 
 const configuredAdminPath = process.env.PAYLOAD_ADMIN_PATH?.trim()
 const adminPath = configuredAdminPath
-  ? `/${configuredAdminPath.replace(/^\/+|\/+$/g, '')}`
+  ? `/${configuredAdminPath.replace(/^\\/+|\\/+$/g, '')}`
   : '/admin'
 
 if (process.env.NODE_ENV === 'production' && !configuredAdminPath) {
@@ -37,7 +36,7 @@ if (process.env.NODE_ENV === 'production' && !configuredAdminPath) {
 
 if (
   configuredAdminPath &&
-  (adminPath === '/admin' || !/^\/[A-Za-z0-9_-]{24,128}$/.test(adminPath))
+  (adminPath === '/admin' || !/^\\/[A-Za-z0-9_-]{24,128}$/.test(adminPath))
 ) {
   throw new Error(
     'PAYLOAD_ADMIN_PATH must be a secret single path segment with 24-128 letters, numbers, hyphens, or underscores, and must not be /admin.',
@@ -71,7 +70,7 @@ export default buildConfig({
   }),
   collections: [Pages as CollectionConfig, Comments, Polls, Media, Folders, Categories, NavigationMenus, Users, Templates],
   cors: [getServerSideURL()].filter(Boolean),
-  globals: [Header, Footer, PollSettings],
+  globals: [Header, Footer],
   plugins: [...plugins],
   secret: process.env.PAYLOAD_SECRET,
   typescript: {
