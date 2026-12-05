@@ -15,7 +15,7 @@ const plainText = (value: unknown): value is string =>
   typeof value === 'string' &&
   value.length > 0 &&
   !/[<>]/.test(value) &&
-  !/(https?:\/\/|www\.|\b[a-z0-9-]+\.(?:com|net|org|ru|io|info|xyz)\b)/i.test(value)
+  !/(https?:\\/\\/|www\\.|\\b[a-z0-9-]+\\.(?:com|net|org|ru|io|info|xyz)\\b)/i.test(value)
 
 const getID = (value: unknown): string | null => {
   if (typeof value === 'string' || typeof value === 'number') return String(value)
@@ -118,7 +118,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Недопустимый источник запроса.' }, { status: 403 })
   }
 
-  // Bind Turnstile verification to the configured public site hostname.
+  const turnstileEnabled = process.env.COMMENTS_TURNSTILE_ENABLED !== 'false'
   const expectedHostname = new URL(PUBLIC_SITE_ORIGIN).hostname
 
   const contentLength = Number(request.headers.get('content-length') || 0)
@@ -164,7 +164,7 @@ export async function POST(request: NextRequest) {
   if (!plainText(body) || body.length > MAX_BODY_LENGTH) {
     return NextResponse.json({ error: 'Текст должен содержать до 2000 символов и не содержать ссылок или HTML.' }, { status: 400 })
   }
-  if (email && (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254)) {
+  if (email && (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || email.length > 254)) {
     return NextResponse.json({ error: 'Проверьте адрес электронной почты.' }, { status: 400 })
   }
 
@@ -200,12 +200,14 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Не удалось проверить ограничение отправки. Попробуйте позже.' }, { status: 503 })
   }
 
-  const turnstile = await verifyCommentTurnstile(turnstileToken, expectedHostname)
-  if (turnstile === 'invalid') {
-    return NextResponse.json({ error: 'Проверка защиты не пройдена. Повторите её и отправьте комментарий снова.' }, { status: 403 })
-  }
-  if (turnstile === 'unavailable') {
-    return NextResponse.json({ error: 'Проверка защиты временно недоступна. Попробуйте позже.' }, { status: 503 })
+  if (turnstileEnabled) {
+    const turnstile = await verifyCommentTurnstile(turnstileToken, expectedHostname)
+    if (turnstile === 'invalid') {
+      return NextResponse.json({ error: 'Проверка защиты не пройдена. Повторите её и отправьте комментарий снова.' }, { status: 403 })
+    }
+    if (turnstile === 'unavailable') {
+      return NextResponse.json({ error: 'Проверка защиты временно недоступна. Попробуйте позже.' }, { status: 503 })
+    }
   }
 
   const recentDuplicate = await payload.find({
