@@ -57,8 +57,14 @@ const defaults: Required<PollAppearance> = {
 
 const radiusValues = { none: '0', small: '0.375rem', medium: '0.75rem', large: '1.25rem' }
 const spacingValues = { compact: '0.25rem', normal: '0.75rem', relaxed: '1rem' }
-const optionGapValues = { compact: '0.125rem', normal: '0.625rem', relaxed: '0.875rem' }
-const optionPaddingValues = { compact: '0.125rem 0.25rem', normal: '0.75rem', relaxed: '1rem' }
+// Compact is the baseline; normal and relaxed scale up gently instead of jumping to large gaps.
+const optionGapValues = { compact: '0.125rem', normal: '0.25rem', relaxed: '0.375rem' }
+const optionPaddingValues = {
+  compact: '0.125rem 0.25rem',
+  normal: '0.25rem 0.375rem',
+  relaxed: '0.375rem 0.5rem',
+}
+const buttonGapValues = { compact: '0.625rem', normal: '0.75rem', relaxed: '1rem' }
 const buttonRadiusValues = { inherit: 'inherit', rounded: '0.5rem', pill: '9999px', square: '0' }
 
 export const PollClient: React.FC<{ pollID: string }> = ({ pollID }) => {
@@ -196,7 +202,7 @@ export const PollClient: React.FC<{ pollID: string }> = ({ pollID }) => {
               </label>
             )
           })}
-          <div style={{ marginTop: appearance.spacing === 'compact' ? '0.625rem' : 0 }}>
+          <div style={{ marginTop: buttonGapValues[appearance.spacing] }}>
             <button
               type="button"
               onClick={vote}
