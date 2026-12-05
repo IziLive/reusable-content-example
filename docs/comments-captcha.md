@@ -29,3 +29,13 @@ If the secret is missing, too short, or verification storage is unavailable, ALT
 If `COMMENTS_CAPTCHA_PROVIDER` is absent, the old `COMMENTS_TURNSTILE_ENABLED=false` setting continues to mean `off`; otherwise the default remains `turnstile`. Set the new provider explicitly when migrating. Once the new setting is in use, the legacy variable can be removed.
 
 The `off` mode intentionally disables only the CAPTCHA. Origin validation, honeypot, minimum form completion time, MongoDB-backed IP rate limiting, duplicate detection, and moderation remain active.
+
+## Preview/local testing origins
+
+For Codespaces or another trusted preview environment, you may add exact browser origins with the server-side `COMMENTS_ALLOWED_ORIGINS` variable. Separate multiple origins with commas, without paths or trailing slashes, for example:
+
+```env
+COMMENTS_ALLOWED_ORIGINS=https://your-codespace-3000.app.github.dev
+```
+
+The production site origin `https://payload.nonventra.space` is always allowed. Do not add preview origins to the production environment; set this variable only in the preview environment used for testing, then remove it when testing is complete. Values are normalized to URL origins, and malformed entries are ignored.
