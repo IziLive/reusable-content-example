@@ -111,10 +111,6 @@ export async function GET(request: NextRequest, context: { params: Promise<{ pol
       ? await collection.findOne({ pollID: String(poll.id), voterHash })
       : null
     const counts = await getResults(collection, String(poll.id))
-    const options = getOptions(poll).map((option) => ({
-      ...option,
-      votes: showResults ? counts.get(option.id) || 0 : 0,
-    }))
     const totalVotes = await collection.countDocuments({ pollID: String(poll.id) })
     const closed = hasEnded(poll)
     const hasVoted = Boolean(existingVote)
@@ -123,6 +119,10 @@ export async function GET(request: NextRequest, context: { params: Promise<{ pol
       visibility === 'always' ||
       (visibility === 'afterVote' && hasVoted) ||
       (visibility === 'afterClose' && closed)
+    const options = getOptions(poll).map((option) => ({
+      ...option,
+      votes: showResults ? counts.get(option.id) || 0 : 0,
+    }))
     const canVote = isOpen(poll) && (!hasVoted || poll.allowVoteChange === true)
 
     const response = NextResponse.json({
