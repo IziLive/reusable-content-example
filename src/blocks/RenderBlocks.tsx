@@ -27,6 +27,7 @@ interface RenderBlocksProps {
   currentPageCategories?: Array<string | number | { id?: string | number | null } | null>
   relatedMaterialsMaxColumns?: 2
   commentsEnabled?: boolean
+  autoCommentsAfterContent?: boolean
 }
 
 export const RenderBlocks: React.FC<RenderBlocksProps> = ({
@@ -36,10 +37,15 @@ export const RenderBlocks: React.FC<RenderBlocksProps> = ({
   currentPageCategories,
   relatedMaterialsMaxColumns,
   commentsEnabled = true,
+  autoCommentsAfterContent = false,
 }) => {
   const hasBlocks = blocks && Array.isArray(blocks) && blocks.length > 0
 
   if (hasBlocks) {
+    const lastContentIndex = autoCommentsAfterContent
+      ? blocks.reduce((lastIndex, block, index) => (block.blockType === 'content' ? index : lastIndex), -1)
+      : -1
+
     return (
       <Fragment>
         {blocks.map((block, index) => {
@@ -49,16 +55,24 @@ export const RenderBlocks: React.FC<RenderBlocksProps> = ({
 
           const Block = blockComponents[blockType] as React.ComponentType<any>
           return (
-            <div className={disableInnerContainer ? undefined : 'my-16'} key={index}>
-              <Block
-                {...block}
-                pageID={currentPageId}
-                disableInnerContainer={disableInnerContainer}
-                currentPageId={currentPageId}
-                currentPageCategories={currentPageCategories}
-                relatedMaterialsMaxColumns={relatedMaterialsMaxColumns}
-              />
-            </div>
+            <Fragment key={index}>
+              <div className={disableInnerContainer ? undefined : 'my-16'}>
+                <Block
+                  {...block}
+                  pageID={currentPageId}
+                  disableInnerContainer={disableInnerContainer}
+                  currentPageId={currentPageId}
+                  currentPageCategories={currentPageCategories}
+                  relatedMaterialsMaxColumns={relatedMaterialsMaxColumns}
+                />
+              </div>
+              {autoCommentsAfterContent && commentsEnabled && currentPageId != null &&
+                (index === lastContentIndex || (lastContentIndex === -1 && index === blocks.length - 1)) ? (
+                <div className="my-16">
+                  <CommentsBlock pageID={currentPageId} />
+                </div>
+              ) : null}
+            </Fragment>
           )
         })}
       </Fragment>
