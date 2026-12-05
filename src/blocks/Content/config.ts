@@ -1,11 +1,13 @@
 import type { Block } from 'payload'
 
 import { TooltipFeature } from '@/features/Tooltip/feature.server'
+import { richTextStyleConfig } from '@/fields/richTextStyleConfig'
 
 import {
   AlignFeature,
   BlocksFeature,
   TableFeature,
+  TextStateFeature,
   FixedToolbarFeature,
   HeadingFeature,
   InlineToolbarFeature,
@@ -188,6 +190,7 @@ export const Content: Block = {
           return [
             ...defaultFeatures,
             ...rootFeatures,
+            TextStateFeature({ state: richTextStyleConfig }),
             RelationshipFeature(),
             TooltipFeature(),
             AlignFeature(),
