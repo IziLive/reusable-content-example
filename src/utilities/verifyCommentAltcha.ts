@@ -35,7 +35,7 @@ export async function createCommentAltchaChallenge() {
   return createChallenge({
     algorithm: 'PBKDF2/SHA-256',
     cost: 5_000,
-    keyPrefix: '000',
+    keyPrefix: '00',
     deriveKey,
     expiresAt: new Date(Date.now() + 5 * 60 * 1000),
     hmacSignatureSecret: secret,
