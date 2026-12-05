@@ -1,6 +1,7 @@
 import React from 'react'
 import { CommentsClient } from './CommentsClient'
 import './styles.css'
+import { getCommentsCaptchaMode } from '@/utilities/getCommentsCaptchaMode'
 
 interface CommentsBlockProps {
   title?: string | null
@@ -15,12 +16,12 @@ export const CommentsBlock: React.FC<CommentsBlockProps> = ({
 }) => {
   if (!pageID) return null
 
-  const turnstileEnabled = process.env.COMMENTS_TURNSTILE_ENABLED !== 'false'
+  const captchaMode = getCommentsCaptchaMode() ?? 'invalid'
 
   return (
     <section className={disableInnerContainer ? 'comments-section' : 'container comments-section'}>
       {title ? <h2 className="comments-section__title">{title}</h2> : null}
-      <CommentsClient pageID={String(pageID)} turnstileEnabled={turnstileEnabled} />
+      <CommentsClient pageID={String(pageID)} captchaMode={captchaMode} />
     </section>
   )
 }
