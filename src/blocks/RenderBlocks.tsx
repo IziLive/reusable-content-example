@@ -9,6 +9,7 @@ import { VerticalNavigationBlock } from '@/blocks/VerticalNavigation/Component'
 import { RelatedMaterialsBlock } from '@/blocks/RelatedMaterials/Component'
 import { CommentsBlock } from '@/blocks/Comments/Component'
 import { PollBlock } from '@/blocks/Poll/Component'
+import { QuizBlock } from '@/blocks/Quiz/Component'
 
 const blockComponents = {
   content: ContentBlock,
@@ -18,6 +19,7 @@ const blockComponents = {
   relatedMaterials: RelatedMaterialsBlock,
   comments: CommentsBlock,
   poll: PollBlock,
+  quiz: QuizBlock,
 }
 
 interface RenderBlocksProps {
