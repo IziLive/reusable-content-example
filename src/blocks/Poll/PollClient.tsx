@@ -139,7 +139,9 @@ export const PollClient: React.FC<{ pollID: string }> = ({ pollID }) => {
     alignItems: 'flex-start',
     gap: '0.75rem',
     padding: gap,
-    border: appearance.optionBorderColor ? `1px solid ${appearance.optionBorderColor}` : undefined,
+    border: isSelected && appearance.selectedColor
+      ? `2px solid ${appearance.selectedColor}`
+      : appearance.optionBorderColor ? `1px solid ${appearance.optionBorderColor}` : undefined,
     borderRadius: radiusValues[appearance.radius === 'none' ? 'none' : 'small'],
     backgroundColor: appearance.optionBackgroundColor || 'transparent',
     cursor: sending ? 'default' : 'pointer',
