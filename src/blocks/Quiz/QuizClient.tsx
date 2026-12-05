@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 
 type Question = { id: string; prompt: any; image?: { url?: string; alt?: string } | string | null; answerMode: 'single' | 'multiple'; options: { id: string; label: string }[]; points: number }
 type QuizData = { id: string; title: string; description: string; settings: { allowBack: boolean; feedbackMode: string; timeLimitMinutes: number | null }; questions: Question[]; activeAttempt?: { answers: Record<string, string[]> } | null }
@@ -67,13 +67,7 @@ export const QuizClient: React.FC<{ quizID: string }> = ({ quizID }) => {
   const [current, setCurrent] = useState(0)
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
-  const quizContainerRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    if (result) quizContainerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  }, [result])
-  const call = async (body: Record<string, unknown>) => {
+  const [error, setError] = useState('')  const call = async (body: Record<string, unknown>) => {
     const response = await fetch('/api/public-quizzes/' + encodeURIComponent(quizID), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
     const data = await response.json()
     if (!response.ok) throw new Error(data.error || 'Не удалось выполнить действие.')
@@ -119,7 +113,7 @@ export const QuizClient: React.FC<{ quizID: string }> = ({ quizID }) => {
   }
   if (loading) return <div className="rounded-lg border border-border bg-card p-5 text-foreground">Загрузка теста…</div>
   if (!quiz) return <p role="alert" className="text-destructive">{error || 'Тест недоступен.'}</p>
-  if (result) return <div ref={quizContainerRef} className="scroll-mt-24 rounded-lg border border-border bg-card p-5 text-foreground" style={{ borderRadius: '0.4rem' }}>
+  if (result) return <div className="rounded-lg border border-border bg-card p-5 text-foreground" style={{ borderRadius: '0.4rem' }}>
     <h2 className="mb-3 text-xl font-semibold">Результат: {result.percent}%</h2>
     <p>{result.passed ? 'Тест пройден!' : 'Тест не пройден.'} Баллы: {result.score} из {result.maxPoints}.</p>
     {result.review.map((item, index) => {
@@ -132,7 +126,7 @@ export const QuizClient: React.FC<{ quizID: string }> = ({ quizID }) => {
       </div>
     })}
   </div>
-  return <div ref={quizContainerRef} className="scroll-mt-24 w-full rounded-lg border border-border bg-card p-5 text-foreground" style={{ borderRadius: '0.4rem' }}>
+  return <div className="w-full rounded-lg border border-border bg-card p-5 text-foreground" style={{ borderRadius: '0.4rem' }}>
     <h2 className="mb-2 text-xl font-semibold">{quiz.title}</h2>
     {quiz.description ? <p className="mb-4 text-muted-foreground">{quiz.description}</p> : null}
     {!quiz.activeAttempt ? <button type="button" onClick={start} disabled={busy} className="rounded-md bg-primary px-4 py-2 text-primary-foreground disabled:opacity-50">{busy ? 'Подготовка…' : 'Начать тест'}</button> : <>
