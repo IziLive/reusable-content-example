@@ -99,7 +99,7 @@ export default async function CategoryPage({ params }: Args) {
                   )}
                   <h2 className="mb-2 text-xl font-semibold">{page.title}</h2>
                   {page.listing?.excerpt && (
-                    <p className="text-sm text-muted-foreground">{page.listing.excerpt}</p>
+                    <p className="category-material-description text-sm text-muted-foreground">{page.listing.excerpt}</p>
                   )}
                 </div>
               </Link>
