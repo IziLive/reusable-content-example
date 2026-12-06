@@ -160,6 +160,58 @@ const createJSXConverters = (enableMediaModal: boolean): JSXConvertersFunction<N
     <TooltipText text={node.text} tooltip={node.tooltip} />
   ),
   blocks: {
+    imageText: ({ node }: { node: any }) => {
+      const fields = node.fields ?? {}
+      const image =
+        fields.image && typeof fields.image === 'object'
+          ? (fields.image as Record<string, unknown>)
+          : null
+      const imageURL = typeof image?.url === 'string' ? image.url : ''
+      const imageAlt =
+        typeof image?.alt === 'string' ? image.alt : ''
+      const imageWidth = ['33', '40', '50'].includes(String(fields.imageWidth))
+        ? String(fields.imageWidth)
+        : '40'
+      const imageWidthClass =
+        imageWidth === '33'
+          ? 'md:w-1/3'
+          : imageWidth === '50'
+            ? 'md:w-1/2'
+            : 'md:w-2/5'
+      const imagePosition = fields.position === 'right' ? 'right' : 'left'
+      const textData =
+        fields.text && typeof fields.text === 'object' && 'root' in fields.text
+          ? (fields.text as SerializedEditorState)
+          : null
+
+      return (
+        <div
+          className={cn(
+            'my-6 flex flex-col gap-4 md:items-start',
+            imagePosition === 'right' && 'md:flex-row-reverse',
+          )}
+        >
+          {imageURL && (
+            <div className={cn('w-full shrink-0', imageWidthClass)}>
+              <LightboxImage
+                src={getMediaUrl(imageURL, typeof image?.updatedAt === 'string' ? image.updatedAt : undefined)}
+                alt={imageAlt}
+                width={typeof image?.width === 'number' ? image.width : undefined}
+                height={typeof image?.height === 'number' ? image.height : undefined}
+              />
+            </div>
+          )}
+          {textData && (
+            <div className="min-w-0 flex-1">
+              <ConvertRichText
+                data={textData}
+                converters={createJSXConverters(enableMediaModal)}
+              />
+            </div>
+          )}
+        </div>
+      )
+    },
     infoCallout: ({ node }: { node: any }) => {
       const fields = node.fields ?? {}
       const legacyStyle = ['info', 'warning', 'error', 'success'].includes(fields.style)
