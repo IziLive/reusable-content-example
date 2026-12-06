@@ -564,8 +564,10 @@ html[data-theme='light'] .high-impact-hero .high-impact-hero__richtext blockquot
   color: #ffffff;
 }
 
-/* Keep poll questions and category descriptions readable in the light theme. */
-:root:not([data-theme='dark']) .poll-question,
-:root:not([data-theme='dark']) .category-description {
+/* Force readable dark text for poll questions and category descriptions in light mode. */
+html[data-theme='light'] body .poll-section .poll-question,
+html[data-theme='light'] body .category-description,
+body[data-theme='light'] .poll-section .poll-question,
+body[data-theme='light'] .category-description {
   color: #171717 !important;
 }
