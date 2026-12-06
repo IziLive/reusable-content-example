@@ -14,8 +14,6 @@
   --tw-prose-bullets: #0d0d0d;
   --tw-prose-quotes: #0d0d0d;
   --tw-prose-captions: #0d0d0d;
-  --tw-prose-th-borders: #0d0d0d;
-  --tw-prose-td-borders: #0d0d0d;
 }
 
 html[data-theme='light'] .payload-richtext {
@@ -30,6 +28,21 @@ html[data-theme='light'] .payload-richtext {
   --tw-prose-captions: #0d0d0d;
   --tw-prose-th-borders: #0d0d0d;
   --tw-prose-td-borders: #0d0d0d;
+}
+
+
+:root:not([data-theme='dark']) .payload-richtext table,
+:root:not([data-theme='dark']) .payload-richtext th,
+:root:not([data-theme='dark']) .payload-richtext td,
+:root:not([data-theme='dark']) .payload-richtext blockquote {
+  color: #0d0d0d;
+}
+
+html[data-theme='light'] .payload-richtext table,
+html[data-theme='light'] .payload-richtext th,
+html[data-theme='light'] .payload-richtext td,
+html[data-theme='light'] .payload-richtext blockquote {
+  color: #0d0d0d;
 }
 
 /* Keep wide rich-text tables scrollable without forcing a fixed table width. */
