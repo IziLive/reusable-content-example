@@ -158,7 +158,7 @@ export function CookieConsent() {
               <input type="checkbox" checked readOnly aria-label="Обязательные cookie включены" />
             </div>
             <label className="cookie-consent__option">
-              <span><strong>Аналитика</strong><small>Яндекс Метрика и Google Analytics, если подключены</small></span>
+              <span><strong>Аналитика</strong><small>Яндекс Метрика и Google Analytics</small></span>
               <input type="checkbox" checked={analytics} onChange={(event) => setAnalytics(event.target.checked)} />
             </label>
             <label className="cookie-consent__option">
