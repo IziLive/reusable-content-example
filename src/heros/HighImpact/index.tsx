@@ -18,7 +18,7 @@ export const HighImpactHero: React.FC<Page['hero']> = ({ links, media, richText 
         <div className="max-w-[36.5rem] md:text-center">
           {richText && (
             <RichText
-              className="mb-6 prose-invert"
+              className="mb-6 high-impact-hero__richtext"
               data={richText}
               enableGutter={false}
             />
