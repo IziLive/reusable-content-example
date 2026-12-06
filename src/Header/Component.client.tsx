@@ -46,31 +46,26 @@ const hexToRgba = (
   return `rgba(${red}, ${green}, ${blue}, ${alpha})`
 }
 
-const appearanceVariables = (appearance: HeaderAppearance | null | undefined, prefix: string) => {
-  // Header colors are independent of the site's light/dark theme.
-  const defaultTextColor = prefix === 'hero' ? '#ffffff' : '#0d0d0d'
-
-  return {
-    [`--site-header-${prefix}-background`]: hexToRgba(
-      appearance?.backgroundColor,
-      appearance?.backgroundOpacity,
-      '#ffffff',
-    ),
-    [`--site-header-${prefix}-text`]: appearance?.textColor || defaultTextColor,
-    [`--site-header-${prefix}-hover`]: appearance?.hoverColor || defaultTextColor,
-    [`--site-header-${prefix}-icon`]: appearance?.iconColor || appearance?.textColor || defaultTextColor,
-    [`--site-header-${prefix}-logo`]: appearance?.logoColor || appearance?.iconColor || appearance?.textColor || defaultTextColor,
-    [`--site-header-${prefix}-submenu-background`]: hexToRgba(
-      appearance?.submenuBackgroundColor,
-      appearance?.submenuBackgroundOpacity,
-      '#ffffff',
-    ),
-    [`--site-header-${prefix}-mobile-background`]: appearance?.submenuBackgroundColor
-      ? hexToRgba(appearance.submenuBackgroundColor, appearance.submenuBackgroundOpacity, '#ffffff')
-      : '#ffffff',
-    [`--site-header-${prefix}-submenu-text`]: appearance?.submenuTextColor || '#0d0d0d',
-  }
-}
+const appearanceVariables = (appearance: HeaderAppearance | null | undefined, prefix: string) => ({
+  [`--site-header-${prefix}-background`]: hexToRgba(
+    appearance?.backgroundColor,
+    appearance?.backgroundOpacity,
+    '#ffffff',
+  ),
+  [`--site-header-${prefix}-text`]: appearance?.textColor || 'hsl(var(--primary))',
+  [`--site-header-${prefix}-hover`]: appearance?.hoverColor || 'hsl(var(--primary))',
+  [`--site-header-${prefix}-icon`]: appearance?.iconColor || appearance?.textColor || 'hsl(var(--primary))',
+  [`--site-header-${prefix}-logo`]: appearance?.logoColor || appearance?.iconColor || appearance?.textColor || 'hsl(var(--primary))',
+  [`--site-header-${prefix}-submenu-background`]: hexToRgba(
+    appearance?.submenuBackgroundColor,
+    appearance?.submenuBackgroundOpacity,
+    '#ffffff',
+  ),
+  [`--site-header-${prefix}-mobile-background`]: appearance?.submenuBackgroundColor
+    ? hexToRgba(appearance.submenuBackgroundColor, appearance.submenuBackgroundOpacity, '#ffffff')
+    : 'hsl(var(--background))',
+  [`--site-header-${prefix}-submenu-text`]: appearance?.submenuTextColor || 'hsl(var(--popover-foreground))',
+})
 
 export const HeaderClient: React.FC<{ data: Header }> = ({ data }) => {
   const settings = data as HeaderSettings
