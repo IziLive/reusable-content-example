@@ -1,0 +1,147 @@
+'use client'
+
+import React, { useCallback, useEffect, useState } from 'react'
+
+type Consent = {
+  necessary: true
+  analytics: boolean
+  marketing: boolean
+  updatedAt: string
+}
+
+const STORAGE_KEY = 'izilive-cookie-consent-v1'
+const OPEN_SETTINGS_EVENT = 'izilive:open-cookie-settings'
+
+function readConsent(): Consent | null {
+  try {
+    const value = localStorage.getItem(STORAGE_KEY)
+    if (!value) return null
+    const parsed = JSON.parse(value) as Partial<Consent>
+    if (typeof parsed.analytics !== 'boolean' || typeof parsed.marketing !== 'boolean') return null
+    return { necessary: true, analytics: parsed.analytics, marketing: parsed.marketing, updatedAt: parsed.updatedAt || '' }
+  } catch {
+    return null
+  }
+}
+
+function loadAnalytics() {
+  const metrikaID = process.env.NEXT_PUBLIC_YANDEX_METRIKA_ID
+  const gaID = process.env.NEXT_PUBLIC_GA_ID
+
+  if (metrikaID && !document.querySelector('[data-cookie-script="yandex-metrika"]')) {
+    const script = document.createElement('script')
+    script.async = true
+    script.dataset.cookieScript = 'yandex-metrika'
+    script.text = `(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();for(var j=0;j<document.scripts.length;j++){if(document.scripts[j].src===r)return;}k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})(window,document,'script','https://mc.yandex.ru/metrika/tag.js','ym');ym(${JSON.stringify(metrikaID)},'init',{clickmap:true,trackLinks:true,accurateTrackBounce:true,webvisor:false});`
+    document.head.appendChild(script)
+  }
+
+  if (gaID && !document.querySelector('[data-cookie-script="google-analytics"]')) {
+    const script = document.createElement('script')
+    script.async = true
+    script.dataset.cookieScript = 'google-analytics'
+    script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(gaID)}`
+    document.head.appendChild(script)
+    const inline = document.createElement('script')
+    inline.dataset.cookieScript = 'google-analytics-config'
+    inline.text = `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}window.gtag=gtag;gtag('js',new Date());gtag('config',${JSON.stringify(gaID)});`
+    document.head.appendChild(inline)
+  }
+}
+
+export function CookieConsent() {
+  const [consent, setConsent] = useState<Consent | null>(null)
+  const [settingsOpen, setSettingsOpen] = useState(false)
+  const [analytics, setAnalytics] = useState(false)
+  const [marketing, setMarketing] = useState(false)
+
+  useEffect(() => {
+    const saved = readConsent()
+    setConsent(saved)
+    if (saved?.analytics) loadAnalytics()
+    const openSettings = () => {
+      const current = readConsent()
+      setAnalytics(current?.analytics ?? false)
+      setMarketing(current?.marketing ?? false)
+      setSettingsOpen(true)
+    }
+    window.addEventListener(OPEN_SETTINGS_EVENT, openSettings)
+    return () => window.removeEventListener(OPEN_SETTINGS_EVENT, openSettings)
+  }, [])
+
+  const save = useCallback((nextAnalytics: boolean, nextMarketing: boolean) => {
+    const next: Consent = {
+      necessary: true,
+      analytics: nextAnalytics,
+      marketing: nextMarketing,
+      updatedAt: new Date().toISOString(),
+    }
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
+    setConsent(next)
+    setSettingsOpen(false)
+    if (next.analytics) loadAnalytics()
+  }, [])
+
+  const openSettings = () => {
+    setAnalytics(consent?.analytics ?? false)
+    setMarketing(consent?.marketing ?? false)
+    setSettingsOpen(true)
+  }
+
+  return (
+    <>
+      {!consent && !settingsOpen && (
+        <section className="cookie-consent" aria-label="Настройки файлов cookie">
+          <div className="cookie-consent__copy">
+            <strong>Мы используем файлы cookie</strong>
+            <p>Они необходимы для работы сайта. С вашего согласия мы также используем аналитику и, в будущем, рекламные технологии. Подробнее — в <a href="/privacy-policy">политике конфиденциальности</a>.</p>
+          </div>
+          <div className="cookie-consent__actions">
+            <button type="button" className="cookie-consent__button cookie-consent__button--primary" onClick={() => save(true, true)}>Принять все</button>
+            <button type="button" className="cookie-consent__button" onClick={() => save(false, false)}>Отклонить необязательные</button>
+            <button type="button" className="cookie-consent__button" onClick={openSettings}>Настроить</button>
+          </div>
+        </section>
+      )}
+
+      {settingsOpen && (
+        <div className="cookie-consent__backdrop" role="presentation" onMouseDown={(event) => {
+          if (event.target === event.currentTarget) setSettingsOpen(false)
+        }}>
+          <section className="cookie-consent__dialog" role="dialog" aria-modal="true" aria-labelledby="cookie-consent-title">
+            <h2 id="cookie-consent-title">Настройки файлов cookie</h2>
+            <p>Вы можете выбрать, какие категории cookie разрешить. Обязательные cookie необходимы для работы сайта и не отключаются.</p>
+            <div className="cookie-consent__option">
+              <div><strong>Обязательные</strong><small>Работа сайта и безопасность</small></div>
+              <input type="checkbox" checked readOnly aria-label="Обязательные cookie включены" />
+            </div>
+            <label className="cookie-consent__option">
+              <span><strong>Аналитика</strong><small>Яндекс Метрика и Google Analytics, если подключены</small></span>
+              <input type="checkbox" checked={analytics} onChange={(event) => setAnalytics(event.target.checked)} />
+            </label>
+            <label className="cookie-consent__option">
+              <span><strong>Реклама</strong><small>Рекламные технологии, если они будут подключены</small></span>
+              <input type="checkbox" checked={marketing} onChange={(event) => setMarketing(event.target.checked)} />
+            </label>
+            <div className="cookie-consent__actions">
+              <button type="button" className="cookie-consent__button cookie-consent__button--primary" onClick={() => save(analytics, marketing)}>Сохранить выбор</button>
+              <button type="button" className="cookie-consent__button" onClick={() => save(false, false)}>Отклонить необязательные</button>
+            </div>
+          </section>
+        </div>
+      )}
+    </>
+  )
+}
+
+export function CookieSettingsLink() {
+  return (
+    <button
+      type="button"
+      className="cookie-settings-link"
+      onClick={() => window.dispatchEvent(new Event(OPEN_SETTINGS_EVENT))}
+    >
+      Настройки cookies
+    </button>
+  )
+}
