@@ -15,6 +15,8 @@ type HeaderAppearance = {
   hoverColor?: string | null
   iconColor?: string | null
   logoColor?: string | null
+  submenuBackgroundColor?: string | null
+  submenuBackgroundOpacity?: number | null
   submenuTextColor?: string | null
 }
 
@@ -56,12 +58,22 @@ const appearanceVariables = (
   const background = appearance?.backgroundColor
     ? hexToRgba(appearance.backgroundColor, appearance.backgroundOpacity, '#ffffff')
     : backgroundFallback
+  // Hero dropdowns stay transparent by default, independent of the active site theme.
+  const submenuBackground = appearance?.submenuBackgroundColor
+    ? hexToRgba(appearance.submenuBackgroundColor, appearance.submenuBackgroundOpacity, '#ffffff')
+    : isHero
+      ? 'transparent'
+      : 'hsl(var(--popover))'
   return {
     [`--site-header-${prefix}-background`]: background,
     [`--site-header-${prefix}-text`]: appearance?.textColor || textFallback,
     [`--site-header-${prefix}-hover`]: appearance?.hoverColor || textFallback,
     [`--site-header-${prefix}-icon`]: appearance?.iconColor || appearance?.textColor || iconFallback,
     [`--site-header-${prefix}-logo`]: appearance?.logoColor || appearance?.iconColor || appearance?.textColor || iconFallback,
+    [`--site-header-${prefix}-submenu-background`]: submenuBackground,
+    [`--site-header-${prefix}-mobile-background`]: appearance?.submenuBackgroundColor
+      ? submenuBackground
+      : isHero ? 'transparent' : 'hsl(var(--background))',
     [`--site-header-${prefix}-mobile-background`]: isHero ? 'transparent' : 'hsl(var(--background))',
     [`--site-header-${prefix}-submenu-text`]: appearance?.submenuTextColor || textFallback,
     [`--site-header-${prefix}-mobile-text`]: appearance?.submenuTextColor || textFallback,
@@ -145,8 +157,7 @@ export const HeaderClient: React.FC<{ data: Header }> = ({ data }) => {
           color: var(--site-header-regular-icon) !important;
         }
         .site-header .site-header__submenu {
-          background: transparent !important;
-          background-color: transparent !important;
+          background-color: var(--site-header-regular-submenu-background) !important;
         }
         .site-header__submenu-link, .site-header__submenu span {
           color: var(--site-header-regular-submenu-text) !important;
@@ -182,8 +193,7 @@ export const HeaderClient: React.FC<{ data: Header }> = ({ data }) => {
           color: var(--site-header-hero-icon) !important;
         }
         body:has(.high-impact-hero) .site-header .site-header__submenu {
-          background: transparent !important;
-          background-color: transparent !important;
+          background-color: var(--site-header-hero-submenu-background) !important;
         }
         body:has(.high-impact-hero) .site-header .site-header__submenu-link,
         body:has(.high-impact-hero) .site-header .site-header__submenu span {
