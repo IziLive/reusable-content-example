@@ -1,41 +1,131 @@
 'use client'
+
 import { useHeaderTheme } from '@/providers/HeaderTheme'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 
 import type { Header } from '@/payload-types'
 
 import { Logo } from '@/components/Logo/Logo'
 import { HeaderNav } from './Nav'
 
-interface HeaderClientProps {
-  data: Header
+type HeaderAppearance = {
+  backgroundColor?: string | null
+  backgroundOpacity?: number | null
+  textColor?: string | null
+  hoverColor?: string | null
+  iconColor?: string | null
+  submenuBackgroundColor?: string | null
+  submenuBackgroundOpacity?: number | null
+  submenuTextColor?: string | null
 }
 
-export const HeaderClient: React.FC<HeaderClientProps> = ({ data }) => {
-  /* Storing the value in a useState to avoid hydration errors */
+type HeaderSettings = Header & {
+  menuAlignment?: 'left' | 'center' | 'right' | null
+  hideOnScroll?: boolean | null
+  appearance?: {
+    default?: HeaderAppearance | null
+    overHero?: HeaderAppearance | null
+  } | null
+}
+
+const hexToRgba = (hex: string | null | undefined, opacity: number | null | undefined, fallback: string) => {
+  const value = hex && /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(hex) ? hex : fallback
+  const normalized = value.length === 4
+    ? value.slice(1).split('').map((part) => part + part).join('')
+    : value.slice(1)
+  const red = parseInt(normalized.slice(0, 2), 16)
+  const green = parseInt(normalized.slice(2, 4), 16)
+  const blue = parseInt(normalized.slice(4, 6), 16)
+  const alpha = Math.min(100, Math.max(0, opacity ?? 100)) / 100
+  return `rgba(${red}, ${green}, ${blue}, ${alpha})`
+}
+
+export const HeaderClient: React.FC<{ data: Header }> = ({ data }) => {
+  const settings = data as HeaderSettings
   const [theme, setTheme] = useState<string | null>(null)
+  const [scrollHidden, setScrollHidden] = useState(false)
   const { headerTheme, setHeaderTheme } = useHeaderTheme()
   const pathname = usePathname()
+  const hideOnScroll = settings.hideOnScroll === true
 
   useEffect(() => {
     setHeaderTheme(null)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pathname])
+  }, [pathname, setHeaderTheme])
 
   useEffect(() => {
-    if (headerTheme && headerTheme !== theme) setTheme(headerTheme)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    setTheme(headerTheme ?? null)
   }, [headerTheme])
 
+  useEffect(() => {
+    if (!hideOnScroll) {
+      setScrollHidden(false)
+      return
+    }
+
+    let previousY = window.scrollY
+    const handleScroll = () => {
+      const currentY = window.scrollY
+      if (currentY < 80) {
+        setScrollHidden(false)
+      } else if (currentY > previousY + 2) {
+        setScrollHidden(true)
+      } else if (currentY < previousY - 2) {
+        setScrollHidden(false)
+      }
+      previousY = currentY
+    }
+
+    window.addEventListener('scroll', handleScroll, { passive: true })
+    return () => window.removeEventListener('scroll', handleScroll)
+  }, [hideOnScroll])
+
+  const isOverHero = theme === 'dark'
+  const defaultAppearance = settings.appearance?.default
+  const appearance = (isOverHero ? settings.appearance?.overHero : defaultAppearance) || defaultAppearance
+  const style = useMemo(() => ({
+    '--site-header-background': hexToRgba(appearance?.backgroundColor, appearance?.backgroundOpacity, '#ffffff'),
+    '--site-header-text': appearance?.textColor || '#0d0d0d',
+    '--site-header-hover': appearance?.hoverColor || '#2563eb',
+    '--site-header-icon': appearance?.iconColor || appearance?.textColor || '#0d0d0d',
+    '--site-header-submenu-background': hexToRgba(
+      appearance?.submenuBackgroundColor,
+      appearance?.submenuBackgroundOpacity,
+      '#ffffff',
+    ),
+    '--site-header-submenu-text': appearance?.submenuTextColor || appearance?.textColor || '#0d0d0d',
+  }) as React.CSSProperties, [appearance])
+
   return (
-    <header className="container relative z-20   " {...(theme ? { 'data-theme': theme } : {})}>
-      <div className="flex items-end justify-between py-8 lg:gap-8">
+    <header
+      className="site-header relative z-20"
+      data-header-context={isOverHero ? 'hero' : 'regular'}
+      data-theme={theme || undefined}
+      style={{
+        ...style,
+        position: hideOnScroll ? 'sticky' : 'relative',
+        top: hideOnScroll ? 0 : undefined,
+        transform: scrollHidden ? 'translateY(-100%)' : 'translateY(0)',
+        transition: 'transform 220ms ease',
+        willChange: hideOnScroll ? 'transform' : undefined,
+      }}
+    >
+      <style>{`
+        .site-header .text-primary { color: var(--site-header-text) !important; }
+        .site-header a:hover, .site-header a:focus-visible { color: var(--site-header-hover) !important; }
+        .site-header svg { color: var(--site-header-icon); }
+        .site-header__submenu { background: var(--site-header-submenu-background); }
+        .site-header__submenu-link, .site-header__submenu span { color: var(--site-header-submenu-text) !important; }
+        .site-header__mobile-menu { background: var(--site-header-submenu-background); }
+        .site-header__mobile-menu, .site-header__mobile-menu a, .site-header__mobile-menu span,
+        .site-header__mobile-menu button { color: var(--site-header-submenu-text); }
+      `}</style>
+      <div className="container flex items-end justify-between py-8 lg:gap-8">
         <Link href="/">
           <Logo loading="eager" priority="high" className="invert dark:invert-0" />
         </Link>
-        <HeaderNav data={data} />
+        <HeaderNav data={data} alignment={settings.menuAlignment || 'left'} />
       </div>
     </header>
   )
