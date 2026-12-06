@@ -120,7 +120,7 @@ export const HeaderClient: React.FC<{ data: Header }> = ({ data }) => {
         .site-header .site-header__search-icon, .site-header .site-header__mobile-toggle svg { color: var(--site-header-icon) !important; }
         .site-header__submenu { background: var(--site-header-submenu-background); }
         .site-header__submenu-link, .site-header__submenu span { color: var(--site-header-submenu-text) !important; }
-        .site-header__mobile-menu { background: var(--site-header-submenu-background); }
+        .site-header__mobile-menu { background: var(--site-header-mobile-background); }
         .site-header__mobile-menu, .site-header__mobile-menu a, .site-header__mobile-menu span,
         .site-header__mobile-menu button { color: var(--site-header-submenu-text); }
         .site-header__mobile-menu .text-primary { color: var(--site-header-submenu-text) !important; }
