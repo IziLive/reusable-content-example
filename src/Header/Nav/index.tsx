@@ -30,7 +30,7 @@ const getMenuItemHref = (item: MenuItem): string | null => {
   return isLegacyAdminHref(href) ? null : href
 }
 
-export const HeaderNav: React.FC<{ data: HeaderType }> = ({ data }) => {
+export const HeaderNav: React.FC<{ data: HeaderType; alignment?: 'left' | 'center' | 'right' }> = ({ data, alignment = 'left' }) => {
   const menu = typeof data.menu === 'object' && data.menu ? data.menu : null
   const menuItems = menu?.items || []
   const navItems = data?.navItems || []
@@ -38,6 +38,7 @@ export const HeaderNav: React.FC<{ data: HeaderType }> = ({ data }) => {
   const [mobileOpen, setMobileOpen] = useState(false)
   const [expandedItems, setExpandedItems] = useState<string[]>([])
   const [desktopSubmenusDismissed, setDesktopSubmenusDismissed] = useState(false)
+  const desktopMenuAlignment = alignment === 'center' ? 'justify-self-center' : alignment === 'right' ? 'justify-self-end' : 'justify-self-start'
 
   useEffect(() => {
     setMobileOpen(false)
@@ -54,8 +55,8 @@ export const HeaderNav: React.FC<{ data: HeaderType }> = ({ data }) => {
   return (
     <div className="relative flex items-center lg:min-w-0 lg:flex-1 lg:items-end">
       {/* Full navigation for desktop */}
-      <nav aria-label="Main navigation" className="hidden w-full items-end justify-between lg:flex">
-        <div className="flex items-center gap-6">
+      <nav aria-label="Main navigation" className="hidden w-full grid-cols-[1fr_auto_1fr] items-end lg:grid">
+        <div className={`flex items-center gap-6 ${desktopMenuAlignment}`}>
         {menuItems.length > 0
           ? menuItems.map((item, i) => {
               const href = getMenuItemHref(item)
@@ -113,7 +114,7 @@ export const HeaderNav: React.FC<{ data: HeaderType }> = ({ data }) => {
       {/* Compact navigation for mobile and tablet */}
       <button
         type="button"
-        className="inline-flex items-center justify-center rounded p-2 text-primary hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 lg:hidden"
+        className="site-header__mobile-toggle inline-flex items-center justify-center rounded p-2 text-primary hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 lg:hidden"
         aria-label={mobileOpen ? 'Close navigation' : 'Open navigation'}
         aria-expanded={mobileOpen}
         aria-controls="header-mobile-navigation"
@@ -126,7 +127,7 @@ export const HeaderNav: React.FC<{ data: HeaderType }> = ({ data }) => {
         <nav
           id="header-mobile-navigation"
           aria-label="Mobile navigation"
-          className="absolute right-0 top-[calc(100%_+_2rem)] z-50 max-h-[calc(100dvh_-_7rem)] w-[min(22rem,calc(100vw_-_2rem))] overflow-y-auto rounded-md border border-border bg-background p-3 shadow-xl lg:hidden"
+          className="site-header__mobile-menu absolute right-0 top-[calc(100%_+_2rem)] z-50 max-h-[calc(100dvh_-_7rem)] w-[min(22rem,calc(100vw_-_2rem))] overflow-y-auto rounded-md border border-border p-3 shadow-xl lg:hidden"
         >
           <div className="flex flex-col">
             {menuItems.length > 0
