@@ -14,6 +14,10 @@ export const HighImpactHero: React.FC<Page['hero']> = ({ links, media, richText 
   useEffect(() => {
     setHeaderTheme('dark')
     setHeaderOverHero(true)
+    return () => {
+      setHeaderOverHero(false)
+      setHeaderTheme(null)
+    }
   }, [setHeaderTheme, setHeaderOverHero])
 
   return (
