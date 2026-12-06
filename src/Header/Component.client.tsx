@@ -157,7 +157,8 @@ export const HeaderClient: React.FC<{ data: Header }> = ({ data }) => {
           color: var(--site-header-regular-icon) !important;
         }
         .site-header .site-header__submenu {
-          background-color: var(--site-header-regular-submenu-background) !important;
+          background: transparent !important;
+          background-color: transparent !important;
         }
         .site-header__submenu-link, .site-header__submenu span {
           color: var(--site-header-regular-submenu-text) !important;
@@ -193,7 +194,8 @@ export const HeaderClient: React.FC<{ data: Header }> = ({ data }) => {
           color: var(--site-header-hero-icon) !important;
         }
         body:has(.high-impact-hero) .site-header .site-header__submenu {
-          background-color: var(--site-header-hero-submenu-background) !important;
+          background: transparent !important;
+          background-color: transparent !important;
         }
         body:has(.high-impact-hero) .site-header .site-header__submenu-link,
         body:has(.high-impact-hero) .site-header .site-header__submenu span {
