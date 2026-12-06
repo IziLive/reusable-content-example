@@ -1,41 +1,225 @@
 'use client'
-import { useHeaderTheme } from '@/providers/HeaderTheme'
+
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useMemo, useRef } from 'react'
 
 import type { Header } from '@/payload-types'
 
 import { Logo } from '@/components/Logo/Logo'
 import { HeaderNav } from './Nav'
 
-interface HeaderClientProps {
-  data: Header
+type HeaderAppearance = {
+  backgroundColor?: string | null
+  backgroundOpacity?: number | null
+  textColor?: string | null
+  hoverColor?: string | null
+  iconColor?: string | null
+  logoColor?: string | null
+  submenuBackgroundColor?: string | null
+  submenuBackgroundOpacity?: number | null
+  submenuTextColor?: string | null
 }
 
-export const HeaderClient: React.FC<HeaderClientProps> = ({ data }) => {
-  /* Storing the value in a useState to avoid hydration errors */
-  const [theme, setTheme] = useState<string | null>(null)
-  const { headerTheme, setHeaderTheme } = useHeaderTheme()
-  const pathname = usePathname()
+type HeaderSettings = Header & {
+  menuAlignment?: 'left' | 'center' | 'right' | null
+  hideOnScroll?: boolean | null
+  appearance?: {
+    default?: HeaderAppearance | null
+    overHero?: HeaderAppearance | null
+  } | null
+}
 
-  useEffect(() => {
-    setHeaderTheme(null)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pathname])
+const hexToRgba = (
+  hex: string | null | undefined,
+  opacity: number | null | undefined,
+  fallback: string,
+) => {
+  const value = hex && /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(hex) ? hex : fallback
+  const normalized = value.length === 4
+    ? value.slice(1).split('').map((part) => part + part).join('')
+    : value.slice(1)
+  const red = parseInt(normalized.slice(0, 2), 16)
+  const green = parseInt(normalized.slice(2, 4), 16)
+  const blue = parseInt(normalized.slice(4, 6), 16)
+  const alpha = Math.min(100, Math.max(0, opacity ?? 100)) / 100
+  return `rgba(${red}, ${green}, ${blue}, ${alpha})`
+}
 
+const appearanceVariables = (
+  appearance: HeaderAppearance | null | undefined,
+  prefix: string,
+  isHero = false,
+) => {
+  // An empty field means no override: use the active theme or the built-in Hero styling.
+  const textFallback = isHero ? '#ffffff' : 'hsl(var(--primary))'
+  const backgroundFallback = isHero ? 'transparent' : 'hsl(var(--background))'
+  const iconFallback = isHero ? '#ffffff' : 'hsl(var(--primary))'
+
+  const background = appearance?.backgroundColor
+    ? hexToRgba(appearance.backgroundColor, appearance.backgroundOpacity, '#ffffff')
+    : backgroundFallback
+  // Hero dropdowns stay transparent by default, independent of the active site theme.
+  const submenuBackground = appearance?.submenuBackgroundColor
+    ? hexToRgba(appearance.submenuBackgroundColor, appearance.submenuBackgroundOpacity, '#ffffff')
+    : isHero
+      ? 'transparent'
+      : 'hsl(var(--popover))'
+  return {
+    [`--site-header-${prefix}-background`]: background,
+    [`--site-header-${prefix}-text`]: appearance?.textColor || textFallback,
+    [`--site-header-${prefix}-hover`]: appearance?.hoverColor || textFallback,
+    [`--site-header-${prefix}-icon`]: appearance?.iconColor || appearance?.textColor || iconFallback,
+    [`--site-header-${prefix}-logo`]: appearance?.logoColor || appearance?.iconColor || appearance?.textColor || iconFallback,
+    [`--site-header-${prefix}-submenu-background`]: submenuBackground,
+    [`--site-header-${prefix}-mobile-background`]: appearance?.submenuBackgroundColor
+      ? submenuBackground
+      : isHero ? 'transparent' : 'hsl(var(--background))',
+    [`--site-header-${prefix}-mobile-background`]: isHero ? 'transparent' : 'hsl(var(--background))',
+    [`--site-header-${prefix}-submenu-text`]: appearance?.submenuTextColor || appearance?.textColor || textFallback,
+    [`--site-header-${prefix}-mobile-text`]: appearance?.submenuTextColor || textFallback,
+  }
+}
+
+export const HeaderClient: React.FC<{ data: Header }> = ({ data }) => {
+  const settings = data as HeaderSettings
+  const headerRef = useRef<HTMLElement>(null)
+  const hideOnScroll = settings.hideOnScroll === true
+  const regularAppearance = settings.appearance?.default
+  // One shared appearance configuration is used on regular pages and over every Hero.
+  const heroAppearance = regularAppearance
+
+  // Move the header by the same number of pixels as the page scrolls.
+  // This avoids threshold-based jumps and keeps the motion synchronized with scrolling.
   useEffect(() => {
-    if (headerTheme && headerTheme !== theme) setTheme(headerTheme)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [headerTheme])
+    const header = headerRef.current
+    if (!header) return
+
+    let previousY = Math.max(0, window.scrollY)
+    let hiddenOffset = 0
+
+    const handleScroll = () => {
+      const currentY = Math.max(0, window.scrollY)
+      const delta = currentY - previousY
+      previousY = currentY
+
+      if (currentY <= 80) {
+        hiddenOffset = 0
+        header.style.transform = 'translate3d(0, 0, 0)'
+        return
+      }
+
+      if (Math.abs(delta) < 1) return
+
+      const headerHeight = header.offsetHeight || 1
+      hiddenOffset = Math.min(headerHeight, Math.max(0, hiddenOffset + delta))
+      header.style.transform = `translate3d(0, -${hiddenOffset}px, 0)`
+    }
+
+    header.style.transform = 'translate3d(0, 0, 0)'
+    if (hideOnScroll) {
+      window.addEventListener('scroll', handleScroll, { passive: true })
+    }
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll)
+      header.style.transform = 'translate3d(0, 0, 0)'
+    }
+  }, [hideOnScroll])
+
+  const style = useMemo(() => ({
+    ...appearanceVariables(regularAppearance, 'regular'),
+    ...appearanceVariables(heroAppearance, 'hero', true),
+  }) as React.CSSProperties, [regularAppearance, heroAppearance])
 
   return (
-    <header className="container relative z-20   " {...(theme ? { 'data-theme': theme } : {})}>
-      <div className="flex items-end justify-between py-8 lg:gap-8">
-        <Link href="/">
-          <Logo loading="eager" priority="high" className="invert dark:invert-0" />
+    <header
+      ref={headerRef}
+      className="site-header relative z-20 w-full"
+      style={{
+        ...style,
+        position: hideOnScroll ? 'sticky' : 'relative',
+        top: hideOnScroll ? 0 : undefined,
+      }}
+    >
+      <style>{`
+        .site-header {
+          width: 100%;
+          background: var(--site-header-regular-background);
+          transform: translate3d(0, 0, 0);
+          transition: none;
+          will-change: transform;
+        }
+        .site-header .text-primary { color: var(--site-header-regular-text) !important; }
+        .site-header a:hover, .site-header a:focus-visible, .site-header .text-primary:hover,
+        .site-header .text-primary:focus-visible { color: var(--site-header-regular-hover) !important; }
+        .site-header svg { color: var(--site-header-regular-icon); }
+        .site-header .site-header__search-icon, .site-header .site-header__mobile-toggle svg {
+          color: var(--site-header-regular-icon) !important;
+        }
+        .site-header .site-header__submenu {
+          background: transparent !important;
+          background-color: transparent !important;
+        }
+        .site-header__submenu-link, .site-header__submenu span {
+          color: var(--site-header-regular-submenu-text) !important;
+        }
+        .site-header__mobile-menu { background: var(--site-header-regular-mobile-background); }
+        .site-header__mobile-menu, .site-header__mobile-menu a, .site-header__mobile-menu span,
+        .site-header__mobile-menu button { color: var(--site-header-regular-mobile-text); }
+        .site-header__mobile-menu .text-primary {
+          color: var(--site-header-regular-mobile-text) !important;
+        }
+        .site-header__logo {
+          background-color: var(--site-header-regular-logo);
+          -webkit-mask: url('https://raw.githubusercontent.com/payloadcms/payload/main/packages/ui/src/assets/payload-logo-light.svg') center / contain no-repeat;
+          mask: url('https://raw.githubusercontent.com/payloadcms/payload/main/packages/ui/src/assets/payload-logo-light.svg') center / contain no-repeat;
+        }
+
+        /* Hero appearance follows page markup directly; no observer/state race. */
+        body:has(.high-impact-hero) .site-header {
+          background: var(--site-header-hero-background);
+        }
+        body:has(.high-impact-hero) .site-header .text-primary {
+          color: var(--site-header-hero-text) !important;
+        }
+        body:has(.high-impact-hero) .site-header a:hover,
+        body:has(.high-impact-hero) .site-header a:focus-visible,
+        body:has(.high-impact-hero) .site-header .text-primary:hover,
+        body:has(.high-impact-hero) .site-header .text-primary:focus-visible {
+          color: var(--site-header-hero-hover) !important;
+        }
+        body:has(.high-impact-hero) .site-header svg,
+        body:has(.high-impact-hero) .site-header .site-header__search-icon,
+        body:has(.high-impact-hero) .site-header .site-header__mobile-toggle svg {
+          color: var(--site-header-hero-icon) !important;
+        }
+        body:has(.high-impact-hero) .site-header .site-header__submenu {
+          background: transparent !important;
+          background-color: transparent !important;
+        }
+        body:has(.high-impact-hero) .site-header .site-header__submenu-link,
+        body:has(.high-impact-hero) .site-header .site-header__submenu span {
+          color: var(--site-header-hero-submenu-text) !important;
+        }
+        body:has(.high-impact-hero) .site-header .site-header__mobile-menu {
+          background: var(--site-header-hero-mobile-background);
+        }
+        body:has(.high-impact-hero) .site-header .site-header__mobile-menu,
+        body:has(.high-impact-hero) .site-header .site-header__mobile-menu a,
+        body:has(.high-impact-hero) .site-header .site-header__mobile-menu span,
+        body:has(.high-impact-hero) .site-header .site-header__mobile-menu button,
+        body:has(.high-impact-hero) .site-header .site-header__mobile-menu .text-primary {
+          color: var(--site-header-hero-mobile-text) !important;
+        }
+        body:has(.high-impact-hero) .site-header .site-header__logo {
+          background-color: var(--site-header-hero-logo);
+        }
+      `}</style>
+      <div className="container flex w-full items-end justify-between py-8 lg:gap-8">
+        <Link href="/" className="shrink-0" aria-label="Home">
+          <Logo loading="eager" priority="high" />
         </Link>
-        <HeaderNav data={data} />
+        <HeaderNav data={data} alignment={settings.menuAlignment || 'left'} />
       </div>
     </header>
   )

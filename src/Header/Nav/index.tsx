@@ -30,7 +30,7 @@ const getMenuItemHref = (item: MenuItem): string | null => {
   return isLegacyAdminHref(href) ? null : href
 }
 
-export const HeaderNav: React.FC<{ data: HeaderType }> = ({ data }) => {
+export const HeaderNav: React.FC<{ data: HeaderType; alignment?: 'left' | 'center' | 'right' }> = ({ data, alignment = 'left' }) => {
   const menu = typeof data.menu === 'object' && data.menu ? data.menu : null
   const menuItems = menu?.items || []
   const navItems = data?.navItems || []
@@ -38,6 +38,11 @@ export const HeaderNav: React.FC<{ data: HeaderType }> = ({ data }) => {
   const [mobileOpen, setMobileOpen] = useState(false)
   const [expandedItems, setExpandedItems] = useState<string[]>([])
   const [desktopSubmenusDismissed, setDesktopSubmenusDismissed] = useState(false)
+  const desktopMenuAlignment = alignment === 'center'
+    ? 'justify-self-center'
+    : alignment === 'right'
+      ? 'justify-self-end'
+      : 'justify-self-start'
 
   useEffect(() => {
     setMobileOpen(false)
@@ -52,68 +57,66 @@ export const HeaderNav: React.FC<{ data: HeaderType }> = ({ data }) => {
   }
 
   return (
-    <div className="relative flex items-center lg:min-w-0 lg:flex-1 lg:items-end">
-      {/* Full navigation for desktop */}
-      <nav aria-label="Main navigation" className="hidden w-full items-end justify-between lg:flex">
-        <div className="flex items-center gap-6">
-        {menuItems.length > 0
-          ? menuItems.map((item, i) => {
-              const href = getMenuItemHref(item)
-              const children = item.children || []
-              const key = item.id || `${item.label}-${i}`
+    <div className="relative flex min-w-0 flex-1 items-center lg:items-end">
+      <nav aria-label="Main navigation" className="hidden w-full grid-cols-[minmax(0,1fr)_auto] items-end lg:grid">
+        <div className={`flex min-w-0 items-center gap-6 pr-8 ${desktopMenuAlignment}`}>
+          {menuItems.length > 0
+            ? menuItems.map((item, i) => {
+                const href = getMenuItemHref(item)
+                const children = item.children || []
+                const key = item.id || `${item.label}-${i}`
 
-              return (
-                <div
-                  key={key}
-                  className="group relative"
-                  onMouseEnter={() => setDesktopSubmenusDismissed(false)}
-                >
-                  {href ? (
-                    <Link href={href} className="text-primary hover:underline" onClick={() => setDesktopSubmenusDismissed(true)}>
-                      {item.label}
-                    </Link>
-                  ) : (
-                    <span className="text-primary">{item.label}</span>
-                  )}
+                return (
+                  <div
+                    key={key}
+                    className="group relative shrink-0"
+                    onMouseEnter={() => setDesktopSubmenusDismissed(false)}
+                  >
+                    {href ? (
+                      <Link href={href} className="text-primary hover:underline" onClick={() => setDesktopSubmenusDismissed(true)}>
+                        {item.label}
+                      </Link>
+                    ) : (
+                      <span className="text-primary">{item.label}</span>
+                    )}
 
-                  {children.length > 0 && (
-                    <div className={`site-header__submenu absolute left-0 top-full z-50 max-w-[calc(100vw_-_2rem)] flex-col ${desktopSubmenusDismissed ? 'hidden' : 'hidden group-hover:flex group-focus-within:flex'}`}>
-                      {children.map((child, childIndex) => {
-                        const childHref = getMenuItemHref(child)
+                    {children.length > 0 && (
+                      <div className={`site-header__submenu absolute left-0 top-full z-50 max-w-[calc(100vw_-_2rem)] flex-col ${desktopSubmenusDismissed ? 'hidden' : 'hidden group-hover:flex group-focus-within:flex'}`}>
+                        {children.map((child, childIndex) => {
+                          const childHref = getMenuItemHref(child)
 
-                        return childHref ? (
-                          <Link
-                            key={child.id || `${child.label}-${childIndex}`}
-                            href={childHref}
-                            className="site-header__submenu-link text-primary hover:underline"
-                          >
-                            {child.label}
-                          </Link>
-                        ) : (
-                          <span
-                            key={child.id || `${child.label}-${childIndex}`}
-                            className="site-header__submenu-link text-primary"
-                          >
-                            {child.label}
-                          </span>
-                        )
-                      })}
-                    </div>
-                  )}
-                </div>
-              )
-            })
-          : navItems.map(({ link }, i) => <CMSLink key={i} {...link} appearance="link" />)}
+                          return childHref ? (
+                            <Link
+                              key={child.id || `${child.label}-${childIndex}`}
+                              href={childHref}
+                              className="site-header__submenu-link text-primary hover:underline"
+                            >
+                              {child.label}
+                            </Link>
+                          ) : (
+                            <span
+                              key={child.id || `${child.label}-${childIndex}`}
+                              className="site-header__submenu-link text-primary"
+                            >
+                              {child.label}
+                            </span>
+                          )
+                        })}
+                      </div>
+                    )}
+                  </div>
+                )
+              })
+            : navItems.map(({ link }, i) => <CMSLink key={i} {...link} appearance="link" />)}
         </div>
-        <Link href="/search" aria-label="Search">
-          <SearchIcon className="w-5 text-primary" />
+        <Link href="/search" aria-label="Search" className="ml-2 flex shrink-0 items-center justify-self-end pl-4">
+          <SearchIcon className="site-header__search-icon w-5 text-primary" />
         </Link>
       </nav>
 
-      {/* Compact navigation for mobile and tablet */}
       <button
         type="button"
-        className="inline-flex items-center justify-center rounded p-2 text-primary hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 lg:hidden"
+        className="site-header__mobile-toggle inline-flex items-center justify-center rounded p-2 text-primary hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 lg:hidden"
         aria-label={mobileOpen ? 'Close navigation' : 'Open navigation'}
         aria-expanded={mobileOpen}
         aria-controls="header-mobile-navigation"
@@ -126,7 +129,7 @@ export const HeaderNav: React.FC<{ data: HeaderType }> = ({ data }) => {
         <nav
           id="header-mobile-navigation"
           aria-label="Mobile navigation"
-          className="absolute right-0 top-[calc(100%_+_2rem)] z-50 max-h-[calc(100dvh_-_7rem)] w-[min(22rem,calc(100vw_-_2rem))] overflow-y-auto rounded-md border border-border bg-background p-3 shadow-xl lg:hidden"
+          className="site-header__mobile-menu absolute right-0 top-[calc(100%_+_2rem)] z-50 max-h-[calc(100dvh_-_7rem)] w-[min(22rem,calc(100vw_-_2rem))] overflow-y-auto rounded-md border border-border p-3 shadow-xl lg:hidden"
         >
           <div className="flex flex-col">
             {menuItems.length > 0
@@ -202,7 +205,7 @@ export const HeaderNav: React.FC<{ data: HeaderType }> = ({ data }) => {
               href="/search"
               className="flex items-center gap-2 px-3 py-3 text-primary hover:bg-muted"
             >
-              <SearchIcon size={18} />
+              <SearchIcon className="site-header__search-icon" size={18} />
               Search
             </Link>
           </div>
