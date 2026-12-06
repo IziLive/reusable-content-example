@@ -45,30 +45,37 @@ const hexToRgba = (
   return `rgba(${red}, ${green}, ${blue}, ${alpha})`
 }
 
-const appearanceVariables = (appearance: HeaderAppearance | null | undefined, prefix: string) => {
-  // One set of defaults is shared by regular pages and every Hero mode.
-  const textFallback = '#0D0D0D'
+const appearanceVariables = (
+  appearance: HeaderAppearance | null | undefined,
+  prefix: string,
+  isHero = false,
+) => {
+  // An empty field means no override: use the active theme or the built-in Hero styling.
+  const textFallback = isHero ? '#ffffff' : 'hsl(var(--primary))'
+  const backgroundFallback = isHero ? 'transparent' : 'hsl(var(--background))'
+  const iconFallback = isHero ? '#ffffff' : 'hsl(var(--primary))'
+
+  const background = appearance?.backgroundColor
+    ? hexToRgba(appearance.backgroundColor, appearance.backgroundOpacity, '#ffffff')
+    : backgroundFallback
+  const submenuBackground = appearance?.submenuBackgroundColor
+    ? hexToRgba(appearance.submenuBackgroundColor, appearance.submenuBackgroundOpacity, '#ffffff')
+    : isHero
+      ? 'hsl(var(--background))'
+      : 'hsl(var(--background))'
 
   return {
-    [`--site-header-${prefix}-background`]: hexToRgba(
-      appearance?.backgroundColor,
-      appearance?.backgroundOpacity,
-      '#ffffff',
-    ),
+    [`--site-header-${prefix}-background`]: background,
     [`--site-header-${prefix}-text`]: appearance?.textColor || textFallback,
     [`--site-header-${prefix}-hover`]: appearance?.hoverColor || textFallback,
-    [`--site-header-${prefix}-icon`]: appearance?.iconColor || appearance?.textColor || textFallback,
-    [`--site-header-${prefix}-logo`]: appearance?.logoColor || appearance?.iconColor || appearance?.textColor || textFallback,
-    [`--site-header-${prefix}-submenu-background`]: hexToRgba(
-      appearance?.submenuBackgroundColor,
-      appearance?.submenuBackgroundOpacity,
-      '#ffffff',
-    ),
+    [`--site-header-${prefix}-icon`]: appearance?.iconColor || appearance?.textColor || iconFallback,
+    [`--site-header-${prefix}-logo`]: appearance?.logoColor || appearance?.iconColor || appearance?.textColor || iconFallback,
+    [`--site-header-${prefix}-submenu-background`]: submenuBackground,
     [`--site-header-${prefix}-mobile-background`]: appearance?.submenuBackgroundColor
-      ? hexToRgba(appearance.submenuBackgroundColor, appearance.submenuBackgroundOpacity, '#ffffff')
-      : '#ffffff',
+      ? submenuBackground
+      : 'hsl(var(--background))',
     [`--site-header-${prefix}-submenu-text`]: appearance?.submenuTextColor || textFallback,
-    [`--site-header-${prefix}-mobile-text`]: appearance?.submenuTextColor || '#0D0D0D',
+    [`--site-header-${prefix}-mobile-text`]: appearance?.submenuTextColor || textFallback,
   }
 }
 
@@ -120,7 +127,7 @@ export const HeaderClient: React.FC<{ data: Header }> = ({ data }) => {
 
   const style = useMemo(() => ({
     ...appearanceVariables(regularAppearance, 'regular'),
-    ...appearanceVariables(heroAppearance, 'hero'),
+    ...appearanceVariables(heroAppearance, 'hero', true),
   }) as React.CSSProperties, [regularAppearance, heroAppearance])
 
   return (
