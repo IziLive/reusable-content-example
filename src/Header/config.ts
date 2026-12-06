@@ -90,14 +90,11 @@ export const Header: GlobalConfig = {
         {
           name: 'default',
           type: 'group',
-          label: 'Regular pages',
+          label: 'Header settings',
           fields: appearanceFields(),
-        },
-        {
-          name: 'overHero',
-          type: 'group',
-          label: 'Over Hero image',
-          fields: appearanceFields(),
+          admin: {
+            description: 'These settings apply to the header on all pages and in every Hero mode.',
+          },
         },
       ],
     },
