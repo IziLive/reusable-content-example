@@ -1,6 +1,6 @@
 'use client'
-import { useHeaderTheme } from '@/providers/HeaderTheme'
-import React, { useEffect } from 'react'
+
+import React from 'react'
 
 import type { Page } from '@/payload-types'
 
@@ -9,20 +9,9 @@ import { Media } from '@/components/Media'
 import RichText from '@/components/RichText'
 
 export const HighImpactHero: React.FC<Page['hero']> = ({ links, media, richText }) => {
-  const { setHeaderTheme, setHeaderOverHero } = useHeaderTheme()
-
-  useEffect(() => {
-    setHeaderTheme('dark')
-    setHeaderOverHero(true)
-    return () => {
-      setHeaderOverHero(false)
-      setHeaderTheme(null)
-    }
-  }, [setHeaderTheme, setHeaderOverHero])
-
   return (
     <div
-      className="relative -mt-[10.4rem] flex items-center justify-center text-white"
+      className="high-impact-hero relative -mt-[10.4rem] flex items-center justify-center text-white"
       data-theme="dark"
     >
       <div className="container mb-8 z-10 relative flex items-center justify-center">
@@ -30,13 +19,11 @@ export const HighImpactHero: React.FC<Page['hero']> = ({ links, media, richText 
           {richText && <RichText className="mb-6" data={richText} enableGutter={false} />}
           {Array.isArray(links) && links.length > 0 && (
             <ul className="flex md:justify-center gap-4">
-              {links.map(({ link }, i) => {
-                return (
-                  <li key={i}>
-                    <CMSLink {...link} />
-                  </li>
-                )
-              })}
+              {links.map(({ link }, i) => (
+                <li key={i}>
+                  <CMSLink {...link} />
+                </li>
+              ))}
             </ul>
           )}
         </div>
