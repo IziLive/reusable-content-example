@@ -46,14 +46,13 @@ export const HeaderClient: React.FC<{ data: Header }> = ({ data }) => {
   const settings = data as HeaderSettings
   const [theme, setTheme] = useState<string | null>(null)
   const [scrollHidden, setScrollHidden] = useState(false)
-  const { headerTheme, setHeaderTheme, headerOverHero, setHeaderOverHero } = useHeaderTheme()
+  const { headerTheme, setHeaderTheme, headerOverHero } = useHeaderTheme()
   const pathname = usePathname()
   const hideOnScroll = settings.hideOnScroll === true
 
   useEffect(() => {
     setHeaderTheme(null)
-    setHeaderOverHero(false)
-  }, [pathname, setHeaderTheme, setHeaderOverHero])
+  }, [pathname, setHeaderTheme])
 
   useEffect(() => {
     setTheme(headerTheme ?? null)
