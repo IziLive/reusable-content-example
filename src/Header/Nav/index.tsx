@@ -106,8 +106,8 @@ export const HeaderNav: React.FC<{ data: HeaderType; alignment?: 'left' | 'cente
             })
           : navItems.map(({ link }, i) => <CMSLink key={i} {...link} appearance="link" />)}
         </div>
-        <Link href="/search" aria-label="Search">
-          <SearchIcon className="w-5 text-primary" />
+        <Link href="/search" aria-label="Search" className="justify-self-end">
+          <SearchIcon className="site-header__search-icon w-5 text-primary" />
         </Link>
       </nav>
 
