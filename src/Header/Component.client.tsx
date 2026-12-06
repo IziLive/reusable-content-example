@@ -112,9 +112,9 @@ export const HeaderClient: React.FC<{ data: Header }> = ({ data }) => {
       }}
     >
       <style>{`
-        .site-header .text-primary { color: var(--site-header-text) !important; }
+        .site-header { background: var(--site-header-background); }\n        .site-header .text-primary { color: var(--site-header-text) !important; }
         .site-header a:hover, .site-header a:focus-visible { color: var(--site-header-hover) !important; }
-        .site-header svg { color: var(--site-header-icon); }
+        .site-header svg { color: var(--site-header-icon); }\n        .site-header .site-header__search-icon, .site-header .site-header__mobile-toggle svg { color: var(--site-header-icon) !important; }
         .site-header__submenu { background: var(--site-header-submenu-background); }
         .site-header__submenu-link, .site-header__submenu span { color: var(--site-header-submenu-text) !important; }
         .site-header__mobile-menu { background: var(--site-header-submenu-background); }
