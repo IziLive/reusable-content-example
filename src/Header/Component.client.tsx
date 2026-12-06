@@ -58,11 +58,13 @@ const appearanceVariables = (
   const background = appearance?.backgroundColor
     ? hexToRgba(appearance.backgroundColor, appearance.backgroundOpacity, '#ffffff')
     : backgroundFallback
+  // The header sits outside the Hero's data-theme subtree, so Hero dropdowns
+  // must use the dark theme surface explicitly instead of the root light theme.
   const submenuBackground = appearance?.submenuBackgroundColor
     ? hexToRgba(appearance.submenuBackgroundColor, appearance.submenuBackgroundOpacity, '#ffffff')
     : isHero
-      ? 'hsl(var(--background))'
-      : 'hsl(var(--background))'
+      ? 'hsl(222.2 84% 4.9%)'
+      : 'hsl(var(--popover))'
 
   return {
     [`--site-header-${prefix}-background`]: background,
