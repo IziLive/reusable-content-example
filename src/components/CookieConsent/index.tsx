@@ -24,7 +24,7 @@ function readConsent(): Consent | null {
   }
 }
 
-function loadAnalytics() {
+function loadAnalytics(marketingConsent: boolean) {
   const metrikaID = process.env.NEXT_PUBLIC_YANDEX_METRIKA_ID
   const gaID = process.env.NEXT_PUBLIC_GA_ID
 
@@ -32,7 +32,7 @@ function loadAnalytics() {
     const script = document.createElement('script')
     script.async = true
     script.dataset.cookieScript = 'yandex-metrika'
-    script.text = `(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();for(var j=0;j<document.scripts.length;j++){if(document.scripts[j].src===r)return;}k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})(window,document,'script','https://mc.yandex.ru/metrika/tag.js','ym');ym(${JSON.stringify(metrikaID)},'consent',true);ym(${JSON.stringify(metrikaID)},'init',{clickmap:true,trackLinks:true,accurateTrackBounce:true,webvisor:false});`
+    script.text = `(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();for(var j=0;j<document.scripts.length;j++){if(document.scripts[j].src===r)return;}k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})(window,document,'script','https://mc.yandex.ru/metrika/tag.js','ym');ym(${JSON.stringify(metrikaID)},'init',{clickmap:true,trackLinks:true,accurateTrackBounce:true,webvisor:false});`
     document.head.appendChild(script)
   }
 
@@ -44,7 +44,7 @@ function loadAnalytics() {
     document.head.appendChild(script)
     const inline = document.createElement('script')
     inline.dataset.cookieScript = 'google-analytics-config'
-    inline.text = `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}window.gtag=gtag;gtag('consent','default',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});gtag('consent','update',{analytics_storage:'granted'});gtag('js',new Date());gtag('config',${JSON.stringify(gaID)});`
+    inline.text = `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}window.gtag=gtag;gtag('consent','default',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});gtag('consent','update',{analytics_storage:'granted',ad_storage:${marketingConsent ? "'granted'" : "'denied'"},ad_user_data:${marketingConsent ? "'granted'" : "'denied'"},ad_personalization:${marketingConsent ? "'granted'" : "'denied'"}});gtag('js',new Date());gtag('config',${JSON.stringify(gaID)});`
     document.head.appendChild(inline)
   }
 }
@@ -58,7 +58,7 @@ export function CookieConsent() {
   useEffect(() => {
     const saved = readConsent()
     setConsent(saved)
-    if (saved?.analytics) loadAnalytics()
+    if (saved?.analytics) loadAnalytics(saved.marketing)
     const openSettings = () => {
       const current = readConsent()
       setAnalytics(current?.analytics ?? false)
@@ -70,6 +70,7 @@ export function CookieConsent() {
   }, [])
 
   const save = useCallback((nextAnalytics: boolean, nextMarketing: boolean) => {
+    const previousAnalytics = consent?.analytics ?? false
     const next: Consent = {
       necessary: true,
       analytics: nextAnalytics,
@@ -82,24 +83,41 @@ export function CookieConsent() {
 
     const metrikaID = process.env.NEXT_PUBLIC_YANDEX_METRIKA_ID
     const gaID = process.env.NEXT_PUBLIC_GA_ID
+    const gtag = (window as Window & { gtag?: (...args: unknown[]) => void }).gtag
 
-    if (next.analytics) {
-      loadAnalytics()
-      if (metrikaID && typeof window !== 'undefined' && 'ym' in window) {
-        ;(window as Window & { ym?: (...args: unknown[]) => void }).ym?.(Number(metrikaID), 'consent', true)
-      }
-      if (gaID && typeof window !== 'undefined' && 'gtag' in window) {
-        ;(window as Window & { gtag?: (...args: unknown[]) => void }).gtag?.('consent', 'update', { analytics_storage: 'granted' })
-      }
-    } else {
-      if (metrikaID && typeof window !== 'undefined' && 'ym' in window) {
-        ;(window as Window & { ym?: (...args: unknown[]) => void }).ym?.(Number(metrikaID), 'consent', false)
-      }
-      if (gaID && typeof window !== 'undefined' && 'gtag' in window) {
-        ;(window as Window & { gtag?: (...args: unknown[]) => void }).gtag?.('consent', 'update', { analytics_storage: 'denied' })
-      }
+    if (nextAnalytics && !previousAnalytics) {
+      loadAnalytics(nextMarketing)
+      return
     }
-  }, [])
+
+    if (previousAnalytics && !nextAnalytics) {
+      if (gtag && gaID) {
+        gtag('consent', 'update', {
+          analytics_storage: 'denied',
+          ad_storage: 'denied',
+          ad_user_data: 'denied',
+          ad_personalization: 'denied',
+        })
+      }
+      if (metrikaID) {
+        ;(window as Window & { [key: string]: unknown })[`disableYaCounter${metrikaID}`] = true
+      }
+      // A full reload ends already-running tracker code. The saved choice prevents it
+      // from being initialized again on the next page load.
+      window.location.reload()
+      return
+    }
+
+    if (nextAnalytics && gtag && gaID) {
+      const granted = nextMarketing ? 'granted' : 'denied'
+      gtag('consent', 'update', {
+        analytics_storage: 'granted',
+        ad_storage: granted,
+        ad_user_data: granted,
+        ad_personalization: granted,
+      })
+    }
+  }, [consent?.analytics])
 
   const openSettings = () => {
     setAnalytics(consent?.analytics ?? false)
@@ -113,7 +131,7 @@ export function CookieConsent() {
         <section className="cookie-consent" aria-label="Настройки файлов cookie">
           <div className="cookie-consent__copy">
             <strong>Мы используем файлы cookie</strong>
-            <p>Они необходимы для работы сайта. С вашего согласия мы также используем аналитику и, в будущем, рекламные технологии. Подробнее — в <a href="/privacy-policy">политике конфиденциальности</a>.</p>
+            <p>Обязательные cookie нужны для работы сайта. С вашего согласия могут использоваться аналитические и рекламные технологии. Изменить выбор можно в любой момент через ссылку в подвале сайта.</p>
           </div>
           <div className="cookie-consent__actions">
             <button type="button" className="cookie-consent__button cookie-consent__button--primary" onClick={() => save(true, true)}>Принять все</button>
