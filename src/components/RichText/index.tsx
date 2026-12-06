@@ -202,7 +202,7 @@ const createJSXConverters = (enableMediaModal: boolean): JSXConvertersFunction<N
             </div>
           )}
           {textData && (
-            <div className="min-w-0 flex-1">
+            <div className="min-w-0 flex-1 [&>*:first-child]:mt-0">
               <ConvertRichText
                 data={textData}
                 converters={createJSXConverters(enableMediaModal)}
