@@ -30,6 +30,7 @@ import MediaLightbox from '@/components/MediaLightbox'
 import { getMediaUrl } from '@/utilities/getMediaUrl'
 import TooltipText from './TooltipText'
 import { cn } from '@/utilities/ui'
+import { richTextStyleConfig } from '@/fields/richTextStyleConfig'
 
 type NodeTypes = DefaultNodeTypes | SerializedBlockNode<any> | SerializedTooltipTextNode
 
@@ -47,6 +48,14 @@ const calloutIcons: Record<string, LucideIcon> = {
   heart: Heart,
   help: HelpCircle,
 }
+
+const richTextStyles = richTextStyleConfig as unknown as Record<
+  string,
+  Record<string, { css: Record<string, string> }>
+>
+
+const hyphenToCamel = (property: string) =>
+  property.replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase())
 
 const legacyCalloutIcons: Record<string, string> = {
   info: 'info',
@@ -73,6 +82,30 @@ const createJSXConverters = (enableMediaModal: boolean): JSXConvertersFunction<N
   ({ defaultConverters }) => ({
   ...defaultConverters,
   ...LinkJSXConverter({ internalDocToHref }),
+  text: (args) => {
+    const { node } = args
+    let rendered =
+      typeof defaultConverters.text === 'function'
+        ? defaultConverters.text(args)
+        : node.text
+
+    const nodeState = (node as typeof node & { $?: Record<string, string> }).$
+    if (nodeState) {
+      const styles: CSSProperties = {}
+      for (const [stateKey, stateValue] of Object.entries(nodeState)) {
+        const css = richTextStyles[stateKey]?.[stateValue]?.css
+        if (!css) continue
+        for (const [property, value] of Object.entries(css)) {
+          ;(styles as Record<string, string>)[hyphenToCamel(property)] = value
+        }
+      }
+      if (Object.keys(styles).length > 0) {
+        rendered = <span style={styles}>{rendered}</span>
+      }
+    }
+
+    return rendered
+  },
   paragraph: ({ node, nodesToJSX }) => {
     const isImageUpload = (child: (typeof node.children)[number]) => {
       if (child.type !== 'upload') {

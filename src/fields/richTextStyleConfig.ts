@@ -1,0 +1,28 @@
+export const richTextStyleConfig = {
+  textColor: {
+    'text-black': { label: 'Текст: чёрный', css: { color: '#0D0D0D' } },
+    'text-gray': { label: 'Текст: серый', css: { color: '#6B7280' } },
+    'text-white': { label: 'Текст: белый', css: { color: '#FFFFFF' } },
+    'text-red': { label: 'Текст: красный', css: { color: '#DC2626' } },
+    'text-orange': { label: 'Текст: оранжевый', css: { color: '#EA580C' } },
+    'text-amber': { label: 'Текст: янтарный', css: { color: '#D97706' } },
+    'text-green': { label: 'Текст: зелёный', css: { color: '#16A34A' } },
+    'text-teal': { label: 'Текст: бирюзовый', css: { color: '#0D9488' } },
+    'text-blue': { label: 'Текст: синий', css: { color: '#2563EB' } },
+    'text-indigo': { label: 'Текст: индиго', css: { color: '#4F46E5' } },
+    'text-purple': { label: 'Текст: фиолетовый', css: { color: '#9333EA' } },
+    'text-pink': { label: 'Текст: розовый', css: { color: '#DB2777' } },
+  },
+  backgroundColor: {
+    'bg-yellow': { label: 'Фон: жёлтый', css: { background: '#FEF08A' } },
+    'bg-amber': { label: 'Фон: светло-оранжевый', css: { background: '#FED7AA' } },
+    'bg-green': { label: 'Фон: светло-зелёный', css: { background: '#DCFCE7' } },
+    'bg-teal': { label: 'Фон: светло-бирюзовый', css: { background: '#CCFBF1' } },
+    'bg-blue': { label: 'Фон: светло-синий', css: { background: '#DBEAFE' } },
+    'bg-indigo': { label: 'Фон: светло-индиго', css: { background: '#E0E7FF' } },
+    'bg-purple': { label: 'Фон: светло-фиолетовый', css: { background: '#F3E8FF' } },
+    'bg-pink': { label: 'Фон: светло-розовый', css: { background: '#FCE7F3' } },
+    'bg-gray': { label: 'Фон: светло-серый', css: { background: '#E5E7EB' } },
+    'bg-dark': { label: 'Фон: тёмный', css: { background: '#1F2937', color: '#FFFFFF' } },
+  },
+} as const

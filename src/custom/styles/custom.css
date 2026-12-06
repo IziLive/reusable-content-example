@@ -1,5 +1,50 @@
 /* Custom styles for frontend content. Keep Payload/Next.js base styles in globals.css. */
 
+
+
+/* Neutralize blue-tinted dark typography throughout the light theme.
+   Keep the dark theme and colored callout presets unchanged. */
+:root:not([data-theme='dark']) .payload-richtext {
+  --tw-prose-body: #0d0d0d;
+  --tw-prose-headings: #0d0d0d;
+  --tw-prose-lead: #0d0d0d;
+  --tw-prose-links: #0d0d0d;
+  --tw-prose-bold: #0d0d0d;
+  --tw-prose-counters: #0d0d0d;
+  --tw-prose-bullets: #0d0d0d;
+  --tw-prose-quotes: #0d0d0d;
+  --tw-prose-captions: #0d0d0d;
+}
+
+html[data-theme='light'] .payload-richtext {
+  --tw-prose-body: #0d0d0d;
+  --tw-prose-headings: #0d0d0d;
+  --tw-prose-lead: #0d0d0d;
+  --tw-prose-links: #0d0d0d;
+  --tw-prose-bold: #0d0d0d;
+  --tw-prose-counters: #0d0d0d;
+  --tw-prose-bullets: #0d0d0d;
+  --tw-prose-quotes: #0d0d0d;
+  --tw-prose-captions: #0d0d0d;
+  --tw-prose-th-borders: #0d0d0d;
+  --tw-prose-td-borders: #0d0d0d;
+}
+
+
+:root:not([data-theme='dark']) .payload-richtext table,
+:root:not([data-theme='dark']) .payload-richtext th,
+:root:not([data-theme='dark']) .payload-richtext td,
+:root:not([data-theme='dark']) .payload-richtext blockquote {
+  color: #0d0d0d;
+}
+
+html[data-theme='light'] .payload-richtext table,
+html[data-theme='light'] .payload-richtext th,
+html[data-theme='light'] .payload-richtext td,
+html[data-theme='light'] .payload-richtext blockquote {
+  color: #0d0d0d;
+}
+
 /* Keep wide rich-text tables scrollable without forcing a fixed table width. */
 .payload-richtext .lexical-table-container {
   max-width: 100%;
