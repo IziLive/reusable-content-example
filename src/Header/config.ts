@@ -96,7 +96,7 @@ export const Header: GlobalConfig = {
           name: 'overHero',
           type: 'group',
           label: 'Over Hero image',
-          fields: appearanceFields,
+          fields: appearanceFields(),
         },
       ],
     },
