@@ -16,6 +16,7 @@ type HeaderAppearance = {
   textColor?: string | null
   hoverColor?: string | null
   iconColor?: string | null
+  logoColor?: string | null
   submenuBackgroundColor?: string | null
   submenuBackgroundOpacity?: number | null
   submenuTextColor?: string | null
@@ -64,17 +65,35 @@ export const HeaderClient: React.FC<{ data: Header }> = ({ data }) => {
       return
     }
 
-    let previousY = window.scrollY
+    let previousY = Math.max(0, window.scrollY)
+    let direction: 'up' | 'down' | null = null
+    let accumulated = 0
+
     const handleScroll = () => {
-      const currentY = window.scrollY
-      if (currentY < 80) {
-        setScrollHidden(false)
-      } else if (currentY > previousY + 2) {
-        setScrollHidden(true)
-      } else if (currentY < previousY - 2) {
-        setScrollHidden(false)
-      }
+      const currentY = Math.max(0, window.scrollY)
+      const delta = currentY - previousY
       previousY = currentY
+
+      if (currentY <= 80) {
+        direction = null
+        accumulated = 0
+        setScrollHidden(false)
+        return
+      }
+
+      if (Math.abs(delta) < 1) return
+
+      const nextDirection = delta > 0 ? 'down' : 'up'
+      if (nextDirection !== direction) {
+        direction = nextDirection
+        accumulated = 0
+      }
+
+      accumulated += Math.abs(delta)
+      if (accumulated >= 8) {
+        setScrollHidden(nextDirection === 'down')
+        accumulated = 0
+      }
     }
 
     window.addEventListener('scroll', handleScroll, { passive: true })
@@ -89,6 +108,7 @@ export const HeaderClient: React.FC<{ data: Header }> = ({ data }) => {
     '--site-header-text': appearance?.textColor || 'hsl(var(--primary))',
     '--site-header-hover': appearance?.hoverColor || 'hsl(var(--primary))',
     '--site-header-icon': appearance?.iconColor || appearance?.textColor || 'hsl(var(--primary))',
+    '--site-header-logo': appearance?.logoColor || appearance?.iconColor || appearance?.textColor || 'hsl(var(--primary))',
     '--site-header-submenu-background': hexToRgba(
       appearance?.submenuBackgroundColor,
       appearance?.submenuBackgroundOpacity,
@@ -102,20 +122,20 @@ export const HeaderClient: React.FC<{ data: Header }> = ({ data }) => {
 
   return (
     <header
-      className="site-header relative z-20"
+      className="site-header relative z-20 w-full"
       data-header-context={isOverHero ? 'hero' : 'regular'}
       data-theme={theme || undefined}
       style={{
         ...style,
         position: hideOnScroll ? 'sticky' : 'relative',
         top: hideOnScroll ? 0 : undefined,
-        transform: scrollHidden ? 'translateY(-100%)' : 'translateY(0)',
-        transition: 'transform 220ms ease',
+        transform: scrollHidden ? 'translate3d(0, -100%, 0)' : 'translate3d(0, 0, 0)',
+        transition: 'none',
         willChange: hideOnScroll ? 'transform' : undefined,
       }}
     >
       <style>{`
-        .site-header { background: var(--site-header-background); }
+        .site-header { width: 100%; background: var(--site-header-background); }
         .site-header .text-primary { color: var(--site-header-text) !important; }
         .site-header a:hover, .site-header a:focus-visible, .site-header .text-primary:hover,
         .site-header .text-primary:focus-visible { color: var(--site-header-hover) !important; }
@@ -127,10 +147,15 @@ export const HeaderClient: React.FC<{ data: Header }> = ({ data }) => {
         .site-header__mobile-menu, .site-header__mobile-menu a, .site-header__mobile-menu span,
         .site-header__mobile-menu button { color: var(--site-header-submenu-text); }
         .site-header__mobile-menu .text-primary { color: var(--site-header-submenu-text) !important; }
+        .site-header__logo {
+          background-color: var(--site-header-logo);
+          -webkit-mask: url('https://raw.githubusercontent.com/payloadcms/payload/main/packages/ui/src/assets/payload-logo-light.svg') center / contain no-repeat;
+          mask: url('https://raw.githubusercontent.com/payloadcms/payload/main/packages/ui/src/assets/payload-logo-light.svg') center / contain no-repeat;
+        }
       `}</style>
-      <div className="container flex items-end justify-between py-8 lg:gap-8">
-        <Link href="/">
-          <Logo loading="eager" priority="high" className="invert dark:invert-0" />
+      <div className="container flex w-full items-end justify-between py-8 lg:gap-8">
+        <Link href="/" className="shrink-0" aria-label="Home">
+          <Logo loading="eager" priority="high" />
         </Link>
         <HeaderNav data={data} alignment={settings.menuAlignment || 'left'} />
       </div>
