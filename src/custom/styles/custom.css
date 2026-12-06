@@ -513,3 +513,53 @@ html[data-theme='light'] .payload-richtext blockquote {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+
+/* High Impact Hero uses white as its default rich-text palette in every site theme.
+   Explicit inline text colors from the editor remain untouched. */
+.high-impact-hero .high-impact-hero__richtext {
+  --tw-prose-body: #ffffff;
+  --tw-prose-headings: #ffffff;
+  --tw-prose-lead: #ffffff;
+  --tw-prose-links: #ffffff;
+  --tw-prose-bold: #ffffff;
+  --tw-prose-counters: #ffffff;
+  --tw-prose-bullets: #ffffff;
+  --tw-prose-quotes: #ffffff;
+  --tw-prose-captions: #ffffff;
+  --tw-prose-th-borders: rgb(255 255 255 / 0.25);
+  --tw-prose-td-borders: rgb(255 255 255 / 0.2);
+}
+
+:root:not([data-theme='dark']) .high-impact-hero .high-impact-hero__richtext,
+html[data-theme='light'] .high-impact-hero .high-impact-hero__richtext {
+  --tw-prose-body: #ffffff;
+  --tw-prose-headings: #ffffff;
+  --tw-prose-lead: #ffffff;
+  --tw-prose-links: #ffffff;
+  --tw-prose-bold: #ffffff;
+  --tw-prose-counters: #ffffff;
+  --tw-prose-bullets: #ffffff;
+  --tw-prose-quotes: #ffffff;
+  --tw-prose-captions: #ffffff;
+  --tw-prose-th-borders: rgb(255 255 255 / 0.25);
+  --tw-prose-td-borders: rgb(255 255 255 / 0.2);
+}
+
+.high-impact-hero .high-impact-hero__richtext table,
+.high-impact-hero .high-impact-hero__richtext th,
+.high-impact-hero .high-impact-hero__richtext td,
+.high-impact-hero .high-impact-hero__richtext blockquote {
+  color: #ffffff;
+}
+
+:root:not([data-theme='dark']) .high-impact-hero .high-impact-hero__richtext table,
+:root:not([data-theme='dark']) .high-impact-hero .high-impact-hero__richtext th,
+:root:not([data-theme='dark']) .high-impact-hero .high-impact-hero__richtext td,
+:root:not([data-theme='dark']) .high-impact-hero .high-impact-hero__richtext blockquote,
+html[data-theme='light'] .high-impact-hero .high-impact-hero__richtext table,
+html[data-theme='light'] .high-impact-hero .high-impact-hero__richtext th,
+html[data-theme='light'] .high-impact-hero .high-impact-hero__richtext td,
+html[data-theme='light'] .high-impact-hero .high-impact-hero__richtext blockquote {
+  color: #ffffff;
+}
