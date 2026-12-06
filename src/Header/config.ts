@@ -25,7 +25,7 @@ const appearanceFields = () => [
   colorField('textColor', 'Menu text color'),
   colorField('hoverColor', 'Menu hover color'),
   colorField('iconColor', 'Icon color'),
-  colorField('submenuBackgroundColor', 'Submenu background color', '#ffffff'),
+  colorField('submenuBackgroundColor', 'Submenu background color'),
   {
     name: 'submenuBackgroundOpacity',
     type: 'number' as const,
