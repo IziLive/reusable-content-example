@@ -129,7 +129,7 @@ export const QuizClient: React.FC<{ quizID: string }> = ({ quizID }) => {
   </div>
   return <div className="w-full rounded-lg border border-border bg-card p-5 text-foreground" style={{ borderRadius: '0.4rem' }}>
     <h2 className="mb-2 text-xl font-semibold">{quiz.title}</h2>
-    {quiz.description ? <p className="mb-4 text-muted-foreground">{quiz.description}</p> : null}
+    {quiz.description ? <p className="quiz-description mb-4 text-muted-foreground">{quiz.description}</p> : null}
     {!quiz.activeAttempt ? <button type="button" onClick={start} disabled={busy} className="rounded-md bg-primary px-4 py-2 text-primary-foreground disabled:opacity-50">{busy ? 'Подготовка…' : 'Начать тест'}</button> : <>
       {quiz.questions.length ? <>
         <div className="mb-4">
