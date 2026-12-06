@@ -66,7 +66,7 @@ export default async function CategoryPage({ params }: Args) {
       <header className="mb-12 max-w-3xl">
         <h1 className="mb-4 text-4xl font-bold tracking-tight">{category.title}</h1>
         {category.description && (
-          <p className="text-lg text-foreground">{category.description}</p>
+          <p className="category-description text-lg text-foreground">{category.description}</p>
         )}
       </header>
 
@@ -99,7 +99,7 @@ export default async function CategoryPage({ params }: Args) {
                   )}
                   <h2 className="mb-2 text-xl font-semibold">{page.title}</h2>
                   {page.listing?.excerpt && (
-                    <p className="text-sm text-muted-foreground">{page.listing.excerpt}</p>
+                    <p className="category-material-description text-sm text-muted-foreground">{page.listing.excerpt}</p>
                   )}
                 </div>
               </Link>

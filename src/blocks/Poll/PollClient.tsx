@@ -84,7 +84,7 @@ export const PollClient: React.FC<{ pollID: string }> = ({ pollID }) => {
 
   return (
     <div className="w-full rounded-lg border border-border bg-card p-5 text-foreground" style={{ borderRadius: '0.4rem' }}>
-      <h2 className="mb-4 text-xl font-semibold text-foreground">
+      <h2 className="poll-question mb-4 text-xl font-semibold text-foreground">
         {poll.question}
       </h2>
       {poll.message ? <p className="mb-3 text-sm text-muted-foreground">{poll.message}</p> : null}

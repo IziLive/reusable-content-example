@@ -563,3 +563,16 @@ html[data-theme='light'] .high-impact-hero .high-impact-hero__richtext td,
 html[data-theme='light'] .high-impact-hero .high-impact-hero__richtext blockquote {
   color: #ffffff;
 }
+
+/* Force readable dark text in light mode for poll questions and material excerpts on category pages. */
+html[data-theme='light'] body .poll-section h2.poll-question,
+html[data-theme='light'] body p.category-description,
+html[data-theme='light'] body p.category-material-description {
+  color: #171717 !important;
+}
+
+
+/* Improve task description contrast in the light theme only. */
+html[data-theme='light'] body .quiz-description {
+  color: #171717 !important;
+}
