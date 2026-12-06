@@ -83,9 +83,20 @@ export const HeaderClient: React.FC<{ data: Header }> = ({ data }) => {
     setHeaderTheme(null)
   }, [pathname, setHeaderTheme])
 
-  // Read the rendered page after each route change and bind the appearance mode to the header itself.
+  // Detect the rendered hero independently of the global theme and admin toolbar.
   useLayoutEffect(() => {
-    setIsHeroPage(Boolean(document.querySelector('.high-impact-hero')))
+    const syncHeroAppearance = () => {
+      const next = Boolean(document.querySelector('.high-impact-hero'))
+      setIsHeroPage((current) => current === next ? current : next)
+    }
+
+    syncHeroAppearance()
+
+    // Re-check when page content is inserted or replaced (including client navigation).
+    const observer = new MutationObserver(syncHeroAppearance)
+    observer.observe(document.body, { childList: true, subtree: true })
+
+    return () => observer.disconnect()
   }, [pathname])
 
   useEffect(() => {
@@ -196,24 +207,24 @@ export const HeaderClient: React.FC<{ data: Header }> = ({ data }) => {
         .site-header[data-header-appearance="hero"] .site-header__mobile-toggle svg {
           color: var(--site-header-hero-icon) !important;
         }
-        .site-header[data-header-appearance="hero"]__submenu {
+        .site-header[data-header-appearance="hero"] .site-header__submenu {
           background: var(--site-header-hero-submenu-background);
         }
-        .site-header[data-header-appearance="hero"]__submenu-link,
-        .site-header[data-header-appearance="hero"]__submenu span {
+        .site-header[data-header-appearance="hero"] .site-header__submenu-link,
+        .site-header[data-header-appearance="hero"] .site-header__submenu span {
           color: var(--site-header-hero-submenu-text) !important;
         }
-        .site-header[data-header-appearance="hero"]__mobile-menu {
+        .site-header[data-header-appearance="hero"] .site-header__mobile-menu {
           background: var(--site-header-hero-mobile-background);
         }
-        .site-header[data-header-appearance="hero"]__mobile-menu,
-        .site-header[data-header-appearance="hero"]__mobile-menu a,
-        .site-header[data-header-appearance="hero"]__mobile-menu span,
-        .site-header[data-header-appearance="hero"]__mobile-menu button,
-        .site-header[data-header-appearance="hero"]__mobile-menu .text-primary {
+        .site-header[data-header-appearance="hero"] .site-header__mobile-menu,
+        .site-header[data-header-appearance="hero"] .site-header__mobile-menu a,
+        .site-header[data-header-appearance="hero"] .site-header__mobile-menu span,
+        .site-header[data-header-appearance="hero"] .site-header__mobile-menu button,
+        .site-header[data-header-appearance="hero"] .site-header__mobile-menu .text-primary {
           color: var(--site-header-hero-submenu-text) !important;
         }
-        .site-header[data-header-appearance="hero"]__logo {
+        .site-header[data-header-appearance="hero"] .site-header__logo {
           background-color: var(--site-header-hero-logo);
         }
       `}</style>
