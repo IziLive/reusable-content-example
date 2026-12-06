@@ -2,7 +2,6 @@ import type { Block } from 'payload'
 
 import { TooltipFeature } from '@/features/Tooltip/feature.server'
 import { richTextStyleConfig } from '@/fields/richTextStyleConfig'
-import { defaultLexical } from '@/fields/defaultLexical'
 
 import {
   AlignFeature,
@@ -219,7 +218,14 @@ const ImageText: Block = {
       type: 'richText',
       label: 'Текст рядом с изображением',
       required: true,
-      editor: defaultLexical,
+      editor: lexicalEditor({
+        features: ({ defaultFeatures, rootFeatures }) => [
+          ...defaultFeatures,
+          ...rootFeatures,
+          FixedToolbarFeature(),
+          InlineToolbarFeature(),
+        ],
+      }),
     },
   ],
 }
