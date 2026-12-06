@@ -3,7 +3,7 @@
 import { useHeaderTheme } from '@/providers/HeaderTheme'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 
 import type { Header } from '@/payload-types'
 
@@ -31,7 +31,11 @@ type HeaderSettings = Header & {
   } | null
 }
 
-const hexToRgba = (hex: string | null | undefined, opacity: number | null | undefined, fallback: string) => {
+const hexToRgba = (
+  hex: string | null | undefined,
+  opacity: number | null | undefined,
+  fallback: string,
+) => {
   const value = hex && /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(hex) ? hex : fallback
   const normalized = value.length === 4
     ? value.slice(1).split('').map((part) => part + part).join('')
@@ -43,13 +47,36 @@ const hexToRgba = (hex: string | null | undefined, opacity: number | null | unde
   return `rgba(${red}, ${green}, ${blue}, ${alpha})`
 }
 
+const appearanceVariables = (appearance: HeaderAppearance | null | undefined, prefix: string) => ({
+  [`--site-header-${prefix}-background`]: hexToRgba(
+    appearance?.backgroundColor,
+    appearance?.backgroundOpacity,
+    '#ffffff',
+  ),
+  [`--site-header-${prefix}-text`]: appearance?.textColor || 'hsl(var(--primary))',
+  [`--site-header-${prefix}-hover`]: appearance?.hoverColor || 'hsl(var(--primary))',
+  [`--site-header-${prefix}-icon`]: appearance?.iconColor || appearance?.textColor || 'hsl(var(--primary))',
+  [`--site-header-${prefix}-logo`]: appearance?.logoColor || appearance?.iconColor || appearance?.textColor || 'hsl(var(--primary))',
+  [`--site-header-${prefix}-submenu-background`]: hexToRgba(
+    appearance?.submenuBackgroundColor,
+    appearance?.submenuBackgroundOpacity,
+    '#ffffff',
+  ),
+  [`--site-header-${prefix}-mobile-background`]: appearance?.submenuBackgroundColor
+    ? hexToRgba(appearance.submenuBackgroundColor, appearance.submenuBackgroundOpacity, '#ffffff')
+    : 'hsl(var(--background))',
+  [`--site-header-${prefix}-submenu-text`]: appearance?.submenuTextColor || 'hsl(var(--popover-foreground))',
+})
+
 export const HeaderClient: React.FC<{ data: Header }> = ({ data }) => {
   const settings = data as HeaderSettings
   const [theme, setTheme] = useState<string | null>(null)
-  const [scrollHidden, setScrollHidden] = useState(false)
-  const { headerTheme, setHeaderTheme, headerOverHero } = useHeaderTheme()
+  const headerRef = useRef<HTMLElement>(null)
+  const { headerTheme, setHeaderTheme } = useHeaderTheme()
   const pathname = usePathname()
   const hideOnScroll = settings.hideOnScroll === true
+  const regularAppearance = settings.appearance?.default
+  const heroAppearance = settings.appearance?.overHero
 
   useEffect(() => {
     setHeaderTheme(null)
@@ -59,15 +86,14 @@ export const HeaderClient: React.FC<{ data: Header }> = ({ data }) => {
     setTheme(headerTheme ?? null)
   }, [headerTheme])
 
+  // Move the header by the same number of pixels as the page scrolls.
+  // This avoids threshold-based jumps and keeps the motion synchronized with scrolling.
   useEffect(() => {
-    if (!hideOnScroll) {
-      setScrollHidden(false)
-      return
-    }
+    const header = headerRef.current
+    if (!header) return
 
     let previousY = Math.max(0, window.scrollY)
-    let direction: 'up' | 'down' | null = null
-    let accumulated = 0
+    let hiddenOffset = 0
 
     const handleScroll = () => {
       const currentY = Math.max(0, window.scrollY)
@@ -75,82 +101,113 @@ export const HeaderClient: React.FC<{ data: Header }> = ({ data }) => {
       previousY = currentY
 
       if (currentY <= 80) {
-        direction = null
-        accumulated = 0
-        setScrollHidden(false)
+        hiddenOffset = 0
+        header.style.transform = 'translate3d(0, 0, 0)'
         return
       }
 
       if (Math.abs(delta) < 1) return
 
-      const nextDirection = delta > 0 ? 'down' : 'up'
-      if (nextDirection !== direction) {
-        direction = nextDirection
-        accumulated = 0
-      }
-
-      accumulated += Math.abs(delta)
-      if (accumulated >= 8) {
-        setScrollHidden(nextDirection === 'down')
-        accumulated = 0
-      }
+      const headerHeight = header.offsetHeight || 1
+      hiddenOffset = Math.min(headerHeight, Math.max(0, hiddenOffset + delta))
+      header.style.transform = `translate3d(0, -${hiddenOffset}px, 0)`
     }
 
-    window.addEventListener('scroll', handleScroll, { passive: true })
-    return () => window.removeEventListener('scroll', handleScroll)
+    header.style.transform = 'translate3d(0, 0, 0)'
+    if (hideOnScroll) {
+      window.addEventListener('scroll', handleScroll, { passive: true })
+    }
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll)
+      header.style.transform = 'translate3d(0, 0, 0)'
+    }
   }, [hideOnScroll])
 
-  const isOverHero = headerOverHero
-  const defaultAppearance = settings.appearance?.default
-  const appearance = (isOverHero ? settings.appearance?.overHero : defaultAppearance) || defaultAppearance
   const style = useMemo(() => ({
-    '--site-header-background': hexToRgba(appearance?.backgroundColor, appearance?.backgroundOpacity, '#ffffff'),
-    '--site-header-text': appearance?.textColor || 'hsl(var(--primary))',
-    '--site-header-hover': appearance?.hoverColor || 'hsl(var(--primary))',
-    '--site-header-icon': appearance?.iconColor || appearance?.textColor || 'hsl(var(--primary))',
-    '--site-header-logo': appearance?.logoColor || appearance?.iconColor || appearance?.textColor || 'hsl(var(--primary))',
-    '--site-header-submenu-background': hexToRgba(
-      appearance?.submenuBackgroundColor,
-      appearance?.submenuBackgroundOpacity,
-      '#ffffff',
-    ),
-    '--site-header-mobile-background': appearance?.submenuBackgroundColor
-      ? hexToRgba(appearance.submenuBackgroundColor, appearance.submenuBackgroundOpacity, '#ffffff')
-      : 'hsl(var(--background))',
-    '--site-header-submenu-text': appearance?.submenuTextColor || 'hsl(var(--popover-foreground))',
-  }) as React.CSSProperties, [appearance])
+    ...appearanceVariables(regularAppearance, 'regular'),
+    ...appearanceVariables(heroAppearance, 'hero'),
+  }) as React.CSSProperties, [regularAppearance, heroAppearance])
 
   return (
     <header
+      ref={headerRef}
       className="site-header relative z-20 w-full"
-      data-header-context={isOverHero ? 'hero' : 'regular'}
       data-theme={theme || undefined}
       style={{
         ...style,
         position: hideOnScroll ? 'sticky' : 'relative',
         top: hideOnScroll ? 0 : undefined,
-        transform: scrollHidden ? 'translate3d(0, -100%, 0)' : 'translate3d(0, 0, 0)',
-        transition: 'none',
-        willChange: hideOnScroll ? 'transform' : undefined,
       }}
     >
       <style>{`
-        .site-header { width: 100%; background: var(--site-header-background); }
-        .site-header .text-primary { color: var(--site-header-text) !important; }
+        .site-header {
+          width: 100%;
+          background: var(--site-header-regular-background);
+          transform: translate3d(0, 0, 0);
+          transition: none;
+          will-change: transform;
+        }
+        .site-header .text-primary { color: var(--site-header-regular-text) !important; }
         .site-header a:hover, .site-header a:focus-visible, .site-header .text-primary:hover,
-        .site-header .text-primary:focus-visible { color: var(--site-header-hover) !important; }
-        .site-header svg { color: var(--site-header-icon); }
-        .site-header .site-header__search-icon, .site-header .site-header__mobile-toggle svg { color: var(--site-header-icon) !important; }
-        .site-header__submenu { background: var(--site-header-submenu-background); }
-        .site-header__submenu-link, .site-header__submenu span { color: var(--site-header-submenu-text) !important; }
-        .site-header__mobile-menu { background: var(--site-header-mobile-background); }
+        .site-header .text-primary:focus-visible { color: var(--site-header-regular-hover) !important; }
+        .site-header svg { color: var(--site-header-regular-icon); }
+        .site-header .site-header__search-icon, .site-header .site-header__mobile-toggle svg {
+          color: var(--site-header-regular-icon) !important;
+        }
+        .site-header__submenu { background: var(--site-header-regular-submenu-background); }
+        .site-header__submenu-link, .site-header__submenu span {
+          color: var(--site-header-regular-submenu-text) !important;
+        }
+        .site-header__mobile-menu { background: var(--site-header-regular-mobile-background); }
         .site-header__mobile-menu, .site-header__mobile-menu a, .site-header__mobile-menu span,
-        .site-header__mobile-menu button { color: var(--site-header-submenu-text); }
-        .site-header__mobile-menu .text-primary { color: var(--site-header-submenu-text) !important; }
+        .site-header__mobile-menu button { color: var(--site-header-regular-submenu-text); }
+        .site-header__mobile-menu .text-primary {
+          color: var(--site-header-regular-submenu-text) !important;
+        }
         .site-header__logo {
-          background-color: var(--site-header-logo);
+          background-color: var(--site-header-regular-logo);
           -webkit-mask: url('https://raw.githubusercontent.com/payloadcms/payload/main/packages/ui/src/assets/payload-logo-light.svg') center / contain no-repeat;
           mask: url('https://raw.githubusercontent.com/payloadcms/payload/main/packages/ui/src/assets/payload-logo-light.svg') center / contain no-repeat;
+        }
+
+        /* The hero context is derived from the rendered page, not transient React effects. */
+        body:has(.high-impact-hero) .site-header {
+          background: var(--site-header-hero-background);
+        }
+        body:has(.high-impact-hero) .site-header .text-primary {
+          color: var(--site-header-hero-text) !important;
+        }
+        body:has(.high-impact-hero) .site-header a:hover,
+        body:has(.high-impact-hero) .site-header a:focus-visible,
+        body:has(.high-impact-hero) .site-header .text-primary:hover,
+        body:has(.high-impact-hero) .site-header .text-primary:focus-visible {
+          color: var(--site-header-hero-hover) !important;
+        }
+        body:has(.high-impact-hero) .site-header svg,
+        body:has(.high-impact-hero) .site-header .site-header__search-icon,
+        body:has(.high-impact-hero) .site-header .site-header__mobile-toggle svg {
+          color: var(--site-header-hero-icon) !important;
+        }
+        body:has(.high-impact-hero) .site-header__submenu {
+          background: var(--site-header-hero-submenu-background);
+        }
+        body:has(.high-impact-hero) .site-header__submenu-link,
+        body:has(.high-impact-hero) .site-header__submenu span {
+          color: var(--site-header-hero-submenu-text) !important;
+        }
+        body:has(.high-impact-hero) .site-header__mobile-menu {
+          background: var(--site-header-hero-mobile-background);
+        }
+        body:has(.high-impact-hero) .site-header__mobile-menu,
+        body:has(.high-impact-hero) .site-header__mobile-menu a,
+        body:has(.high-impact-hero) .site-header__mobile-menu span,
+        body:has(.high-impact-hero) .site-header__mobile-menu button,
+        body:has(.high-impact-hero) .site-header__mobile-menu .text-primary {
+          color: var(--site-header-hero-submenu-text) !important;
+        }
+        body:has(.high-impact-hero) .site-header__logo {
+          background-color: var(--site-header-hero-logo);
         }
       `}</style>
       <div className="container flex w-full items-end justify-between py-8 lg:gap-8">
