@@ -45,26 +45,33 @@ const hexToRgba = (
   return `rgba(${red}, ${green}, ${blue}, ${alpha})`
 }
 
-const appearanceVariables = (appearance: HeaderAppearance | null | undefined, prefix: string) => ({
-  [`--site-header-${prefix}-background`]: hexToRgba(
-    appearance?.backgroundColor,
-    appearance?.backgroundOpacity,
-    '#ffffff',
-  ),
-  [`--site-header-${prefix}-text`]: appearance?.textColor || 'hsl(var(--primary))',
-  [`--site-header-${prefix}-hover`]: appearance?.hoverColor || 'hsl(var(--primary))',
-  [`--site-header-${prefix}-icon`]: appearance?.iconColor || appearance?.textColor || 'hsl(var(--primary))',
-  [`--site-header-${prefix}-logo`]: appearance?.logoColor || appearance?.iconColor || appearance?.textColor || 'hsl(var(--primary))',
-  [`--site-header-${prefix}-submenu-background`]: hexToRgba(
-    appearance?.submenuBackgroundColor,
-    appearance?.submenuBackgroundOpacity,
-    '#ffffff',
-  ),
-  [`--site-header-${prefix}-mobile-background`]: appearance?.submenuBackgroundColor
-    ? hexToRgba(appearance.submenuBackgroundColor, appearance.submenuBackgroundOpacity, '#ffffff')
-    : 'hsl(var(--background))',
-  [`--site-header-${prefix}-submenu-text`]: appearance?.submenuTextColor || 'hsl(var(--popover-foreground))',
-})
+const appearanceVariables = (appearance: HeaderAppearance | null | undefined, prefix: string) => {
+  // Header colors are independent from the site's light/dark theme.
+  // Over a Hero image, use white defaults; on regular pages, use neutral dark defaults.
+  const textFallback = prefix === 'hero' ? '#ffffff' : '#0D0D0D'
+
+  return {
+    [`--site-header-${prefix}-background`]: hexToRgba(
+      appearance?.backgroundColor,
+      appearance?.backgroundOpacity,
+      '#ffffff',
+    ),
+    [`--site-header-${prefix}-text`]: appearance?.textColor || textFallback,
+    [`--site-header-${prefix}-hover`]: appearance?.hoverColor || textFallback,
+    [`--site-header-${prefix}-icon`]: appearance?.iconColor || appearance?.textColor || textFallback,
+    [`--site-header-${prefix}-logo`]: appearance?.logoColor || appearance?.iconColor || appearance?.textColor || textFallback,
+    [`--site-header-${prefix}-submenu-background`]: hexToRgba(
+      appearance?.submenuBackgroundColor,
+      appearance?.submenuBackgroundOpacity,
+      '#ffffff',
+    ),
+    [`--site-header-${prefix}-mobile-background`]: appearance?.submenuBackgroundColor
+      ? hexToRgba(appearance.submenuBackgroundColor, appearance.submenuBackgroundOpacity, '#ffffff')
+      : '#ffffff',
+    [`--site-header-${prefix}-submenu-text`]: appearance?.submenuTextColor || textFallback,
+    [`--site-header-${prefix}-mobile-text`]: appearance?.submenuTextColor || '#0D0D0D',
+  }
+}
 
 export const HeaderClient: React.FC<{ data: Header }> = ({ data }) => {
   const settings = data as HeaderSettings
@@ -143,13 +150,13 @@ export const HeaderClient: React.FC<{ data: Header }> = ({ data }) => {
         }
         .site-header__submenu { background: var(--site-header-regular-submenu-background); }
         .site-header__submenu-link, .site-header__submenu span {
-          color: var(--site-header-regular-submenu-text) !important;
+          color: var(--site-header-regular-mobile-text) !important;
         }
         .site-header__mobile-menu { background: var(--site-header-regular-mobile-background); }
         .site-header__mobile-menu, .site-header__mobile-menu a, .site-header__mobile-menu span,
-        .site-header__mobile-menu button { color: var(--site-header-regular-submenu-text); }
+        .site-header__mobile-menu button { color: var(--site-header-regular-mobile-text); }
         .site-header__mobile-menu .text-primary {
-          color: var(--site-header-regular-submenu-text) !important;
+          color: var(--site-header-regular-mobile-text) !important;
         }
         .site-header__logo {
           background-color: var(--site-header-regular-logo);
@@ -190,7 +197,7 @@ export const HeaderClient: React.FC<{ data: Header }> = ({ data }) => {
         body:has(.high-impact-hero) .site-header .site-header__mobile-menu span,
         body:has(.high-impact-hero) .site-header .site-header__mobile-menu button,
         body:has(.high-impact-hero) .site-header .site-header__mobile-menu .text-primary {
-          color: var(--site-header-hero-submenu-text) !important;
+          color: var(--site-header-hero-mobile-text) !important;
         }
         body:has(.high-impact-hero) .site-header .site-header__logo {
           background-color: var(--site-header-hero-logo);
