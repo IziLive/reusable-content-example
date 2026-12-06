@@ -187,7 +187,7 @@ const createJSXConverters = (enableMediaModal: boolean): JSXConvertersFunction<N
       return (
         <div
           className={cn(
-            'my-6 flex flex-col gap-4 md:items-start',
+            'my-6 flex flex-col gap-4 md:flex-row md:items-start',
             imagePosition === 'right' && 'md:flex-row-reverse',
           )}
         >
