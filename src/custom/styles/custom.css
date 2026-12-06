@@ -563,3 +563,9 @@ html[data-theme='light'] .high-impact-hero .high-impact-hero__richtext td,
 html[data-theme='light'] .high-impact-hero .high-impact-hero__richtext blockquote {
   color: #ffffff;
 }
+
+/* Keep poll questions and category descriptions readable in the light theme. */
+:root:not([data-theme='dark']) .poll-question,
+:root:not([data-theme='dark']) .category-description {
+  color: #171717 !important;
+}
