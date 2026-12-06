@@ -158,41 +158,41 @@ export const HeaderClient: React.FC<{ data: Header }> = ({ data }) => {
         }
 
         /* Hero appearance follows page markup directly; no observer/state race. */
-        body:has(.high-impact-hero) .site-header[data-header-appearance="hero"] {
+        body:has(.high-impact-hero) .site-header {
           background: var(--site-header-hero-background);
         }
-        body:has(.high-impact-hero) .site-header[data-header-appearance="hero"] .text-primary {
+        body:has(.high-impact-hero) .site-header .text-primary {
           color: var(--site-header-hero-text) !important;
         }
-        body:has(.high-impact-hero) .site-header[data-header-appearance="hero"] a:hover,
-        body:has(.high-impact-hero) .site-header[data-header-appearance="hero"] a:focus-visible,
-        body:has(.high-impact-hero) .site-header[data-header-appearance="hero"] .text-primary:hover,
-        body:has(.high-impact-hero) .site-header[data-header-appearance="hero"] .text-primary:focus-visible {
+        body:has(.high-impact-hero) .site-header a:hover,
+        body:has(.high-impact-hero) .site-header a:focus-visible,
+        body:has(.high-impact-hero) .site-header .text-primary:hover,
+        body:has(.high-impact-hero) .site-header .text-primary:focus-visible {
           color: var(--site-header-hero-hover) !important;
         }
-        body:has(.high-impact-hero) .site-header[data-header-appearance="hero"] svg,
-        body:has(.high-impact-hero) .site-header[data-header-appearance="hero"] body:has(.high-impact-hero) .site-header__search-icon,
-        body:has(.high-impact-hero) .site-header[data-header-appearance="hero"] body:has(.high-impact-hero) .site-header__mobile-toggle svg {
+        body:has(.high-impact-hero) .site-header svg,
+        body:has(.high-impact-hero) .site-header .site-header__search-icon,
+        body:has(.high-impact-hero) .site-header .site-header__mobile-toggle svg {
           color: var(--site-header-hero-icon) !important;
         }
-        body:has(.high-impact-hero) .site-header[data-header-appearance="hero"] body:has(.high-impact-hero) .site-header__submenu {
+        body:has(.high-impact-hero) .site-header .site-header__submenu {
           background: var(--site-header-hero-submenu-background);
         }
-        body:has(.high-impact-hero) .site-header[data-header-appearance="hero"] body:has(.high-impact-hero) .site-header__submenu-link,
-        body:has(.high-impact-hero) .site-header[data-header-appearance="hero"] body:has(.high-impact-hero) .site-header__submenu span {
+        body:has(.high-impact-hero) .site-header .site-header__submenu-link,
+        body:has(.high-impact-hero) .site-header .site-header__submenu span {
           color: var(--site-header-hero-submenu-text) !important;
         }
-        body:has(.high-impact-hero) .site-header[data-header-appearance="hero"] body:has(.high-impact-hero) .site-header__mobile-menu {
+        body:has(.high-impact-hero) .site-header .site-header__mobile-menu {
           background: var(--site-header-hero-mobile-background);
         }
-        body:has(.high-impact-hero) .site-header[data-header-appearance="hero"] body:has(.high-impact-hero) .site-header__mobile-menu,
-        body:has(.high-impact-hero) .site-header[data-header-appearance="hero"] body:has(.high-impact-hero) .site-header__mobile-menu a,
-        body:has(.high-impact-hero) .site-header[data-header-appearance="hero"] body:has(.high-impact-hero) .site-header__mobile-menu span,
-        body:has(.high-impact-hero) .site-header[data-header-appearance="hero"] body:has(.high-impact-hero) .site-header__mobile-menu button,
-        body:has(.high-impact-hero) .site-header[data-header-appearance="hero"] body:has(.high-impact-hero) .site-header__mobile-menu .text-primary {
+        body:has(.high-impact-hero) .site-header .site-header__mobile-menu,
+        body:has(.high-impact-hero) .site-header .site-header__mobile-menu a,
+        body:has(.high-impact-hero) .site-header .site-header__mobile-menu span,
+        body:has(.high-impact-hero) .site-header .site-header__mobile-menu button,
+        body:has(.high-impact-hero) .site-header .site-header__mobile-menu .text-primary {
           color: var(--site-header-hero-submenu-text) !important;
         }
-        body:has(.high-impact-hero) .site-header[data-header-appearance="hero"] body:has(.high-impact-hero) .site-header__logo {
+        body:has(.high-impact-hero) .site-header .site-header__logo {
           background-color: var(--site-header-hero-logo);
         }
       `}</style>
