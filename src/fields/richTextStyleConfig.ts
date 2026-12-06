@@ -1,6 +1,6 @@
 export const richTextStyleConfig = {
   textColor: {
-    'text-black': { label: 'Текст: чёрный', css: { color: '#111827' } },
+    'text-black': { label: 'Текст: чёрный', css: { color: '#0D0D0D' } },
     'text-gray': { label: 'Текст: серый', css: { color: '#6B7280' } },
     'text-white': { label: 'Текст: белый', css: { color: '#FFFFFF' } },
     'text-red': { label: 'Текст: красный', css: { color: '#DC2626' } },
