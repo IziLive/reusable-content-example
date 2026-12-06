@@ -3,7 +3,7 @@
 import { useHeaderTheme } from '@/providers/HeaderTheme'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import React, { useEffect, useMemo, useRef, useState } from 'react'
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
 import type { Header } from '@/payload-types'
 
@@ -71,6 +71,7 @@ const appearanceVariables = (appearance: HeaderAppearance | null | undefined, pr
 export const HeaderClient: React.FC<{ data: Header }> = ({ data }) => {
   const settings = data as HeaderSettings
   const [theme, setTheme] = useState<string | null>(null)
+  const [isHeroPage, setIsHeroPage] = useState(false)
   const headerRef = useRef<HTMLElement>(null)
   const { headerTheme, setHeaderTheme } = useHeaderTheme()
   const pathname = usePathname()
@@ -81,6 +82,11 @@ export const HeaderClient: React.FC<{ data: Header }> = ({ data }) => {
   useEffect(() => {
     setHeaderTheme(null)
   }, [pathname, setHeaderTheme])
+
+  // Read the rendered page after each route change and bind the appearance mode to the header itself.
+  useLayoutEffect(() => {
+    setIsHeroPage(Boolean(document.querySelector('.high-impact-hero')))
+  }, [pathname])
 
   useEffect(() => {
     setTheme(headerTheme ?? null)
@@ -134,6 +140,7 @@ export const HeaderClient: React.FC<{ data: Header }> = ({ data }) => {
       ref={headerRef}
       className="site-header relative z-20 w-full"
       data-theme={theme || undefined}
+      data-header-appearance={isHeroPage ? 'hero' : 'regular'}
       style={{
         ...style,
         position: hideOnScroll ? 'sticky' : 'relative',
@@ -172,41 +179,41 @@ export const HeaderClient: React.FC<{ data: Header }> = ({ data }) => {
         }
 
         /* The hero context is derived from the rendered page, not transient React effects. */
-        body:has(.high-impact-hero) .site-header {
+        .site-header[data-header-appearance="hero"] {
           background: var(--site-header-hero-background);
         }
-        body:has(.high-impact-hero) .site-header .text-primary {
+        .site-header[data-header-appearance="hero"] .text-primary {
           color: var(--site-header-hero-text) !important;
         }
-        body:has(.high-impact-hero) .site-header a:hover,
-        body:has(.high-impact-hero) .site-header a:focus-visible,
-        body:has(.high-impact-hero) .site-header .text-primary:hover,
-        body:has(.high-impact-hero) .site-header .text-primary:focus-visible {
+        .site-header[data-header-appearance="hero"] a:hover,
+        .site-header[data-header-appearance="hero"] a:focus-visible,
+        .site-header[data-header-appearance="hero"] .text-primary:hover,
+        .site-header[data-header-appearance="hero"] .text-primary:focus-visible {
           color: var(--site-header-hero-hover) !important;
         }
-        body:has(.high-impact-hero) .site-header svg,
-        body:has(.high-impact-hero) .site-header .site-header__search-icon,
-        body:has(.high-impact-hero) .site-header .site-header__mobile-toggle svg {
+        .site-header[data-header-appearance="hero"] svg,
+        .site-header[data-header-appearance="hero"] .site-header__search-icon,
+        .site-header[data-header-appearance="hero"] .site-header__mobile-toggle svg {
           color: var(--site-header-hero-icon) !important;
         }
-        body:has(.high-impact-hero) .site-header__submenu {
+        .site-header[data-header-appearance="hero"]__submenu {
           background: var(--site-header-hero-submenu-background);
         }
-        body:has(.high-impact-hero) .site-header__submenu-link,
-        body:has(.high-impact-hero) .site-header__submenu span {
+        .site-header[data-header-appearance="hero"]__submenu-link,
+        .site-header[data-header-appearance="hero"]__submenu span {
           color: var(--site-header-hero-submenu-text) !important;
         }
-        body:has(.high-impact-hero) .site-header__mobile-menu {
+        .site-header[data-header-appearance="hero"]__mobile-menu {
           background: var(--site-header-hero-mobile-background);
         }
-        body:has(.high-impact-hero) .site-header__mobile-menu,
-        body:has(.high-impact-hero) .site-header__mobile-menu a,
-        body:has(.high-impact-hero) .site-header__mobile-menu span,
-        body:has(.high-impact-hero) .site-header__mobile-menu button,
-        body:has(.high-impact-hero) .site-header__mobile-menu .text-primary {
+        .site-header[data-header-appearance="hero"]__mobile-menu,
+        .site-header[data-header-appearance="hero"]__mobile-menu a,
+        .site-header[data-header-appearance="hero"]__mobile-menu span,
+        .site-header[data-header-appearance="hero"]__mobile-menu button,
+        .site-header[data-header-appearance="hero"]__mobile-menu .text-primary {
           color: var(--site-header-hero-submenu-text) !important;
         }
-        body:has(.high-impact-hero) .site-header__logo {
+        .site-header[data-header-appearance="hero"]__logo {
           background-color: var(--site-header-hero-logo);
         }
       `}</style>
