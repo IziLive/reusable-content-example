@@ -51,6 +51,7 @@ function loadAnalytics(marketingConsent: boolean) {
 
 export function CookieConsent() {
   const [consent, setConsent] = useState<Consent | null>(null)
+  const [consentReady, setConsentReady] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [analytics, setAnalytics] = useState(true)
   const [marketing, setMarketing] = useState(true)
@@ -60,6 +61,7 @@ export function CookieConsent() {
     const saved = readConsent()
     setConsent(saved)
     if (saved?.analytics) loadAnalytics(saved.marketing)
+    setConsentReady(true)
     const openSettings = () => {
       const current = readConsent()
       setAnalytics(current?.analytics ?? true)
@@ -128,7 +130,7 @@ export function CookieConsent() {
 
   return (
     <>
-      {!consent && !settingsOpen && !bannerDismissed && (
+      {consentReady && !consent && !settingsOpen && !bannerDismissed && (
         <section className="cookie-consent" aria-label="Настройки файлов cookie">
           <button type="button" className="cookie-consent__close" aria-label="Закрыть окно cookie" onClick={() => setBannerDismissed(true)}>×</button>
           <div className="cookie-consent__copy">
