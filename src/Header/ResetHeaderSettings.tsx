@@ -8,21 +8,22 @@ export const ResetHeaderSettings: React.FC = () => {
 
   const resetSettings = () => {
     const confirmed = window.confirm(
-      'Reset header appearance and behavior to the default settings? The selected navigation menu and its items will remain unchanged.',
+      'Remove all custom header appearance settings and restore the active theme defaults, including the High Impact Hero defaults? The menu position and selected navigation menu will remain unchanged.',
     )
 
     if (!confirmed) return
 
     dispatchFields({ type: 'UPDATE', path: 'hideOnScroll', value: false })
 
-    dispatchFields({ type: 'UPDATE', path: 'appearance.default.backgroundColor', value: '#ffffff' })
-    dispatchFields({ type: 'UPDATE', path: 'appearance.default.backgroundOpacity', value: 0 })
+    // Null means "no custom override": the header and Hero use their own theme defaults.
+    dispatchFields({ type: 'UPDATE', path: 'appearance.default.backgroundColor', value: null })
+    dispatchFields({ type: 'UPDATE', path: 'appearance.default.backgroundOpacity', value: null })
     dispatchFields({ type: 'UPDATE', path: 'appearance.default.textColor', value: null })
     dispatchFields({ type: 'UPDATE', path: 'appearance.default.hoverColor', value: null })
     dispatchFields({ type: 'UPDATE', path: 'appearance.default.iconColor', value: null })
     dispatchFields({ type: 'UPDATE', path: 'appearance.default.logoColor', value: null })
     dispatchFields({ type: 'UPDATE', path: 'appearance.default.submenuBackgroundColor', value: null })
-    dispatchFields({ type: 'UPDATE', path: 'appearance.default.submenuBackgroundOpacity', value: 0 })
+    dispatchFields({ type: 'UPDATE', path: 'appearance.default.submenuBackgroundOpacity', value: null })
     dispatchFields({ type: 'UPDATE', path: 'appearance.default.submenuTextColor', value: null })
   }
 
@@ -32,9 +33,9 @@ export const ResetHeaderSettings: React.FC = () => {
         Reset header settings
       </button>
       <p className="field-description">
-        Restores the default colors, transparency, and scroll behavior.
-        The selected navigation menu and its items are not changed. Save the Header global
-        after resetting to apply the changes.
+        Removes custom colors and transparency so the active theme and the High Impact Hero
+        use their built-in defaults. Menu position and navigation are not changed. Save the
+        Header global after resetting.
       </p>
     </div>
   )
