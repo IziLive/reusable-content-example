@@ -13,7 +13,6 @@ export const ResetHeaderSettings: React.FC = () => {
 
     if (!confirmed) return
 
-    dispatchFields({ type: 'UPDATE', path: 'menuAlignment', value: 'left' })
     dispatchFields({ type: 'UPDATE', path: 'hideOnScroll', value: false })
 
     dispatchFields({ type: 'UPDATE', path: 'appearance.default.backgroundColor', value: '#ffffff' })
@@ -33,7 +32,7 @@ export const ResetHeaderSettings: React.FC = () => {
         Reset header settings
       </button>
       <p className="field-description">
-        Restores the default colors, transparency, menu alignment, and scroll behavior.
+        Restores the default colors, transparency, and scroll behavior.
         The selected navigation menu and its items are not changed. Save the Header global
         after resetting to apply the changes.
       </p>
