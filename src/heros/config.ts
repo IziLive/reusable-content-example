@@ -70,6 +70,19 @@ export const hero: Field = {
       relationTo: 'media',
       required: true,
     },
+    {
+      name: 'overlayOpacity',
+      type: 'number',
+      label: 'Затемнение изображения',
+      defaultValue: 35,
+      min: 0,
+      max: 100,
+      admin: {
+        step: 1,
+        condition: (_, { type } = {}) => type === 'highImpact',
+        description: 'Интенсивность чёрного затемнения поверх изображения (0 — выключено, 100 — максимальное затемнение).',
+      },
+    },
   ],
   label: false,
 }
