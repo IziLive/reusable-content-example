@@ -46,7 +46,7 @@ export const HeaderClient: React.FC<{ data: Header }> = ({ data }) => {
   const settings = data as HeaderSettings
   const [theme, setTheme] = useState<string | null>(null)
   const [scrollHidden, setScrollHidden] = useState(false)
-  const { headerTheme, setHeaderTheme } = useHeaderTheme()
+  const { headerTheme, setHeaderTheme, headerOverHero, setHeaderOverHero } = useHeaderTheme()
   const pathname = usePathname()
   const hideOnScroll = settings.hideOnScroll === true
 
@@ -81,7 +81,7 @@ export const HeaderClient: React.FC<{ data: Header }> = ({ data }) => {
     return () => window.removeEventListener('scroll', handleScroll)
   }, [hideOnScroll])
 
-  const isOverHero = theme === 'dark'
+  const isOverHero = headerOverHero
   const defaultAppearance = settings.appearance?.default
   const appearance = (isOverHero ? settings.appearance?.overHero : defaultAppearance) || defaultAppearance
   const style = useMemo(() => ({
