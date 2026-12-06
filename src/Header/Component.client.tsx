@@ -46,9 +46,8 @@ const hexToRgba = (
 }
 
 const appearanceVariables = (appearance: HeaderAppearance | null | undefined, prefix: string) => {
-  // Header colors are independent from the site's light/dark theme.
-  // Over a Hero image, use white defaults; on regular pages, use neutral dark defaults.
-  const textFallback = prefix === 'hero' ? '#ffffff' : '#0D0D0D'
+  // One set of defaults is shared by regular pages and every Hero mode.
+  const textFallback = '#0D0D0D'
 
   return {
     [`--site-header-${prefix}-background`]: hexToRgba(
@@ -149,7 +148,9 @@ export const HeaderClient: React.FC<{ data: Header }> = ({ data }) => {
         .site-header .site-header__search-icon, .site-header .site-header__mobile-toggle svg {
           color: var(--site-header-regular-icon) !important;
         }
-        .site-header__submenu { background: var(--site-header-regular-submenu-background); }
+        .site-header .site-header__submenu {
+          background-color: var(--site-header-regular-submenu-background) !important;
+        }
         .site-header__submenu-link, .site-header__submenu span {
           color: var(--site-header-regular-submenu-text) !important;
         }
@@ -184,7 +185,7 @@ export const HeaderClient: React.FC<{ data: Header }> = ({ data }) => {
           color: var(--site-header-hero-icon) !important;
         }
         body:has(.high-impact-hero) .site-header .site-header__submenu {
-          background: var(--site-header-hero-submenu-background);
+          background-color: var(--site-header-hero-submenu-background) !important;
         }
         body:has(.high-impact-hero) .site-header .site-header__submenu-link,
         body:has(.high-impact-hero) .site-header .site-header__submenu span {
