@@ -119,7 +119,7 @@ export const HeaderClient: React.FC<{ data: Header }> = ({ data }) => {
         .site-header__submenu-link, .site-header__submenu span { color: var(--site-header-submenu-text) !important; }
         .site-header__mobile-menu { background: var(--site-header-submenu-background); }
         .site-header__mobile-menu, .site-header__mobile-menu a, .site-header__mobile-menu span,
-        .site-header__mobile-menu button { color: var(--site-header-submenu-text); }
+        .site-header__mobile-menu button { color: var(--site-header-submenu-text); }\n        .site-header__mobile-menu .text-primary { color: var(--site-header-submenu-text) !important; }
       `}</style>
       <div className="container flex items-end justify-between py-8 lg:gap-8">
         <Link href="/">
