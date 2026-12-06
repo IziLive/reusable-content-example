@@ -79,7 +79,26 @@ export function CookieConsent() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
     setConsent(next)
     setSettingsOpen(false)
-    if (next.analytics) loadAnalytics()
+
+    const metrikaID = process.env.NEXT_PUBLIC_YANDEX_METRIKA_ID
+    const gaID = process.env.NEXT_PUBLIC_GA_ID
+
+    if (next.analytics) {
+      loadAnalytics()
+      if (metrikaID && typeof window !== 'undefined' && 'ym' in window) {
+        ;(window as Window & { ym?: (...args: unknown[]) => void }).ym?.(Number(metrikaID), 'consent', true)
+      }
+      if (gaID && typeof window !== 'undefined' && 'gtag' in window) {
+        ;(window as Window & { gtag?: (...args: unknown[]) => void }).gtag?.('consent', 'update', { analytics_storage: 'granted' })
+      }
+    } else {
+      if (metrikaID && typeof window !== 'undefined' && 'ym' in window) {
+        ;(window as Window & { ym?: (...args: unknown[]) => void }).ym?.(Number(metrikaID), 'consent', false)
+      }
+      if (gaID && typeof window !== 'undefined' && 'gtag' in window) {
+        ;(window as Window & { gtag?: (...args: unknown[]) => void }).gtag?.('consent', 'update', { analytics_storage: 'denied' })
+      }
+    }
   }, [])
 
   const openSettings = () => {
