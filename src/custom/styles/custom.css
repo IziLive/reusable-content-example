@@ -570,3 +570,9 @@ html[data-theme='light'] body p.category-description,
 html[data-theme='light'] body p.category-material-description {
   color: #171717 !important;
 }
+
+
+/* Improve task description contrast in the light theme only. */
+html[data-theme='light'] body .quiz-description {
+  color: #171717 !important;
+}
