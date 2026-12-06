@@ -52,8 +52,9 @@ function loadAnalytics(marketingConsent: boolean) {
 export function CookieConsent() {
   const [consent, setConsent] = useState<Consent | null>(null)
   const [settingsOpen, setSettingsOpen] = useState(false)
-  const [analytics, setAnalytics] = useState(false)
-  const [marketing, setMarketing] = useState(false)
+  const [analytics, setAnalytics] = useState(true)
+  const [marketing, setMarketing] = useState(true)
+  const [bannerDismissed, setBannerDismissed] = useState(false)
 
   useEffect(() => {
     const saved = readConsent()
@@ -61,8 +62,8 @@ export function CookieConsent() {
     if (saved?.analytics) loadAnalytics(saved.marketing)
     const openSettings = () => {
       const current = readConsent()
-      setAnalytics(current?.analytics ?? false)
-      setMarketing(current?.marketing ?? false)
+      setAnalytics(current?.analytics ?? true)
+      setMarketing(current?.marketing ?? true)
       setSettingsOpen(true)
     }
     window.addEventListener(OPEN_SETTINGS_EVENT, openSettings)
@@ -120,15 +121,16 @@ export function CookieConsent() {
   }, [consent?.analytics])
 
   const openSettings = () => {
-    setAnalytics(consent?.analytics ?? false)
-    setMarketing(consent?.marketing ?? false)
+    setAnalytics(consent?.analytics ?? true)
+    setMarketing(consent?.marketing ?? true)
     setSettingsOpen(true)
   }
 
   return (
     <>
-      {!consent && !settingsOpen && (
+      {!consent && !settingsOpen && !bannerDismissed && (
         <section className="cookie-consent" aria-label="Настройки файлов cookie">
+          <button type="button" className="cookie-consent__close" aria-label="Закрыть окно cookie" onClick={() => setBannerDismissed(true)}>×</button>
           <div className="cookie-consent__copy">
             <strong>Мы используем файлы cookie</strong>
             <p>Обязательные cookie необходимы для корректной работы сайта и используются всегда. Аналитика и персонализация рекламы включаются только с вашего согласия. Если вы откажетесь от рекламных cookie, обычная неперсонализированная реклама всё равно может показываться. Изменить выбор можно в любой момент в настройках cookies.</p>
