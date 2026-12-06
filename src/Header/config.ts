@@ -3,24 +3,22 @@ import type { GlobalConfig } from 'payload'
 import { link } from '@/fields/link'
 import { revalidateHeader } from './hooks/revalidateHeader'
 
-const colorField = (name: string, label: string, defaultValue?: string) => ({
+const colorField = (name: string, label: string) => ({
   name,
   type: 'text' as const,
   label,
-  ...(defaultValue ? { defaultValue } : {}),
   validate: (value: unknown) =>
     !value || (typeof value === 'string' && /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(value)) || 'Enter a valid hex color, for example #ffffff.',
 })
 
 const appearanceFields = () => [
-  colorField('backgroundColor', 'Background color', '#ffffff'),
+  colorField('backgroundColor', 'Background color'),
   {
     name: 'backgroundOpacity',
     type: 'number' as const,
     label: 'Background opacity (%)',
     min: 0,
     max: 100,
-    defaultValue: 0,
   },
   colorField('textColor', 'Menu text color'),
   colorField('hoverColor', 'Menu hover color'),
@@ -33,7 +31,6 @@ const appearanceFields = () => [
     label: 'Submenu background opacity (%)',
     min: 0,
     max: 100,
-    defaultValue: 0,
   },
   colorField('submenuTextColor', 'Submenu text color'),
 ]
