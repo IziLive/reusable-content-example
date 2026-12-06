@@ -3,6 +3,18 @@
 import React from 'react'
 import { useAllFormFields } from '@payloadcms/ui'
 
+const appearancePaths = [
+  'appearance.default.backgroundColor',
+  'appearance.default.backgroundOpacity',
+  'appearance.default.textColor',
+  'appearance.default.hoverColor',
+  'appearance.default.iconColor',
+  'appearance.default.logoColor',
+  'appearance.default.submenuBackgroundColor',
+  'appearance.default.submenuBackgroundOpacity',
+  'appearance.default.submenuTextColor',
+]
+
 export const ResetHeaderSettings: React.FC = () => {
   const [, dispatchFields] = useAllFormFields()
 
@@ -13,18 +25,22 @@ export const ResetHeaderSettings: React.FC = () => {
 
     if (!confirmed) return
 
-    dispatchFields({ type: 'UPDATE', path: 'hideOnScroll', value: false })
+    // Update both current and initial values so the admin form visibly clears each override.
+    dispatchFields({
+      type: 'UPDATE',
+      path: 'hideOnScroll',
+      value: false,
+      initialValue: false,
+    })
 
-    // Null means "no custom override": the header and Hero use their own theme defaults.
-    dispatchFields({ type: 'UPDATE', path: 'appearance.default.backgroundColor', value: null })
-    dispatchFields({ type: 'UPDATE', path: 'appearance.default.backgroundOpacity', value: null })
-    dispatchFields({ type: 'UPDATE', path: 'appearance.default.textColor', value: null })
-    dispatchFields({ type: 'UPDATE', path: 'appearance.default.hoverColor', value: null })
-    dispatchFields({ type: 'UPDATE', path: 'appearance.default.iconColor', value: null })
-    dispatchFields({ type: 'UPDATE', path: 'appearance.default.logoColor', value: null })
-    dispatchFields({ type: 'UPDATE', path: 'appearance.default.submenuBackgroundColor', value: null })
-    dispatchFields({ type: 'UPDATE', path: 'appearance.default.submenuBackgroundOpacity', value: null })
-    dispatchFields({ type: 'UPDATE', path: 'appearance.default.submenuTextColor', value: null })
+    appearancePaths.forEach((path) => {
+      dispatchFields({
+        type: 'UPDATE',
+        path,
+        value: null,
+        initialValue: null,
+      })
+    })
   }
 
   return (
