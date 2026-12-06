@@ -78,7 +78,8 @@ export const HeaderClient: React.FC<{ data: Header }> = ({ data }) => {
   const headerRef = useRef<HTMLElement>(null)
   const hideOnScroll = settings.hideOnScroll === true
   const regularAppearance = settings.appearance?.default
-  const heroAppearance = settings.appearance?.overHero
+  // One shared appearance configuration is used on regular pages and over every Hero.
+  const heroAppearance = regularAppearance
 
   // Move the header by the same number of pixels as the page scrolls.
   // This avoids threshold-based jumps and keeps the motion synchronized with scrolling.
