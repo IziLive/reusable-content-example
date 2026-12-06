@@ -3,11 +3,11 @@ import type { GlobalConfig } from 'payload'
 import { link } from '@/fields/link'
 import { revalidateHeader } from './hooks/revalidateHeader'
 
-const colorField = (name: string, label: string, defaultValue: string) => ({
+const colorField = (name: string, label: string, defaultValue?: string) => ({
   name,
   type: 'text' as const,
   label,
-  defaultValue,
+  ...(defaultValue ? { defaultValue } : {}),
   validate: (value: unknown) =>
     !value || (typeof value === 'string' && /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(value)) || 'Enter a valid hex color, for example #ffffff.',
 })
@@ -22,9 +22,9 @@ const appearanceFields = () => [
     max: 100,
     defaultValue: 0,
   },
-  colorField('textColor', 'Menu text color', '#0d0d0d'),
-  colorField('hoverColor', 'Menu hover color', '#2563eb'),
-  colorField('iconColor', 'Icon color', '#0d0d0d'),
+  colorField('textColor', 'Menu text color'),
+  colorField('hoverColor', 'Menu hover color'),
+  colorField('iconColor', 'Icon color'),
   colorField('submenuBackgroundColor', 'Submenu background color', '#ffffff'),
   {
     name: 'submenuBackgroundOpacity',
@@ -32,9 +32,9 @@ const appearanceFields = () => [
     label: 'Submenu background opacity (%)',
     min: 0,
     max: 100,
-    defaultValue: 100,
+    defaultValue: 0,
   },
-  colorField('submenuTextColor', 'Submenu text color', '#0d0d0d'),
+  colorField('submenuTextColor', 'Submenu text color'),
 ]
 
 export const Header: GlobalConfig = {
