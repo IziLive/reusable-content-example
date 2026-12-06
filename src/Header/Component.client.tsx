@@ -95,6 +95,9 @@ export const HeaderClient: React.FC<{ data: Header }> = ({ data }) => {
       appearance?.submenuBackgroundOpacity,
       '#ffffff',
     ),
+    '--site-header-mobile-background': appearance?.submenuBackgroundColor
+      ? hexToRgba(appearance.submenuBackgroundColor, appearance.submenuBackgroundOpacity, '#ffffff')
+      : 'hsl(var(--background))',
     '--site-header-submenu-text': appearance?.submenuTextColor || 'hsl(var(--popover-foreground))',
   }) as React.CSSProperties, [appearance])
 
