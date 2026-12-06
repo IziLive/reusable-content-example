@@ -55,7 +55,7 @@ export const HeaderNav: React.FC<{ data: HeaderType; alignment?: 'left' | 'cente
   return (
     <div className="relative flex items-center lg:min-w-0 lg:flex-1 lg:items-end">
       {/* Full navigation for desktop */}
-      <nav aria-label="Main navigation" className="hidden w-full grid-cols-[1fr_auto_1fr] items-end lg:grid">
+      <nav aria-label="Main navigation" className="hidden w-full grid-cols-[1fr_auto] items-end lg:grid">
         <div className={`flex items-center gap-6 ${desktopMenuAlignment}`}>
         {menuItems.length > 0
           ? menuItems.map((item, i) => {
@@ -203,7 +203,7 @@ export const HeaderNav: React.FC<{ data: HeaderType; alignment?: 'left' | 'cente
               href="/search"
               className="flex items-center gap-2 px-3 py-3 text-primary hover:bg-muted"
             >
-              <SearchIcon size={18} />
+              <SearchIcon className="site-header__search-icon" size={18} />
               Search
             </Link>
           </div>
