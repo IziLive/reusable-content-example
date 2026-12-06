@@ -131,11 +131,10 @@ export function CookieConsent() {
         <section className="cookie-consent" aria-label="Настройки файлов cookie">
           <div className="cookie-consent__copy">
             <strong>Мы используем файлы cookie</strong>
-            <p>Обязательные cookie нужны для работы сайта. С вашего согласия могут использоваться аналитические и рекламные технологии. Изменить выбор можно в любой момент через ссылку в подвале сайта.</p>
+            <p>Обязательные cookie необходимы для корректной работы сайта и используются всегда. Аналитика и персонализация рекламы включаются только с вашего согласия. Если вы откажетесь от рекламных cookie, обычная неперсонализированная реклама всё равно может показываться. Изменить выбор можно в любой момент в настройках cookies.</p>
           </div>
           <div className="cookie-consent__actions">
             <button type="button" className="cookie-consent__button cookie-consent__button--primary" onClick={() => save(true, true)}>Принять все</button>
-            <button type="button" className="cookie-consent__button" onClick={() => save(false, false)}>Отклонить необязательные</button>
             <button type="button" className="cookie-consent__button" onClick={openSettings}>Настроить</button>
           </div>
         </section>
@@ -157,7 +156,7 @@ export function CookieConsent() {
               <input type="checkbox" checked={analytics} onChange={(event) => setAnalytics(event.target.checked)} />
             </label>
             <label className="cookie-consent__option">
-              <span><strong>Реклама</strong><small>Рекламные технологии, если они будут подключены</small></span>
+              <span><strong>Реклама</strong><small>Персонализация и отслеживание рекламы. При отказе обычная неперсонализированная реклама может показываться</small></span>
               <input type="checkbox" checked={marketing} onChange={(event) => setMarketing(event.target.checked)} />
             </label>
             <div className="cookie-consent__actions">
