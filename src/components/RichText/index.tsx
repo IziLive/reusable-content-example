@@ -192,7 +192,7 @@ const createJSXConverters = (enableMediaModal: boolean): JSXConvertersFunction<N
           )}
         >
           {imageURL && (
-            <div className={cn('w-full shrink-0 [&>figure]:my-0', imageWidthClass)}>
+            <div className={cn('w-full shrink-0 [&>figure]:my-0 [&_img]:!mt-[1.7em]', imageWidthClass)}>
               <LightboxImage
                 src={getMediaUrl(imageURL, typeof image?.updatedAt === 'string' ? image.updatedAt : undefined)}
                 alt={imageAlt}
