@@ -1,6 +1,5 @@
 'use client'
 
-import { useHeaderTheme } from '@/providers/HeaderTheme'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
@@ -70,18 +69,12 @@ const appearanceVariables = (appearance: HeaderAppearance | null | undefined, pr
 
 export const HeaderClient: React.FC<{ data: Header }> = ({ data }) => {
   const settings = data as HeaderSettings
-  const [theme, setTheme] = useState<string | null>(null)
   const [isHeroPage, setIsHeroPage] = useState(false)
   const headerRef = useRef<HTMLElement>(null)
-  const { headerTheme, setHeaderTheme } = useHeaderTheme()
   const pathname = usePathname()
   const hideOnScroll = settings.hideOnScroll === true
   const regularAppearance = settings.appearance?.default
   const heroAppearance = settings.appearance?.overHero
-
-  useEffect(() => {
-    setHeaderTheme(null)
-  }, [pathname, setHeaderTheme])
 
   // Detect the rendered hero independently of the global theme and admin toolbar.
   useLayoutEffect(() => {
@@ -98,10 +91,6 @@ export const HeaderClient: React.FC<{ data: Header }> = ({ data }) => {
 
     return () => observer.disconnect()
   }, [pathname])
-
-  useEffect(() => {
-    setTheme(headerTheme ?? null)
-  }, [headerTheme])
 
   // Move the header by the same number of pixels as the page scrolls.
   // This avoids threshold-based jumps and keeps the motion synchronized with scrolling.
@@ -150,7 +139,6 @@ export const HeaderClient: React.FC<{ data: Header }> = ({ data }) => {
     <header
       ref={headerRef}
       className="site-header relative z-20 w-full"
-      data-theme={theme || undefined}
       data-header-appearance={isHeroPage ? 'hero' : 'regular'}
       style={{
         ...style,
