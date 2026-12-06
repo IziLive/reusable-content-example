@@ -150,7 +150,7 @@ export const HeaderClient: React.FC<{ data: Header }> = ({ data }) => {
         }
         .site-header__submenu { background: var(--site-header-regular-submenu-background); }
         .site-header__submenu-link, .site-header__submenu span {
-          color: var(--site-header-regular-mobile-text) !important;
+          color: var(--site-header-regular-submenu-text) !important;
         }
         .site-header__mobile-menu { background: var(--site-header-regular-mobile-background); }
         .site-header__mobile-menu, .site-header__mobile-menu a, .site-header__mobile-menu span,
