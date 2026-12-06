@@ -107,6 +107,15 @@ export const Header: GlobalConfig = {
         description: 'When enabled, the header hides as the page scrolls down and reappears as it scrolls up.',
       },
     },
+    {
+      name: 'resetHeaderSettings',
+      type: 'ui',
+      admin: {
+        components: {
+          Field: '@/Header/ResetHeaderSettings#ResetHeaderSettings',
+        },
+      },
+    },
   ],
   hooks: {
     afterChange: [revalidateHeader],
