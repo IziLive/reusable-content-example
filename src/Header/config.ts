@@ -24,7 +24,8 @@ const appearanceFields = () => [
   },
   colorField('textColor', 'Menu text color'),
   colorField('hoverColor', 'Menu hover color'),
-  colorField('iconColor', 'Icon color'),
+  colorField('iconColor', 'Search and menu icon color'),
+  colorField('logoColor', 'Logo color'),
   colorField('submenuBackgroundColor', 'Submenu background color'),
   {
     name: 'submenuBackgroundOpacity',
@@ -106,7 +107,7 @@ export const Header: GlobalConfig = {
       label: 'Hide on scroll down, show on scroll up',
       defaultValue: false,
       admin: {
-        description: 'When enabled, the header stays at the top, hides while scrolling down, and reappears while scrolling up.',
+        description: 'When enabled, the header hides as the page scrolls down and reappears as it scrolls up.',
       },
     },
   ],
