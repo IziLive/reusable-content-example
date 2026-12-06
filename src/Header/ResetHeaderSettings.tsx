@@ -10,8 +10,6 @@ const appearancePaths = [
   'appearance.default.hoverColor',
   'appearance.default.iconColor',
   'appearance.default.logoColor',
-  'appearance.default.submenuBackgroundColor',
-  'appearance.default.submenuBackgroundOpacity',
   'appearance.default.submenuTextColor',
 ]
 
