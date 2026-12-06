@@ -32,7 +32,7 @@ function loadAnalytics() {
     const script = document.createElement('script')
     script.async = true
     script.dataset.cookieScript = 'yandex-metrika'
-    script.text = `(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();for(var j=0;j<document.scripts.length;j++){if(document.scripts[j].src===r)return;}k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})(window,document,'script','https://mc.yandex.ru/metrika/tag.js','ym');ym(${JSON.stringify(metrikaID)},'init',{clickmap:true,trackLinks:true,accurateTrackBounce:true,webvisor:false});`
+    script.text = `(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};m[i].l=1*new Date();for(var j=0;j<document.scripts.length;j++){if(document.scripts[j].src===r)return;}k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})(window,document,'script','https://mc.yandex.ru/metrika/tag.js','ym');ym(${JSON.stringify(metrikaID)},'consent',true);ym(${JSON.stringify(metrikaID)},'init',{clickmap:true,trackLinks:true,accurateTrackBounce:true,webvisor:false});`
     document.head.appendChild(script)
   }
 
@@ -44,7 +44,7 @@ function loadAnalytics() {
     document.head.appendChild(script)
     const inline = document.createElement('script')
     inline.dataset.cookieScript = 'google-analytics-config'
-    inline.text = `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}window.gtag=gtag;gtag('js',new Date());gtag('config',${JSON.stringify(gaID)});`
+    inline.text = `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}window.gtag=gtag;gtag('consent','default',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});gtag('consent','update',{analytics_storage:'granted'});gtag('js',new Date());gtag('config',${JSON.stringify(gaID)});`
     document.head.appendChild(inline)
   }
 }
