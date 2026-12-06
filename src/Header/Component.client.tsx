@@ -62,7 +62,7 @@ const appearanceVariables = (
   const submenuBackground = appearance?.submenuBackgroundColor
     ? hexToRgba(appearance.submenuBackgroundColor, appearance.submenuBackgroundOpacity, '#ffffff')
     : isHero
-      ? 'hsl(222.2 84% 4.9%)'
+      ? 'transparent'
       : 'hsl(var(--popover))'
 
   return {
