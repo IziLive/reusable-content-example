@@ -8,8 +8,8 @@ const colorField = (name: string, label: string, defaultValue: string) => ({
   type: 'text' as const,
   label,
   defaultValue,
-  validate: (value: string | null | undefined) =>
-    !value || /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(value) || 'Enter a valid hex color, for example #ffffff.',
+  validate: (value: unknown) =>
+    !value || (typeof value === 'string' && /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(value)) || 'Enter a valid hex color, for example #ffffff.',
 })
 
 const appearanceFields = () => [
