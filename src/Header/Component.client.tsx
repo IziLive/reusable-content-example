@@ -52,7 +52,8 @@ export const HeaderClient: React.FC<{ data: Header }> = ({ data }) => {
 
   useEffect(() => {
     setHeaderTheme(null)
-  }, [pathname, setHeaderTheme])
+    setHeaderOverHero(false)
+  }, [pathname, setHeaderTheme, setHeaderOverHero])
 
   useEffect(() => {
     setTheme(headerTheme ?? null)
@@ -86,15 +87,15 @@ export const HeaderClient: React.FC<{ data: Header }> = ({ data }) => {
   const appearance = (isOverHero ? settings.appearance?.overHero : defaultAppearance) || defaultAppearance
   const style = useMemo(() => ({
     '--site-header-background': hexToRgba(appearance?.backgroundColor, appearance?.backgroundOpacity, '#ffffff'),
-    '--site-header-text': appearance?.textColor || '#0d0d0d',
-    '--site-header-hover': appearance?.hoverColor || '#2563eb',
-    '--site-header-icon': appearance?.iconColor || appearance?.textColor || '#0d0d0d',
+    '--site-header-text': appearance?.textColor || 'hsl(var(--primary))',
+    '--site-header-hover': appearance?.hoverColor || 'hsl(var(--primary))',
+    '--site-header-icon': appearance?.iconColor || appearance?.textColor || 'hsl(var(--primary))',
     '--site-header-submenu-background': hexToRgba(
       appearance?.submenuBackgroundColor,
       appearance?.submenuBackgroundOpacity,
       '#ffffff',
     ),
-    '--site-header-submenu-text': appearance?.submenuTextColor || appearance?.textColor || '#0d0d0d',
+    '--site-header-submenu-text': appearance?.submenuTextColor || 'hsl(var(--popover-foreground))',
   }) as React.CSSProperties, [appearance])
 
   return (
