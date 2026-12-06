@@ -75,7 +75,7 @@ const appearanceVariables = (
       ? submenuBackground
       : isHero ? 'transparent' : 'hsl(var(--background))',
     [`--site-header-${prefix}-mobile-background`]: isHero ? 'transparent' : 'hsl(var(--background))',
-    [`--site-header-${prefix}-submenu-text`]: appearance?.submenuTextColor || textFallback,
+    [`--site-header-${prefix}-submenu-text`]: appearance?.submenuTextColor || appearance?.textColor || textFallback,
     [`--site-header-${prefix}-mobile-text`]: appearance?.submenuTextColor || textFallback,
   }
 }
