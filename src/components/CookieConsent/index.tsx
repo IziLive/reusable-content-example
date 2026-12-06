@@ -100,7 +100,7 @@ export function CookieConsent() {
         })
       }
       if (metrikaID) {
-        ;(window as Window & { [key: string]: unknown })[`disableYaCounter${metrikaID}`] = true
+        ;(window as unknown as Record<string, unknown>)[`disableYaCounter${metrikaID}`] = true
       }
       // A full reload ends already-running tracker code. The saved choice prevents it
       // from being initialized again on the next page load.
