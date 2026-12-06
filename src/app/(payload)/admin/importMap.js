@@ -58,8 +58,11 @@ import { CollectionFilter as CollectionFilter_3817bf644402e67bfe6577f60ef982de }
 import { UploadDropzoneWidget as UploadDropzoneWidget_ab83ff7e88da8d3530831f296ec4756a } from '@payloadcms/ui/rsc'
 import { UploadDropzoneCollectionsField as UploadDropzoneCollectionsField_3817bf644402e67bfe6577f60ef982de } from '@payloadcms/ui'
 
+import { ResetHeaderSettings } from '@/Header/ResetHeaderSettings'
+
 /** @type import('payload').ImportMap */
 export const importMap = {
+  "@/Header/ResetHeaderSettings#ResetHeaderSettings": ResetHeaderSettings,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalCell": RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalField": RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#LexicalDiffComponent": LexicalDiffComponent_44fe37237e0ebf4470c9990d8cb7b07e,
