@@ -20,7 +20,7 @@ const appearanceFields = () => [
     label: 'Background opacity (%)',
     min: 0,
     max: 100,
-    defaultValue: 100,
+    defaultValue: 0,
   },
   colorField('textColor', 'Menu text color', '#0d0d0d'),
   colorField('hoverColor', 'Menu hover color', '#2563eb'),
