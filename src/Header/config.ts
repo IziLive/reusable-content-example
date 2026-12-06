@@ -12,7 +12,7 @@ const colorField = (name: string, label: string, defaultValue: string) => ({
     !value || /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(value) || 'Enter a valid hex color, for example #ffffff.',
 })
 
-const appearanceFields = [
+const appearanceFields = () => [
   colorField('backgroundColor', 'Background color', '#ffffff'),
   {
     name: 'backgroundOpacity',
@@ -90,7 +90,7 @@ export const Header: GlobalConfig = {
           name: 'default',
           type: 'group',
           label: 'Regular pages',
-          fields: appearanceFields,
+          fields: appearanceFields(),
         },
         {
           name: 'overHero',
