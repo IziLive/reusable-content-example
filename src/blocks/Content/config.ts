@@ -2,6 +2,7 @@ import type { Block } from 'payload'
 
 import { TooltipFeature } from '@/features/Tooltip/feature.server'
 import { richTextStyleConfig } from '@/fields/richTextStyleConfig'
+import { defaultLexical } from '@/fields/defaultLexical'
 
 import {
   AlignFeature,
@@ -178,6 +179,51 @@ const InfoCallout: Block = {
   ],
 }
 
+const ImageText: Block = {
+  slug: 'imageText',
+  labels: {
+    singular: 'Изображение и текст',
+    plural: 'Изображения и текст',
+  },
+  fields: [
+    {
+      name: 'image',
+      type: 'upload',
+      relationTo: 'media',
+      required: true,
+      label: 'Изображение',
+    },
+    {
+      name: 'position',
+      type: 'select',
+      label: 'Расположение изображения',
+      defaultValue: 'left',
+      options: [
+        { label: 'Слева', value: 'left' },
+        { label: 'Справа', value: 'right' },
+      ],
+    },
+    {
+      name: 'imageWidth',
+      type: 'select',
+      label: 'Ширина изображения',
+      defaultValue: '40',
+      options: [
+        { label: 'Одна треть', value: '33' },
+        { label: '40%', value: '40' },
+        { label: 'Половина', value: '50' },
+      ],
+    },
+    {
+      name: 'text',
+      type: 'richText',
+      label: 'Текст рядом с изображением',
+      required: true,
+      editor: defaultLexical,
+    },
+  ],
+}
+
 export const Content: Block = {
   slug: 'content',
   interfaceName: 'ContentBlock',
@@ -196,7 +242,7 @@ export const Content: Block = {
             AlignFeature(),
             HeadingFeature({ enabledHeadingSizes: ['h2', 'h3', 'h4'] }),
             BlocksFeature({
-              blocks: [InfoCallout],
+              blocks: [InfoCallout, ImageText],
             }),
             FixedToolbarFeature(),
             InlineToolbarFeature(),
