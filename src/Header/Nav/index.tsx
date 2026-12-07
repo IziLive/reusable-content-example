@@ -116,7 +116,7 @@ export const HeaderNav: React.FC<{ data: HeaderType; alignment?: 'left' | 'cente
 
       <button
         type="button"
-        className="site-header__mobile-toggle inline-flex items-center justify-center rounded p-2 text-primary hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 lg:hidden"
+        className="site-header__mobile-toggle ml-auto inline-flex items-center justify-center rounded p-2 text-primary hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 lg:hidden"
         aria-label={mobileOpen ? 'Close navigation' : 'Open navigation'}
         aria-expanded={mobileOpen}
         aria-controls="header-mobile-navigation"
