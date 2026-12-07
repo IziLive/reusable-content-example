@@ -1,7 +1,7 @@
 'use client'
 
 import React from 'react'
-import { useAllFormFields } from '@payloadcms/ui'
+import { useAllFormFields, useForm } from '@payloadcms/ui'
 
 const appearancePaths = [
   'appearance.default.backgroundColor',
@@ -17,6 +17,7 @@ const appearancePaths = [
 
 export const ResetHeaderSettings: React.FC = () => {
   const [, dispatchFields] = useAllFormFields()
+  const { submit } = useForm()
 
   const resetSettings = () => {
     const confirmed = window.confirm(
@@ -25,12 +26,11 @@ export const ResetHeaderSettings: React.FC = () => {
 
     if (!confirmed) return
 
-    // Update both current and initial values so the admin form visibly clears each override.
+    // Update current values only so the form becomes dirty and can be submitted.
     dispatchFields({
       type: 'UPDATE',
       path: 'hideOnScroll',
       value: false,
-      initialValue: false,
     })
 
     appearancePaths.forEach((path) => {
@@ -38,8 +38,12 @@ export const ResetHeaderSettings: React.FC = () => {
         type: 'UPDATE',
         path,
         value: null,
-        initialValue: null,
       })
+    })
+
+    // Let the form reducer apply the reset before submitting the updated values.
+    window.requestAnimationFrame(() => {
+      void submit()
     })
   }
 
@@ -50,8 +54,8 @@ export const ResetHeaderSettings: React.FC = () => {
       </button>
       <p className="field-description">
         Removes custom colors and transparency so the active theme and the High Impact Hero
-        use their built-in defaults. Menu position and navigation are not changed. Save the
-        Header global after resetting.
+        use their built-in defaults. The reset is saved automatically; menu position and
+        navigation are not changed.
       </p>
     </div>
   )
