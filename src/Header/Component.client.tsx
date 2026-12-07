@@ -238,22 +238,22 @@ export const HeaderClient: React.FC<{ data: Header }> = ({ data }) => {
           }
 
           /* On Hero pages, theme foreground must override the built-in white Hero text. */
-          body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"][data-use-theme-colors="true"][data-use-theme-colors="true"] .text-primary,
-          body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"][data-use-theme-colors="true"][data-use-theme-colors="true"] .site-header__submenu-link,
-          body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"][data-use-theme-colors="true"][data-use-theme-colors="true"] .site-header__submenu span {
+          body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"][data-use-theme-colors="true"] .text-primary,
+          body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"][data-use-theme-colors="true"] .site-header__submenu-link,
+          body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"][data-use-theme-colors="true"] .site-header__submenu span {
             color: hsl(var(--foreground)) !important;
           }
-          body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"][data-use-theme-colors="true"][data-use-theme-colors="true"] a:hover,
-          body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"][data-use-theme-colors="true"][data-use-theme-colors="true"] a:focus-visible,
-          body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"][data-use-theme-colors="true"][data-use-theme-colors="true"] .text-primary:hover,
-          body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"][data-use-theme-colors="true"][data-use-theme-colors="true"] .text-primary:focus-visible {
+          body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"][data-use-theme-colors="true"] a:hover,
+          body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"][data-use-theme-colors="true"] a:focus-visible,
+          body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"][data-use-theme-colors="true"] .text-primary:hover,
+          body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"][data-use-theme-colors="true"] .text-primary:focus-visible {
             color: hsl(var(--foreground)) !important;
           }
-          body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"][data-use-theme-colors="true"][data-use-theme-colors="true"] svg,
-          body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"][data-use-theme-colors="true"][data-use-theme-colors="true"] .site-header__search-icon {
+          body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"][data-use-theme-colors="true"] svg,
+          body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"][data-use-theme-colors="true"] .site-header__search-icon {
             color: hsl(var(--foreground)) !important;
           }
-          body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"][data-use-theme-colors="true"][data-use-theme-colors="true"] .site-header__logo {
+          body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"][data-use-theme-colors="true"] .site-header__logo {
             background-color: hsl(var(--foreground)) !important;
           }
 
