@@ -16,16 +16,17 @@ services:
       - .env
 
   mongo:
-    image: mongo:latest
+    image: mongo:7
     ports:
       - '27017:27017'
     command:
       - --storageEngine=wiredTiger
     volumes:
-      - data:/data/db
+      - payload-mongo-data:/data/db
     logging:
       driver: none
 
 volumes:
-  data:
+  payload-mongo-data:
+    external: true
   node_modules:
