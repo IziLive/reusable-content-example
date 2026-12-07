@@ -264,8 +264,8 @@ export const CommentsClient: React.FC<{ pageID: string; captchaMode: 'turnstile'
           <p className="comments__error" role="alert">Проверка защиты комментариев не настроена.</p>
         ) : null}
         <div className="comments__form-footer">
-          <span>{body.length} / {MAX_LENGTH}</span>
           <button type="submit" disabled={sending || (useTurnstile && !turnstileToken) || (useAltcha && !altchaReady) || captchaMode === 'invalid' || turnstileMisconfigured}>{sending ? 'Отправка…' : 'Отправить'}</button>
+          <span>{body.length} / {MAX_LENGTH}</span>
         </div>
         {error ? <p className="comments__error" role="alert">{error}</p> : null}
         {notice ? <p className="comments__notice" role="status">{notice}</p> : null}
