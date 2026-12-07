@@ -230,32 +230,6 @@ export const HeaderClient: React.FC<{ data: Header }> = ({ data }) => {
             background-color: hsl(var(--popover)) !important;
           }
 
-          /* Keep the built-in High Impact Hero header treatment: transparent surface and white controls. */
-          body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"] {
-            background: transparent !important;
-          }
-          body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"] .text-primary,
-          body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"] .site-header__submenu-link,
-          body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"] .site-header__submenu span {
-            color: #ffffff !important;
-          }
-          body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"] a:hover,
-          body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"] a:focus-visible,
-          body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"] .text-primary:hover,
-          body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"] .text-primary:focus-visible {
-            color: #ffffff !important;
-          }
-          body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"] svg,
-          body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"] .site-header__search-icon {
-            color: #ffffff !important;
-          }
-          body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"] .site-header__logo {
-            background-color: #ffffff !important;
-          }
-          body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"] .site-header__submenu {
-            background: transparent !important;
-            background-color: transparent !important;
-          }
         }
 
         /* Mobile header and navigation use theme tokens only. Desktop custom settings stay untouched. */
