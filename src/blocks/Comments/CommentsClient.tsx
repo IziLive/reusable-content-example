@@ -227,7 +227,7 @@ export const CommentsClient: React.FC<{ pageID: string; captchaMode: 'turnstile'
       ) : null}
 
       {useTurnstile ? <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" strategy="afterInteractive" onLoad={mountTurnstile} /> : null}
-      {useAltcha ? <Script src="/altcha.min.js" strategy="afterInteractive" type="module" onLoad={loadAltchaLocale} /> : null}
+      {useAltcha ? <Script src="/altcha.min.js" strategy="afterInteractive" type="module" onReady={loadAltchaLocale} /> : null}
       <form className="comments__form" onSubmit={submit}>
         {replyTo ? <button className="comments__cancel" type="button" onClick={() => setReplyTo(null)}>Отменить ответ</button> : null}
         <div className="comments__honeypot" aria-hidden="true">
