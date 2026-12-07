@@ -224,7 +224,7 @@ export const HeaderClient: React.FC<{ data: Header }> = ({ data }) => {
           background-color: var(--site-header-hero-logo);
         }
       `}</style>
-      <div className="container flex w-full flex-row-reverse items-end justify-between py-8 lg:flex-row lg:gap-8">
+      <div className="container flex w-full items-end justify-between py-8 lg:gap-8">
         <Link href="/" className="shrink-0" aria-label="Home">
           <Logo loading="eager" priority="high" />
         </Link>
