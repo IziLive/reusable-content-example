@@ -58,12 +58,17 @@ const appearanceVariables = (
   const background = appearance?.backgroundColor
     ? hexToRgba(appearance.backgroundColor, appearance.backgroundOpacity, '#ffffff')
     : backgroundFallback
-  // Hero dropdowns stay transparent by default, independent of the active site theme.
+  // Desktop Hero submenus stay transparent by default. Mobile navigation is always
+  // rendered on a solid surface so its links remain readable over the page content.
   const submenuBackground = appearance?.submenuBackgroundColor
     ? hexToRgba(appearance.submenuBackgroundColor, appearance.submenuBackgroundOpacity, '#ffffff')
     : isHero
       ? 'transparent'
       : 'hsl(var(--popover))'
+  const mobileBackground = appearance?.submenuBackgroundColor
+    ? hexToRgba(appearance.submenuBackgroundColor, 100, '#ffffff')
+    : 'hsl(var(--background))'
+
   return {
     [`--site-header-${prefix}-background`]: background,
     [`--site-header-${prefix}-text`]: appearance?.textColor || textFallback,
@@ -71,10 +76,7 @@ const appearanceVariables = (
     [`--site-header-${prefix}-icon`]: appearance?.iconColor || appearance?.textColor || iconFallback,
     [`--site-header-${prefix}-logo`]: appearance?.logoColor || appearance?.iconColor || appearance?.textColor || iconFallback,
     [`--site-header-${prefix}-submenu-background`]: submenuBackground,
-    [`--site-header-${prefix}-mobile-background`]: appearance?.submenuBackgroundColor
-      ? submenuBackground
-      : isHero ? 'transparent' : 'hsl(var(--background))',
-    [`--site-header-${prefix}-mobile-background`]: isHero ? 'transparent' : 'hsl(var(--background))',
+    [`--site-header-${prefix}-mobile-background`]: mobileBackground,
     [`--site-header-${prefix}-submenu-text`]: appearance?.submenuTextColor || appearance?.textColor || textFallback,
     [`--site-header-${prefix}-mobile-text`]: appearance?.submenuTextColor || textFallback,
   }
@@ -163,12 +165,18 @@ export const HeaderClient: React.FC<{ data: Header }> = ({ data }) => {
         .site-header__submenu-link, .site-header__submenu span {
           color: var(--site-header-regular-submenu-text) !important;
         }
-        .site-header__mobile-menu { background: var(--site-header-regular-mobile-background); }
+        .site-header__mobile-menu {
+          background: var(--site-header-regular-mobile-background);
+          background-color: var(--site-header-regular-mobile-background);
+          color: var(--site-header-regular-mobile-text);
+          opacity: 1;
+        }
         .site-header__mobile-menu, .site-header__mobile-menu a, .site-header__mobile-menu span,
         .site-header__mobile-menu button { color: var(--site-header-regular-mobile-text); }
         .site-header__mobile-menu .text-primary {
           color: var(--site-header-regular-mobile-text) !important;
         }
+
         .site-header__logo {
           background-color: var(--site-header-regular-logo);
           -webkit-mask: url('https://raw.githubusercontent.com/payloadcms/payload/main/packages/ui/src/assets/payload-logo-light.svg') center / contain no-repeat;
@@ -203,6 +211,7 @@ export const HeaderClient: React.FC<{ data: Header }> = ({ data }) => {
         }
         body:has(.high-impact-hero) .site-header .site-header__mobile-menu {
           background: var(--site-header-hero-mobile-background);
+          background-color: var(--site-header-hero-mobile-background);
         }
         body:has(.high-impact-hero) .site-header .site-header__mobile-menu,
         body:has(.high-impact-hero) .site-header .site-header__mobile-menu a,
@@ -215,7 +224,7 @@ export const HeaderClient: React.FC<{ data: Header }> = ({ data }) => {
           background-color: var(--site-header-hero-logo);
         }
       `}</style>
-      <div className="container flex w-full items-end justify-between py-8 lg:gap-8">
+      <div className="container flex w-full flex-row-reverse items-end justify-between py-8 lg:flex-row lg:gap-8">
         <Link href="/" className="shrink-0" aria-label="Home">
           <Logo loading="eager" priority="high" />
         </Link>
