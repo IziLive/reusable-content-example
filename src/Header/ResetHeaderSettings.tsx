@@ -1,6 +1,7 @@
 'use client'
 
 import React from 'react'
+import { useForm } from '@payloadcms/ui'
 import { useAllFormFields } from '@payloadcms/ui'
 
 const appearancePaths = [
@@ -17,6 +18,7 @@ const appearancePaths = [
 
 export const ResetHeaderSettings: React.FC = () => {
   const [, dispatchFields] = useAllFormFields()
+  const { submit } = useForm()
 
   const resetSettings = () => {
     const confirmed = window.confirm(
@@ -30,7 +32,6 @@ export const ResetHeaderSettings: React.FC = () => {
       type: 'UPDATE',
       path: 'hideOnScroll',
       value: false,
-      initialValue: false,
     })
 
     appearancePaths.forEach((path) => {
@@ -38,8 +39,12 @@ export const ResetHeaderSettings: React.FC = () => {
         type: 'UPDATE',
         path,
         value: null,
-        initialValue: null,
       })
+    })
+
+    // Let the form reducer apply the reset before submitting the updated values.
+    window.requestAnimationFrame(() => {
+      void submit()
     })
   }
 
