@@ -65,9 +65,6 @@ const appearanceVariables = (
     : isHero
       ? 'transparent'
       : 'hsl(var(--popover))'
-  // Mobile navigation follows the active site theme and is independent
-  // of the desktop submenu background color and opacity settings.
-  const mobileBackground = 'hsl(var(--background))'
 
   return {
     [`--site-header-${prefix}-background`]: background,
