@@ -146,19 +146,11 @@ export const HeaderClient: React.FC<{ data: Header }> = ({ data }) => {
           transition: none;
           will-change: transform;
         }
-        .site-header nav[aria-label="Main navigation"] .text-primary {
-          color: var(--site-header-regular-text) !important;
-        }
-        .site-header nav[aria-label="Main navigation"] a:hover,
-        .site-header nav[aria-label="Main navigation"] a:focus-visible,
-        .site-header nav[aria-label="Main navigation"] .text-primary:hover,
-        .site-header nav[aria-label="Main navigation"] .text-primary:focus-visible {
-          color: var(--site-header-regular-hover) !important;
-        }
-        .site-header nav[aria-label="Main navigation"] svg {
-          color: var(--site-header-regular-icon);
-        }
-        .site-header nav[aria-label="Main navigation"] .site-header__search-icon {
+        .site-header .text-primary { color: var(--site-header-regular-text) !important; }
+        .site-header a:hover, .site-header a:focus-visible, .site-header .text-primary:hover,
+        .site-header .text-primary:focus-visible { color: var(--site-header-regular-hover) !important; }
+        .site-header svg { color: var(--site-header-regular-icon); }
+        .site-header .site-header__search-icon, .site-header .site-header__mobile-toggle svg {
           color: var(--site-header-regular-icon) !important;
         }
         .site-header .site-header__submenu {
@@ -186,19 +178,18 @@ export const HeaderClient: React.FC<{ data: Header }> = ({ data }) => {
         body:has(.high-impact-hero) .site-header {
           background: var(--site-header-hero-background);
         }
-        body:has(.high-impact-hero) .site-header nav[aria-label="Main navigation"] .text-primary {
+        body:has(.high-impact-hero) .site-header .text-primary {
           color: var(--site-header-hero-text) !important;
         }
-        body:has(.high-impact-hero) .site-header nav[aria-label="Main navigation"] a:hover,
-        body:has(.high-impact-hero) .site-header nav[aria-label="Main navigation"] a:focus-visible,
-        body:has(.high-impact-hero) .site-header nav[aria-label="Main navigation"] .text-primary:hover,
-        body:has(.high-impact-hero) .site-header nav[aria-label="Main navigation"] .text-primary:focus-visible {
+        body:has(.high-impact-hero) .site-header a:hover,
+        body:has(.high-impact-hero) .site-header a:focus-visible,
+        body:has(.high-impact-hero) .site-header .text-primary:hover,
+        body:has(.high-impact-hero) .site-header .text-primary:focus-visible {
           color: var(--site-header-hero-hover) !important;
         }
-        body:has(.high-impact-hero) .site-header nav[aria-label="Main navigation"] svg {
-          color: var(--site-header-hero-icon) !important;
-        }
-        body:has(.high-impact-hero) .site-header nav[aria-label="Main navigation"] .site-header__search-icon {
+        body:has(.high-impact-hero) .site-header svg,
+        body:has(.high-impact-hero) .site-header .site-header__search-icon,
+        body:has(.high-impact-hero) .site-header .site-header__mobile-toggle svg {
           color: var(--site-header-hero-icon) !important;
         }
         body:has(.high-impact-hero) .site-header .site-header__submenu {
@@ -209,9 +200,38 @@ export const HeaderClient: React.FC<{ data: Header }> = ({ data }) => {
         body:has(.high-impact-hero) .site-header .site-header__submenu span {
           color: var(--site-header-hero-submenu-text) !important;
         }
+        /* Mobile header and navigation use theme tokens only. Desktop custom settings stay untouched. */
+        @media (max-width: 1023px) {
+          .site-header {
+            background: hsl(var(--background)) !important;
+            background-color: hsl(var(--background)) !important;
+          }
+          .site-header .site-header__logo {
+            background-color: hsl(var(--foreground)) !important;
+          }
+          .site-header .site-header__mobile-toggle,
+          .site-header .site-header__mobile-toggle.text-primary,
+          .site-header .site-header__mobile-toggle svg {
+            color: hsl(var(--foreground)) !important;
+          }
+          .site-header .site-header__mobile-menu {
+            background: hsl(var(--background)) !important;
+            background-color: hsl(var(--background)) !important;
+            color: hsl(var(--foreground)) !important;
+            opacity: 1;
+          }
+          .site-header .site-header__mobile-menu a,
+          .site-header .site-header__mobile-menu span,
+          .site-header .site-header__mobile-menu button,
+          .site-header .site-header__mobile-menu .text-primary,
+          .site-header .site-header__mobile-menu svg {
+            color: hsl(var(--foreground)) !important;
+          }
+        }
         body:has(.high-impact-hero) .site-header .site-header__logo {
           background-color: var(--site-header-hero-logo);
         }
+        body:has(.high-impact-hero) .site-header .site-header__mobile-menu {}
       `}</style>
       <div className="container flex w-full items-end justify-between py-8 lg:gap-8">
         <Link href="/" className="shrink-0" aria-label="Home">
