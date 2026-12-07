@@ -82,6 +82,12 @@ export const HeaderClient: React.FC<{ data: Header }> = ({ data }) => {
   const headerRef = useRef<HTMLElement>(null)
   const hideOnScroll = settings.hideOnScroll === true
   const regularAppearance = settings.appearance?.default
+  // Scrolling controls visibility only. Theme colors are the fallback only while
+  // the user has not configured any Header appearance values.
+  const hasCustomAppearance = Object.values(regularAppearance || {}).some(
+    (value) => value !== null && value !== undefined && value !== '',
+  )
+  const useThemeColors = !hasCustomAppearance
   // One shared appearance configuration is used on regular pages and over every Hero.
   const heroAppearance = regularAppearance
 
@@ -133,6 +139,7 @@ export const HeaderClient: React.FC<{ data: Header }> = ({ data }) => {
       ref={headerRef}
       className="site-header relative z-20 w-full"
       data-hide-on-scroll={hideOnScroll ? "true" : "false"}
+      data-use-theme-colors={useThemeColors ? "true" : "false"}
       style={{
         ...style,
         position: hideOnScroll ? 'sticky' : 'relative',
@@ -204,49 +211,49 @@ export const HeaderClient: React.FC<{ data: Header }> = ({ data }) => {
         /* When hide-on-scroll is enabled, desktop header colors come from the active site theme,
            not the custom Header appearance fields. Mobile rules are intentionally unaffected. */
         @media (min-width: 1024px) {
-          .site-header[data-hide-on-scroll="true"] {
+          .site-header[data-hide-on-scroll="true"][data-use-theme-colors="true"] {
             background: hsl(var(--background)) !important;
           }
-          .site-header[data-hide-on-scroll="true"] .text-primary,
-          .site-header[data-hide-on-scroll="true"] .site-header__submenu-link,
-          .site-header[data-hide-on-scroll="true"] .site-header__submenu span {
+          .site-header[data-hide-on-scroll="true"][data-use-theme-colors="true"] .text-primary,
+          .site-header[data-hide-on-scroll="true"][data-use-theme-colors="true"] .site-header__submenu-link,
+          .site-header[data-hide-on-scroll="true"][data-use-theme-colors="true"] .site-header__submenu span {
             color: hsl(var(--foreground)) !important;
           }
-          .site-header[data-hide-on-scroll="true"] a:hover,
-          .site-header[data-hide-on-scroll="true"] a:focus-visible,
-          .site-header[data-hide-on-scroll="true"] .text-primary:hover,
-          .site-header[data-hide-on-scroll="true"] .text-primary:focus-visible {
+          .site-header[data-hide-on-scroll="true"][data-use-theme-colors="true"] a:hover,
+          .site-header[data-hide-on-scroll="true"][data-use-theme-colors="true"] a:focus-visible,
+          .site-header[data-hide-on-scroll="true"][data-use-theme-colors="true"] .text-primary:hover,
+          .site-header[data-hide-on-scroll="true"][data-use-theme-colors="true"] .text-primary:focus-visible {
             color: hsl(var(--foreground)) !important;
           }
-          .site-header[data-hide-on-scroll="true"] svg,
-          .site-header[data-hide-on-scroll="true"] .site-header__search-icon {
+          .site-header[data-hide-on-scroll="true"][data-use-theme-colors="true"] svg,
+          .site-header[data-hide-on-scroll="true"][data-use-theme-colors="true"] .site-header__search-icon {
             color: hsl(var(--foreground)) !important;
           }
-          .site-header[data-hide-on-scroll="true"] .site-header__logo {
+          .site-header[data-hide-on-scroll="true"][data-use-theme-colors="true"] .site-header__logo {
             background-color: hsl(var(--foreground)) !important;
           }
-          .site-header[data-hide-on-scroll="true"] .site-header__submenu {
+          .site-header[data-hide-on-scroll="true"][data-use-theme-colors="true"] .site-header__submenu {
             background: hsl(var(--popover)) !important;
             background-color: hsl(var(--popover)) !important;
           }
 
           /* On Hero pages, theme foreground must override the built-in white Hero text. */
-          body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"] .text-primary,
-          body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"] .site-header__submenu-link,
-          body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"] .site-header__submenu span {
+          body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"][data-use-theme-colors="true"][data-use-theme-colors="true"] .text-primary,
+          body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"][data-use-theme-colors="true"][data-use-theme-colors="true"] .site-header__submenu-link,
+          body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"][data-use-theme-colors="true"][data-use-theme-colors="true"] .site-header__submenu span {
             color: hsl(var(--foreground)) !important;
           }
-          body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"] a:hover,
-          body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"] a:focus-visible,
-          body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"] .text-primary:hover,
-          body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"] .text-primary:focus-visible {
+          body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"][data-use-theme-colors="true"][data-use-theme-colors="true"] a:hover,
+          body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"][data-use-theme-colors="true"][data-use-theme-colors="true"] a:focus-visible,
+          body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"][data-use-theme-colors="true"][data-use-theme-colors="true"] .text-primary:hover,
+          body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"][data-use-theme-colors="true"][data-use-theme-colors="true"] .text-primary:focus-visible {
             color: hsl(var(--foreground)) !important;
           }
-          body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"] svg,
-          body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"] .site-header__search-icon {
+          body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"][data-use-theme-colors="true"][data-use-theme-colors="true"] svg,
+          body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"][data-use-theme-colors="true"][data-use-theme-colors="true"] .site-header__search-icon {
             color: hsl(var(--foreground)) !important;
           }
-          body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"] .site-header__logo {
+          body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"][data-use-theme-colors="true"][data-use-theme-colors="true"] .site-header__logo {
             background-color: hsl(var(--foreground)) !important;
           }
 
