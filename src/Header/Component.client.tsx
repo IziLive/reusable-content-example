@@ -132,6 +132,7 @@ export const HeaderClient: React.FC<{ data: Header }> = ({ data }) => {
     <header
       ref={headerRef}
       className="site-header relative z-20 w-full"
+      data-hide-on-scroll={hideOnScroll ? "true" : "false"}
       style={{
         ...style,
         position: hideOnScroll ? 'sticky' : 'relative',
@@ -200,6 +201,48 @@ export const HeaderClient: React.FC<{ data: Header }> = ({ data }) => {
         body:has(.high-impact-hero) .site-header .site-header__submenu span {
           color: var(--site-header-hero-submenu-text) !important;
         }
+        /* Keep desktop custom colors active when the hide-on-scroll behavior is enabled. */
+        @media (min-width: 1024px) {
+          .site-header[data-hide-on-scroll="true"] {
+            background: var(--site-header-regular-background) !important;
+          }
+          .site-header[data-hide-on-scroll="true"] .text-primary {
+            color: var(--site-header-regular-text) !important;
+          }
+          .site-header[data-hide-on-scroll="true"] a:hover,
+          .site-header[data-hide-on-scroll="true"] a:focus-visible,
+          .site-header[data-hide-on-scroll="true"] .text-primary:hover,
+          .site-header[data-hide-on-scroll="true"] .text-primary:focus-visible {
+            color: var(--site-header-regular-hover) !important;
+          }
+          .site-header[data-hide-on-scroll="true"] svg,
+          .site-header[data-hide-on-scroll="true"] .site-header__search-icon {
+            color: var(--site-header-regular-icon) !important;
+          }
+          .site-header[data-hide-on-scroll="true"] .site-header__logo {
+            background-color: var(--site-header-regular-logo) !important;
+          }
+          body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"] {
+            background: var(--site-header-hero-background) !important;
+          }
+          body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"] .text-primary {
+            color: var(--site-header-hero-text) !important;
+          }
+          body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"] a:hover,
+          body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"] a:focus-visible,
+          body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"] .text-primary:hover,
+          body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"] .text-primary:focus-visible {
+            color: var(--site-header-hero-hover) !important;
+          }
+          body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"] svg,
+          body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"] .site-header__search-icon {
+            color: var(--site-header-hero-icon) !important;
+          }
+          body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"] .site-header__logo {
+            background-color: var(--site-header-hero-logo) !important;
+          }
+        }
+
         /* Mobile header and navigation use theme tokens only. Desktop custom settings stay untouched. */
         @media (max-width: 1023px) {
           .site-header {
