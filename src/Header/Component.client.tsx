@@ -201,45 +201,60 @@ export const HeaderClient: React.FC<{ data: Header }> = ({ data }) => {
         body:has(.high-impact-hero) .site-header .site-header__submenu span {
           color: var(--site-header-hero-submenu-text) !important;
         }
-        /* Keep desktop custom colors active when the hide-on-scroll behavior is enabled. */
+        /* When hide-on-scroll is enabled, desktop header colors come from the active site theme,
+           not the custom Header appearance fields. Mobile rules are intentionally unaffected. */
         @media (min-width: 1024px) {
           .site-header[data-hide-on-scroll="true"] {
-            background: var(--site-header-regular-background) !important;
+            background: hsl(var(--background)) !important;
           }
-          .site-header[data-hide-on-scroll="true"] .text-primary {
-            color: var(--site-header-regular-text) !important;
+          .site-header[data-hide-on-scroll="true"] .text-primary,
+          .site-header[data-hide-on-scroll="true"] .site-header__submenu-link,
+          .site-header[data-hide-on-scroll="true"] .site-header__submenu span {
+            color: hsl(var(--foreground)) !important;
           }
           .site-header[data-hide-on-scroll="true"] a:hover,
           .site-header[data-hide-on-scroll="true"] a:focus-visible,
           .site-header[data-hide-on-scroll="true"] .text-primary:hover,
           .site-header[data-hide-on-scroll="true"] .text-primary:focus-visible {
-            color: var(--site-header-regular-hover) !important;
+            color: hsl(var(--foreground)) !important;
           }
           .site-header[data-hide-on-scroll="true"] svg,
           .site-header[data-hide-on-scroll="true"] .site-header__search-icon {
-            color: var(--site-header-regular-icon) !important;
+            color: hsl(var(--foreground)) !important;
           }
           .site-header[data-hide-on-scroll="true"] .site-header__logo {
-            background-color: var(--site-header-regular-logo) !important;
+            background-color: hsl(var(--foreground)) !important;
           }
+          .site-header[data-hide-on-scroll="true"] .site-header__submenu {
+            background: hsl(var(--popover)) !important;
+            background-color: hsl(var(--popover)) !important;
+          }
+
+          /* Keep the built-in High Impact Hero header treatment: transparent surface and white controls. */
           body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"] {
-            background: var(--site-header-hero-background) !important;
+            background: transparent !important;
           }
-          body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"] .text-primary {
-            color: var(--site-header-hero-text) !important;
+          body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"] .text-primary,
+          body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"] .site-header__submenu-link,
+          body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"] .site-header__submenu span {
+            color: #ffffff !important;
           }
           body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"] a:hover,
           body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"] a:focus-visible,
           body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"] .text-primary:hover,
           body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"] .text-primary:focus-visible {
-            color: var(--site-header-hero-hover) !important;
+            color: #ffffff !important;
           }
           body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"] svg,
           body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"] .site-header__search-icon {
-            color: var(--site-header-hero-icon) !important;
+            color: #ffffff !important;
           }
           body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"] .site-header__logo {
-            background-color: var(--site-header-hero-logo) !important;
+            background-color: #ffffff !important;
+          }
+          body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"] .site-header__submenu {
+            background: transparent !important;
+            background-color: transparent !important;
           }
         }
 
