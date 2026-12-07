@@ -231,7 +231,7 @@ export const HeaderClient: React.FC<{ data: Header }> = ({ data }) => {
         body:has(.high-impact-hero) .site-header .site-header__logo {
           background-color: var(--site-header-hero-logo);
         }
-        body:has(.high-impact-hero) .site-header .site-header__mobile-menu {}
+
       `}</style>
       <div className="container flex w-full items-end justify-between py-8 lg:gap-8">
         <Link href="/" className="shrink-0" aria-label="Home">
