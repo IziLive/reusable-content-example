@@ -166,8 +166,8 @@ export const HeaderClient: React.FC<{ data: Header }> = ({ data }) => {
           color: var(--site-header-regular-submenu-text) !important;
         }
         .site-header__mobile-menu {
-          background: var(--site-header-regular-mobile-background);
-          background-color: var(--site-header-regular-mobile-background);
+          background: var(--site-header-regular-mobile-background) !important;
+          background-color: var(--site-header-regular-mobile-background) !important;
           color: var(--site-header-regular-mobile-text);
           opacity: 1;
         }
@@ -210,8 +210,8 @@ export const HeaderClient: React.FC<{ data: Header }> = ({ data }) => {
           color: var(--site-header-hero-submenu-text) !important;
         }
         body:has(.high-impact-hero) .site-header .site-header__mobile-menu {
-          background: var(--site-header-hero-mobile-background);
-          background-color: var(--site-header-hero-mobile-background);
+          background: var(--site-header-hero-mobile-background) !important;
+          background-color: var(--site-header-hero-mobile-background) !important;
         }
         body:has(.high-impact-hero) .site-header .site-header__mobile-menu,
         body:has(.high-impact-hero) .site-header .site-header__mobile-menu a,
