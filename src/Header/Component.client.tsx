@@ -227,6 +227,18 @@ export const HeaderClient: React.FC<{ data: Header }> = ({ data }) => {
           .site-header .site-header__mobile-menu svg {
             color: hsl(var(--foreground)) !important;
           }
+          /* Hero desktop overrides must not leak into the mobile header either. */
+          body:has(.high-impact-hero) .site-header .site-header__mobile-toggle,
+          body:has(.high-impact-hero) .site-header .site-header__mobile-toggle.text-primary,
+          body:has(.high-impact-hero) .site-header .site-header__mobile-toggle svg,
+          body:has(.high-impact-hero) .site-header .site-header__mobile-menu,
+          body:has(.high-impact-hero) .site-header .site-header__mobile-menu a,
+          body:has(.high-impact-hero) .site-header .site-header__mobile-menu span,
+          body:has(.high-impact-hero) .site-header .site-header__mobile-menu button,
+          body:has(.high-impact-hero) .site-header .site-header__mobile-menu .text-primary,
+          body:has(.high-impact-hero) .site-header .site-header__mobile-menu svg {
+            color: hsl(var(--foreground)) !important;
+          }
         }
         body:has(.high-impact-hero) .site-header .site-header__logo {
           background-color: var(--site-header-hero-logo);
