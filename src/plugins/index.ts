@@ -22,7 +22,11 @@ import type { Page, Template } from '@/payload-types'
 import { getServerSideURL } from '@/utilities/getURL'
 
 const generateTitle: GenerateTitle<Page> = ({ doc }) => {
-  return doc?.title ? `${doc.title} | Payload Website Template` : 'Payload Website Template'
+  const title = doc?.title?.trim()
+
+  if (!title) return 'IziLive'
+
+  return title.endsWith('| IziLive') ? title : `${title} | IziLive`
 }
 
 const generateURL: GenerateURL<Page> = ({ doc }) => {

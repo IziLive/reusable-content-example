@@ -176,12 +176,6 @@ export const HeaderClient: React.FC<{ data: Header }> = ({ data }) => {
           opacity: 1;
         }
 
-        .site-header__logo {
-          background-color: var(--site-header-regular-logo);
-          -webkit-mask: url('https://raw.githubusercontent.com/payloadcms/payload/main/packages/ui/src/assets/payload-logo-light.svg') center / contain no-repeat;
-          mask: url('https://raw.githubusercontent.com/payloadcms/payload/main/packages/ui/src/assets/payload-logo-light.svg') center / contain no-repeat;
-        }
-
         /* Hero appearance follows page markup directly; no observer/state race. */
         body:has(.high-impact-hero) .site-header {
           background: var(--site-header-hero-background);
@@ -229,9 +223,6 @@ export const HeaderClient: React.FC<{ data: Header }> = ({ data }) => {
           .site-header[data-hide-on-scroll="true"][data-use-theme-colors="true"] .site-header__search-icon {
             color: hsl(var(--foreground)) !important;
           }
-          .site-header[data-hide-on-scroll="true"][data-use-theme-colors="true"] .site-header__logo {
-            background-color: hsl(var(--foreground)) !important;
-          }
           .site-header[data-hide-on-scroll="true"][data-use-theme-colors="true"] .site-header__submenu {
             background: hsl(var(--popover)) !important;
             background-color: hsl(var(--popover)) !important;
@@ -253,10 +244,6 @@ export const HeaderClient: React.FC<{ data: Header }> = ({ data }) => {
           body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"][data-use-theme-colors="true"] .site-header__search-icon {
             color: hsl(var(--foreground)) !important;
           }
-          body:has(.high-impact-hero) .site-header[data-hide-on-scroll="true"][data-use-theme-colors="true"] .site-header__logo {
-            background-color: hsl(var(--foreground)) !important;
-          }
-
         }
 
         /* Mobile header and navigation use theme tokens only. Desktop custom settings stay untouched. */
@@ -264,9 +251,6 @@ export const HeaderClient: React.FC<{ data: Header }> = ({ data }) => {
           .site-header {
             background: hsl(var(--background)) !important;
             background-color: hsl(var(--background)) !important;
-          }
-          .site-header .site-header__logo {
-            background-color: hsl(var(--foreground)) !important;
           }
           .site-header .site-header__mobile-toggle,
           .site-header .site-header__mobile-toggle.text-primary,
@@ -299,10 +283,6 @@ export const HeaderClient: React.FC<{ data: Header }> = ({ data }) => {
             color: hsl(var(--foreground)) !important;
           }
         }
-        body:has(.high-impact-hero) .site-header .site-header__logo {
-          background-color: var(--site-header-hero-logo);
-        }
-
       `}</style>
       <div className="container flex w-full items-end justify-between py-8 lg:gap-8">
         <Link href="/" className="shrink-0" aria-label="Home">
