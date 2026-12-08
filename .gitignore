@@ -7,7 +7,8 @@ node_modules
 .vercel
 
 # Payload default media upload directory
-public/media/
+public/media/*
+!public/media/izilive-hero.jpg
 
 public/robots.txt
 public/sitemap*.xml
