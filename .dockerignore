@@ -44,4 +44,5 @@ blob-report
 playwright/.cache
 *.tsbuildinfo
 
-public/media
+public/media/*
+!public/media/izilive-hero.jpg
