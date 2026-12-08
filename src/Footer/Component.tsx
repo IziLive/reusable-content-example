@@ -38,11 +38,6 @@ export async function Footer() {
 
   return (
     <footer className="site-footer mt-auto border-t border-border bg-black dark:bg-card text-white">
-      <style>{`
-        .site-footer .site-header__logo {
-          background-color: currentColor !important;
-        }
-      `}</style>
       <div className="container py-8 gap-8 flex flex-col md:flex-row md:justify-between">
         <Link className="flex items-center" href="/">
           <Logo />

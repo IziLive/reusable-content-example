@@ -139,20 +139,22 @@ export type SupportedTimezones =
   | 'Pacific/Fiji';
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LexicalNodes_1A2E6C41".
+ * via the `definition` "LexicalNodes_FC1867CD".
  */
-export type LexicalNodes_1A2E6C41 =
+export type LexicalNodes_FC1867CD =
   | SerializedTextNode
   | SerializedTabNode
   | SerializedLineBreakNode
-  | SerializedParagraphNode<LexicalNodes_1A2E6C41>
-  | SerializedHeadingNode<LexicalNodes_1A2E6C41, 'h1' | 'h2' | 'h3' | 'h4'>
-  | SerializedAutoLinkNode<LexicalNodes_1A2E6C41, LexicalLinkFields>
-  | SerializedLinkNode<LexicalNodes_1A2E6C41, LexicalLinkFields>
+  | SerializedParagraphNode<LexicalNodes_FC1867CD>
+  | SerializedHeadingNode<LexicalNodes_FC1867CD, 'h1' | 'h2' | 'h3' | 'h4'>
+  | SerializedAutoLinkNode<LexicalNodes_FC1867CD, LexicalLinkFields>
+  | SerializedLinkNode<LexicalNodes_FC1867CD, LexicalLinkFields>
   | SerializedUploadNode<'media', LexicalUploadFields_277D1FDE>
   | SerializedRelationshipNode<
       | 'pages'
       | 'comments'
+      | 'polls'
+      | 'quizzes'
       | 'categories'
       | 'payload-kv'
       | 'payload-jobs'
@@ -162,19 +164,48 @@ export type LexicalNodes_1A2E6C41 =
     >;
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LexicalNodes_29D9465F".
+ * via the `definition` "LexicalNodes_1C076BE5".
  */
-export type LexicalNodes_29D9465F =
+export type LexicalNodes_1C076BE5 =
   | SerializedTextNode
   | SerializedTabNode
   | SerializedLineBreakNode
-  | SerializedParagraphNode<LexicalNodes_29D9465F>
+  | SerializedParagraphNode<LexicalNodes_1C076BE5>
+  | SerializedAutoLinkNode<LexicalNodes_1C076BE5, LexicalLinkFields>
+  | SerializedLinkNode<LexicalNodes_1C076BE5, LexicalLinkFields>
   | SerializedUploadNode<'media', LexicalUploadFields_277D1FDE>
-  | SerializedTableNode<LexicalNodes_29D9465F>
-  | SerializedTableCellNode<LexicalNodes_29D9465F>
-  | SerializedTableRowNode<LexicalNodes_29D9465F>
-  | SerializedBlockNode<InfoCallout>
-  | SerializedHeadingNode<LexicalNodes_29D9465F, 'h2' | 'h3' | 'h4'>
+  | SerializedRelationshipNode<
+      | 'pages'
+      | 'comments'
+      | 'polls'
+      | 'quizzes'
+      | 'categories'
+      | 'payload-kv'
+      | 'payload-jobs'
+      | 'payload-locked-documents'
+      | 'payload-preferences'
+      | 'payload-migrations'
+    >
+  | SerializedHorizontalRuleNode
+  | SerializedQuoteNode<LexicalNodes_1C076BE5>
+  | SerializedListNode<LexicalNodes_1C076BE5>
+  | SerializedListItemNode<LexicalNodes_1C076BE5>
+  | SerializedHeadingNode<LexicalNodes_1C076BE5>;
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LexicalNodes_0811978A".
+ */
+export type LexicalNodes_0811978A =
+  | SerializedTextNode
+  | SerializedTabNode
+  | SerializedLineBreakNode
+  | SerializedParagraphNode<LexicalNodes_0811978A>
+  | SerializedUploadNode<'media', LexicalUploadFields_277D1FDE>
+  | SerializedTableNode<LexicalNodes_0811978A>
+  | SerializedTableCellNode<LexicalNodes_0811978A>
+  | SerializedTableRowNode<LexicalNodes_0811978A>
+  | SerializedBlockNode<InfoCallout | ImageText>
+  | SerializedHeadingNode<LexicalNodes_0811978A, 'h2' | 'h3' | 'h4'>
   | {
       type: 'tooltipText';
       version: number;
@@ -189,6 +220,8 @@ export type LexicalNodes_29D9465F =
   | SerializedRelationshipNode<
       | 'pages'
       | 'comments'
+      | 'polls'
+      | 'quizzes'
       | 'categories'
       | 'payload-kv'
       | 'payload-jobs'
@@ -196,28 +229,30 @@ export type LexicalNodes_29D9465F =
       | 'payload-preferences'
       | 'payload-migrations'
     >
-  | SerializedAutoLinkNode<LexicalNodes_29D9465F, LexicalLinkFields>
-  | SerializedLinkNode<LexicalNodes_29D9465F, LexicalLinkFields>
+  | SerializedAutoLinkNode<LexicalNodes_0811978A, LexicalLinkFields>
+  | SerializedLinkNode<LexicalNodes_0811978A, LexicalLinkFields>
   | SerializedHorizontalRuleNode
-  | SerializedQuoteNode<LexicalNodes_29D9465F>
-  | SerializedListNode<LexicalNodes_29D9465F>
-  | SerializedListItemNode<LexicalNodes_29D9465F>;
+  | SerializedQuoteNode<LexicalNodes_0811978A>
+  | SerializedListNode<LexicalNodes_0811978A>
+  | SerializedListItemNode<LexicalNodes_0811978A>;
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LexicalNodes_8B1D8680".
+ * via the `definition` "LexicalNodes_AA631968".
  */
-export type LexicalNodes_8B1D8680 =
+export type LexicalNodes_AA631968 =
   | SerializedTextNode
   | SerializedTabNode
   | SerializedLineBreakNode
-  | SerializedParagraphNode<LexicalNodes_8B1D8680>
-  | SerializedHeadingNode<LexicalNodes_8B1D8680, 'h2' | 'h3' | 'h4'>
-  | SerializedAutoLinkNode<LexicalNodes_8B1D8680, LexicalLinkFields>
-  | SerializedLinkNode<LexicalNodes_8B1D8680, LexicalLinkFields>
+  | SerializedParagraphNode<LexicalNodes_AA631968>
+  | SerializedHeadingNode<LexicalNodes_AA631968, 'h2' | 'h3' | 'h4'>
+  | SerializedAutoLinkNode<LexicalNodes_AA631968, LexicalLinkFields>
+  | SerializedLinkNode<LexicalNodes_AA631968, LexicalLinkFields>
   | SerializedUploadNode<'media', LexicalUploadFields_277D1FDE>
   | SerializedRelationshipNode<
       | 'pages'
       | 'comments'
+      | 'polls'
+      | 'quizzes'
       | 'categories'
       | 'payload-kv'
       | 'payload-jobs'
@@ -227,19 +262,21 @@ export type LexicalNodes_8B1D8680 =
     >;
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LexicalNodes_5AAD9440".
+ * via the `definition` "LexicalNodes_CA4406A2".
  */
-export type LexicalNodes_5AAD9440 =
+export type LexicalNodes_CA4406A2 =
   | SerializedTextNode
   | SerializedTabNode
   | SerializedLineBreakNode
-  | SerializedParagraphNode<LexicalNodes_5AAD9440>
-  | SerializedAutoLinkNode<LexicalNodes_5AAD9440, LexicalLinkFields>
-  | SerializedLinkNode<LexicalNodes_5AAD9440, LexicalLinkFields>
+  | SerializedParagraphNode<LexicalNodes_CA4406A2>
+  | SerializedAutoLinkNode<LexicalNodes_CA4406A2, LexicalLinkFields>
+  | SerializedLinkNode<LexicalNodes_CA4406A2, LexicalLinkFields>
   | SerializedUploadNode<'media', LexicalUploadFields_277D1FDE>
   | SerializedRelationshipNode<
       | 'pages'
       | 'comments'
+      | 'polls'
+      | 'quizzes'
       | 'categories'
       | 'payload-kv'
       | 'payload-jobs'
@@ -268,6 +305,8 @@ export interface Config {
   collections: {
     pages: Page;
     comments: Comment;
+    polls: Poll;
+    quizzes: Quiz;
     media: Media;
     folders: Folder;
     categories: Category;
@@ -289,6 +328,8 @@ export interface Config {
   collectionsSelect: {
     pages: PagesSelect<false> | PagesSelect<true>;
     comments: CommentsSelect<false> | CommentsSelect<true>;
+    polls: PollsSelect<false> | PollsSelect<true>;
+    quizzes: QuizzesSelect<false> | QuizzesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     folders: FoldersSelect<false> | FoldersSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
@@ -367,7 +408,7 @@ export interface Page {
   title: string;
   hero: {
     type: 'none' | 'highImpact' | 'mediumImpact' | 'lowImpact';
-    richText?: LexicalRichText<LexicalNodes_1A2E6C41> | null;
+    richText?: LexicalRichText<LexicalNodes_FC1867CD> | null;
     links?:
       | {
           link: {
@@ -388,9 +429,13 @@ export interface Page {
         }[]
       | null;
     media?: (string | null) | Media;
+    /**
+     * Интенсивность чёрного затемнения поверх изображения (0 — выключено, 100 — максимальное затемнение).
+     */
+    overlayOpacity?: number | null;
   };
   /**
-   * Комментарии автоматически отображаются после первого блока Content. При добавлении блока «Комментарии» их расположение задаётся вручную.
+   * Если блок «Комментарии» не добавлен вручную, они отображаются в самом конце содержимого страницы.
    */
   commentsEnabled?: boolean | null;
   topArea?:
@@ -401,6 +446,8 @@ export interface Page {
         | VerticalNavigationBlock
         | RelatedMaterialsBlock
         | CommentsBlock
+        | PollBlock
+        | QuizBlock
       )[]
     | null;
   layout: (
@@ -410,8 +457,13 @@ export interface Page {
     | VerticalNavigationBlock
     | RelatedMaterialsBlock
     | CommentsBlock
+    | PollBlock
+    | QuizBlock
   )[];
   sidebar?: {
+    /**
+     * Включите, чтобы блоки из Sidebar Content отображались на странице.
+     */
     enabled?: boolean | null;
     width?: ('oneQuarter' | 'oneThird' | 'oneHalf') | null;
     blocks?:
@@ -422,6 +474,8 @@ export interface Page {
           | VerticalNavigationBlock
           | RelatedMaterialsBlock
           | CommentsBlock
+          | PollBlock
+          | QuizBlock
         )[]
       | null;
   };
@@ -433,6 +487,8 @@ export interface Page {
         | VerticalNavigationBlock
         | RelatedMaterialsBlock
         | CommentsBlock
+        | PollBlock
+        | QuizBlock
       )[]
     | null;
   listing?: {
@@ -666,7 +722,7 @@ export interface User {
  * via the `definition` "ContentBlock".
  */
 export interface ContentBlock {
-  richText?: LexicalRichText<LexicalNodes_29D9465F> | null;
+  richText?: LexicalRichText<LexicalNodes_0811978A> | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'content';
@@ -678,7 +734,7 @@ export interface ContentBlock {
 export interface FormBlock {
   form: string | Form;
   enableIntro?: boolean | null;
-  introContent?: LexicalRichText<LexicalNodes_8B1D8680> | null;
+  introContent?: LexicalRichText<LexicalNodes_AA631968> | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'formBlock';
@@ -693,7 +749,7 @@ export interface Form {
   fields?: (Checkbox | Country | Email | Message | Number | Select | State | Text | Textarea)[] | null;
   submitButtonLabel?: string | null;
   confirmationType?: ('message' | 'redirect') | null;
-  confirmationMessage?: LexicalRichText<LexicalNodes_1A2E6C41>;
+  confirmationMessage?: LexicalRichText<LexicalNodes_FC1867CD>;
   redirect?: {
     url: string;
   };
@@ -705,7 +761,7 @@ export interface Form {
         replyTo?: string | null;
         emailFrom?: string | null;
         subject: string;
-        message?: LexicalRichText<LexicalNodes_5AAD9440> | null;
+        message?: LexicalRichText<LexicalNodes_CA4406A2> | null;
         id?: string | null;
       }[]
     | null;
@@ -765,7 +821,7 @@ export interface Email {
  * via the `definition` "Message".
  */
 export interface Message {
-  message?: LexicalRichText<LexicalNodes_5AAD9440> | null;
+  message?: LexicalRichText<LexicalNodes_CA4406A2> | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'message';
@@ -945,6 +1001,119 @@ export interface CommentsBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'comments';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PollBlock".
+ */
+export interface PollBlock {
+  poll: string | Poll;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'poll';
+}
+/**
+ * Создавайте опросы отдельно от страниц, затем вставляйте их в нужные места блоком «Опрос».
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "polls".
+ */
+export interface Poll {
+  id: string;
+  question: string;
+  options?:
+    | {
+        label: string;
+        id?: string | null;
+      }[]
+    | null;
+  selectionMode: 'single' | 'multiple';
+  allowVoteChange?: boolean | null;
+  resultsVisibility: 'afterVote' | 'always' | 'afterClose';
+  /**
+   * Оставьте пустым, чтобы опрос был доступен сразу.
+   */
+  startsAt?: string | null;
+  /**
+   * Оставьте пустым, чтобы не ограничивать срок.
+   */
+  endsAt?: string | null;
+  status: 'draft' | 'open' | 'closed';
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "QuizBlock".
+ */
+export interface QuizBlock {
+  quiz: string | Quiz;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'quiz';
+}
+/**
+ * Создавайте тесты с вопросами, вариантами ответов и решениями. Затем размещайте их на страницах блоком «Тест».
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "quizzes".
+ */
+export interface Quiz {
+  id: string;
+  title: string;
+  description?: string | null;
+  status: 'draft' | 'published' | 'closed';
+  questions?:
+    | {
+        prompt: LexicalRichText<LexicalNodes_CA4406A2>;
+        image?: (string | null) | Media;
+        answerMode: 'single' | 'multiple';
+        options?:
+          | {
+              label: string;
+              isCorrect?: boolean | null;
+              id?: string | null;
+            }[]
+          | null;
+        explanation?: LexicalRichText<LexicalNodes_CA4406A2> | null;
+        points: number;
+        id?: string | null;
+      }[]
+    | null;
+  settings: {
+    passPercent?: number | null;
+    /**
+     * Оставьте пустым без ограничения.
+     */
+    timeLimitMinutes?: number | null;
+    /**
+     * Оставьте пустым без ограничения.
+     */
+    attemptLimit?: number | null;
+    shuffleQuestions?: boolean | null;
+    shuffleOptions?: boolean | null;
+    allowBack?: boolean | null;
+    feedbackMode: 'end' | 'never';
+    allowRetake?: boolean | null;
+  };
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1296,6 +1465,14 @@ export interface PayloadLockedDocument {
         value: string | Comment;
       } | null)
     | ({
+        relationTo: 'polls';
+        value: string | Poll;
+      } | null)
+    | ({
+        relationTo: 'quizzes';
+        value: string | Quiz;
+      } | null)
+    | ({
         relationTo: 'media';
         value: string | Media;
       } | null)
@@ -1426,6 +1603,7 @@ export interface PagesSelect<T extends boolean = true> {
               id?: T;
             };
         media?: T;
+        overlayOpacity?: T;
       };
   commentsEnabled?: T;
   topArea?:
@@ -1437,6 +1615,8 @@ export interface PagesSelect<T extends boolean = true> {
         verticalNavigation?: T | VerticalNavigationBlockSelect<T>;
         relatedMaterials?: T | RelatedMaterialsBlockSelect<T>;
         comments?: T | CommentsBlockSelect<T>;
+        poll?: T | PollBlockSelect<T>;
+        quiz?: T | QuizBlockSelect<T>;
       };
   layout?:
     | T
@@ -1447,6 +1627,8 @@ export interface PagesSelect<T extends boolean = true> {
         verticalNavigation?: T | VerticalNavigationBlockSelect<T>;
         relatedMaterials?: T | RelatedMaterialsBlockSelect<T>;
         comments?: T | CommentsBlockSelect<T>;
+        poll?: T | PollBlockSelect<T>;
+        quiz?: T | QuizBlockSelect<T>;
       };
   sidebar?:
     | T
@@ -1462,6 +1644,8 @@ export interface PagesSelect<T extends boolean = true> {
               verticalNavigation?: T | VerticalNavigationBlockSelect<T>;
               relatedMaterials?: T | RelatedMaterialsBlockSelect<T>;
               comments?: T | CommentsBlockSelect<T>;
+              poll?: T | PollBlockSelect<T>;
+              quiz?: T | QuizBlockSelect<T>;
             };
       };
   bottomArea?:
@@ -1473,6 +1657,8 @@ export interface PagesSelect<T extends boolean = true> {
         verticalNavigation?: T | VerticalNavigationBlockSelect<T>;
         relatedMaterials?: T | RelatedMaterialsBlockSelect<T>;
         comments?: T | CommentsBlockSelect<T>;
+        poll?: T | PollBlockSelect<T>;
+        quiz?: T | QuizBlockSelect<T>;
       };
   listing?:
     | T
@@ -1592,6 +1778,24 @@ export interface CommentsBlockSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "PollBlock_select".
+ */
+export interface PollBlockSelect<T extends boolean = true> {
+  poll?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "QuizBlock_select".
+ */
+export interface QuizBlockSelect<T extends boolean = true> {
+  quiz?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "comments_select".
  */
 export interface CommentsSelect<T extends boolean = true> {
@@ -1602,6 +1806,71 @@ export interface CommentsSelect<T extends boolean = true> {
   body?: T;
   moderationReason?: T;
   status?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "polls_select".
+ */
+export interface PollsSelect<T extends boolean = true> {
+  question?: T;
+  options?:
+    | T
+    | {
+        label?: T;
+        id?: T;
+      };
+  selectionMode?: T;
+  allowVoteChange?: T;
+  resultsVisibility?: T;
+  startsAt?: T;
+  endsAt?: T;
+  status?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "quizzes_select".
+ */
+export interface QuizzesSelect<T extends boolean = true> {
+  title?: T;
+  description?: T;
+  status?: T;
+  questions?:
+    | T
+    | {
+        prompt?: T;
+        image?: T;
+        answerMode?: T;
+        options?:
+          | T
+          | {
+              label?: T;
+              isCorrect?: T;
+              id?: T;
+            };
+        explanation?: T;
+        points?: T;
+        id?: T;
+      };
+  settings?:
+    | T
+    | {
+        passPercent?: T;
+        timeLimitMinutes?: T;
+        attemptLimit?: T;
+        shuffleQuestions?: T;
+        shuffleOptions?: T;
+        allowBack?: T;
+        feedbackMode?: T;
+        allowRetake?: T;
+      };
   createdBy?: T;
   updatedBy?: T;
   updatedAt?: T;
@@ -2171,6 +2440,30 @@ export interface Header {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Align the menu between the fixed logo and search icon. The logo and search positions do not change.
+   */
+  menuAlignment?: ('left' | 'center' | 'right') | null;
+  appearance?: {
+    /**
+     * These settings apply to the header on all pages and in every Hero mode.
+     */
+    default?: {
+      backgroundColor?: string | null;
+      backgroundOpacity?: number | null;
+      textColor?: string | null;
+      hoverColor?: string | null;
+      iconColor?: string | null;
+      logoColor?: string | null;
+      submenuBackgroundColor?: string | null;
+      submenuBackgroundOpacity?: number | null;
+      submenuTextColor?: string | null;
+    };
+  };
+  /**
+   * When enabled, the header hides as the page scrolls down and reappears as it scrolls up.
+   */
+  hideOnScroll?: boolean | null;
   createdBy?: {
     relationTo: 'users';
     value: string | User;
@@ -2256,6 +2549,25 @@ export interface HeaderSelect<T extends boolean = true> {
             };
         id?: T;
       };
+  menuAlignment?: T;
+  appearance?:
+    | T
+    | {
+        default?:
+          | T
+          | {
+              backgroundColor?: T;
+              backgroundOpacity?: T;
+              textColor?: T;
+              hoverColor?: T;
+              iconColor?: T;
+              logoColor?: T;
+              submenuBackgroundColor?: T;
+              submenuBackgroundOpacity?: T;
+              submenuTextColor?: T;
+            };
+      };
+  hideOnScroll?: T;
   createdBy?: T;
   updatedBy?: T;
   updatedAt?: T;
@@ -2328,6 +2640,8 @@ export interface CollectionQueryWidget {
     relatedCollection:
       | 'pages'
       | 'comments'
+      | 'polls'
+      | 'quizzes'
       | 'media'
       | 'folders'
       | 'categories'
@@ -2363,6 +2677,8 @@ export interface ActivityWidget {
       | (
           | 'pages'
           | 'comments'
+          | 'polls'
+          | 'quizzes'
           | 'media'
           | 'folders'
           | 'categories'
@@ -2474,6 +2790,19 @@ export interface InfoCallout {
   radius?: number | null;
   title?: string | null;
   content: string;
+  blockName?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ImageText".
+ */
+export interface ImageText {
+  id: string;
+  blockType: 'imageText';
+  image: string | Media;
+  position?: ('left' | 'right') | null;
+  imageWidth?: ('33' | '40' | '50') | null;
+  text: LexicalRichText<LexicalNodes_1C076BE5>;
   blockName?: string | null;
 }
 /**
