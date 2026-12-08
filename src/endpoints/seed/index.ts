@@ -1,9 +1,9 @@
+import { readFile } from 'node:fs/promises'
 import type { CollectionSlug, Payload, PayloadRequest, File } from 'payload'
 
 import { contactForm as contactFormData } from './contact-form'
 import { contact as contactPageData } from './contact-page'
 import { home } from './home'
-import { image2 } from './image-2'
 import { imageHero1 } from './image-hero-1'
 
 const collections: CollectionSlug[] = [
@@ -16,8 +16,6 @@ const collections: CollectionSlug[] = [
 ]
 
 const globals = ['header', 'footer'] as const
-
-const categories = ['Technology', 'News', 'Finance', 'Design', 'Software', 'Engineering']
 
 // Next.js revalidation errors are normal when seeding the database without a server running
 // i.e. running `yarn seed` locally instead of using the admin UI within an active app
@@ -67,81 +65,20 @@ export const seed = async ({
 
   payload.logger.info(`— Seeding media...`)
 
-  const [image2Buffer, hero1Buffer] = await Promise.all([
-    fetchFileByURL(
-      'https://raw.githubusercontent.com/payloadcms/payload/refs/heads/main/templates/website/src/endpoints/seed/image-post2.webp',
-    ),
-    fetchFileByURL(
-      'https://raw.githubusercontent.com/payloadcms/payload/refs/heads/main/templates/website/src/endpoints/seed/image-hero1.webp',
-    ),
-  ])
+  const heroImageData = await readFile(
+    new URL('../../../public/media/izilive-hero.jpg', import.meta.url),
+  )
+  const hero1Buffer: File = {
+    name: 'izilive-hero.jpg',
+    data: heroImageData,
+    mimetype: 'image/jpeg',
+    size: heroImageData.byteLength,
+  }
 
-  const [image2Doc, imageHomeDoc] = await Promise.all([
-    payload.create({
-      collection: 'media',
-      data: image2,
-      file: image2Buffer,
-      overrideAccess: true,
-    }),
-    payload.create({
-      collection: 'media',
-      data: imageHero1,
-      file: hero1Buffer,
-      overrideAccess: true,
-    }),
-    categories.map((category) =>
-      payload.create({
-        collection: 'categories',
-        data: {
-          title: category,
-          slug: category,
-        },
-        overrideAccess: true,
-      }),
-    ),
-  ])
-
-  const template = await payload.create({
-    collection: 'templates',
-    data: {
-      title: 'Page Template',
-      content: [
-        {
-          blockType: 'content',
-          richText: {
-            root: {
-              children: [
-                {
-                  children: [
-                    {
-                      detail: 0,
-                      format: 0,
-                      mode: 'normal',
-                      style: '',
-                      text: 'Original content',
-                      type: 'text',
-                      version: 1,
-                    },
-                  ],
-                  direction: null,
-                  format: '',
-                  indent: 0,
-                  type: 'paragraph',
-                  version: 1,
-                  textFormat: 0,
-                  textStyle: '',
-                },
-              ],
-              direction: null,
-              format: '',
-              indent: 0,
-              type: 'root',
-              version: 1,
-            },
-          },
-        },
-      ],
-    },
+  const imageHomeDoc = await payload.create({
+    collection: 'media',
+    data: imageHero1,
+    file: hero1Buffer,
     overrideAccess: true,
   })
 
@@ -160,87 +97,13 @@ export const seed = async ({
     payload.create({
       collection: 'pages',
       depth: 0,
-      data: home({ heroImage: imageHomeDoc, metaImage: image2Doc }),
+      data: home({ heroImage: imageHomeDoc }),
       overrideAccess: true,
     }),
     payload.create({
       collection: 'pages',
       depth: 0,
-      data: {
-        title: 'Custom page with overridden template content',
-        slug: 'custom-page-with-overridden-template-content',
-        hero: {
-          type: 'lowImpact',
-
-          links: [],
-        },
-        _status: 'published',
-        layout: [
-          {
-            blockType: 'reusableContent',
-            template: template.id,
-            useTemplateValues: false,
-            content: [
-              {
-                blockType: 'content',
-                richText: {
-                  root: {
-                    children: [
-                      {
-                        children: [
-                          {
-                            detail: 0,
-                            format: 0,
-                            mode: 'normal',
-                            style: '',
-                            text: 'This is content overriding the original',
-                            type: 'text',
-                            version: 1,
-                          },
-                        ],
-                        direction: null,
-                        format: '',
-                        indent: 0,
-                        type: 'paragraph',
-                        version: 1,
-                        textFormat: 0,
-                        textStyle: '',
-                      },
-                    ],
-                    direction: null,
-                    format: '',
-                    indent: 0,
-                    type: 'root',
-                    version: 1,
-                  },
-                },
-              },
-            ],
-          },
-        ],
-      },
-      overrideAccess: true,
-    }),
-    payload.create({
-      collection: 'pages',
-      depth: 0,
-      data: {
-        title: 'Custom page with default template content',
-        slug: 'custom-page-with-default-template-content',
-        hero: {
-          type: 'lowImpact',
-
-          links: [],
-        },
-        _status: 'published',
-        layout: [
-          {
-            blockType: 'reusableContent',
-            template: template.id,
-            useTemplateValues: true,
-          },
-        ],
-      },
+      data: contactPageData({ contactForm }),
       overrideAccess: true,
     }),
   ])
@@ -277,22 +140,6 @@ export const seed = async ({
               url: '/admin',
             },
           },
-          {
-            link: {
-              type: 'custom',
-              label: 'Source Code',
-              newTab: true,
-              url: 'https://github.com/payloadcms/payload/tree/main/templates/website',
-            },
-          },
-          {
-            link: {
-              type: 'custom',
-              label: 'Payload',
-              newTab: true,
-              url: 'https://payloadcms.com/',
-            },
-          },
         ],
       },
       overrideAccess: true,
@@ -300,24 +147,4 @@ export const seed = async ({
   ])
 
   payload.logger.info('Seeded database successfully!')
-}
-
-async function fetchFileByURL(url: string): Promise<File> {
-  const res = await fetch(url, {
-    credentials: 'include',
-    method: 'GET',
-  })
-
-  if (!res.ok) {
-    throw new Error(`Failed to fetch file from ${url}, status: ${res.status}`)
-  }
-
-  const data = await res.arrayBuffer()
-
-  return {
-    name: url.split('/').pop() || `file-${Date.now()}`,
-    data: Buffer.from(data),
-    mimetype: `image/${url.split('.').pop()}`,
-    size: data.byteLength,
-  }
 }
