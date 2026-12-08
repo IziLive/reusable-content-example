@@ -46,3 +46,4 @@ playwright/.cache
 
 public/media/*
 !public/media/izilive-hero.jpg
+!public/media/izilive-logo.svg
