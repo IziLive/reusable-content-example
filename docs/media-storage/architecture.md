@@ -68,9 +68,13 @@
 
 Реализован независимый файловый слой: проверка/создание корня, безопасное разрешение путей, атомарная запись, чтение, копирование без перезаписи, удаление и обработка отсутствующих файлов. Все 18 тестов прошли, включая traversal, абсолютные пути, симлинки/выход из корня, коллизии, частичные записи и удаление. Плагин и Media пока не подключены.
 
-### Этап 2 — адаптер Payload beta.10
+### Этап 2 — адаптер Payload beta.10 (реализация добавлена; локальная проверка ожидается)
 
-Контракт `@payloadcms/plugin-cloud-storage@4.0.0-beta.10` проверен по исходникам соответствующего тега. У `GeneratedAdapter` обязательны `copyFile`, `deleteFile`, `handleDelete`, `handleUpload`, `name` и `staticHandler`; `moveFile`, `generateURL`, `supportsTempFiles` и `onInit` опциональны. `handleUpload` получает уже разрешённый `storageFilePath`; file operations управляют staging, copy, delete и rollback. Пакет имеет peer dependencies `payload`, `react` и `react-dom`; в проект пока не добавлялся. Реализовать контракт адаптера и интеграционные тесты для upload, variants, original, copy, delete, replacement, rollback, draft/versioning и static handler. Проверить, какие именно файлы Payload передаёт в `handleUpload` по ролям.
+Контракт `@payloadcms/plugin-cloud-storage@4.0.0-beta.10` проверен по исходникам соответствующего тега. У `GeneratedAdapter` обязательны `copyFile`, `deleteFile`, `handleDelete`, `handleUpload`, `name` и `staticHandler`; `moveFile`, `generateURL`, `supportsTempFiles` и `onInit` опциональны. `handleUpload` получает уже разрешённый `storageFilePath`; file operations управляют staging, copy, delete и rollback. Пакет имеет peer dependencies `payload`, `react` и `react-dom`; в проект пока не добавлялся.
+
+Добавлены `src/utilities/media-storage/local-adapter.ts` и `tests/int/media-storage/local-adapter.int.spec.ts`. Адаптер сохраняет загруженные байты по готовому storage key, реализует copy/delete, разрешает путь представления по метаданным документа (основной файл, original, variant), выдаёт HTTP-ответы с MIME, ETag, Last-Modified и byte ranges. Он не включает provider-direct uploads и не добавляет `moveFile`/`generateURL`; публичный URL остаётся задачей интеграции плагина и маршрута. Тесты покрывают upload/read, original, variant, диапазоны, 404, copy и delete. Локальный запуск и TypeScript-проверка ещё не подтверждены.
+
+Важно: текущая реализация чтения загружает файл в память целиком перед ответом. До production-включения нужно заменить это потоковой выдачей и проверить большие файлы; адаптер пока не готов к подключению к Media. Проверить, какие именно файлы Payload передаёт в `handleUpload` по ролям.
 
 ### Этап 3 — обработка изображений
 
