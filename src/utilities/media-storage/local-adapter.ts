@@ -148,7 +148,7 @@ export function createLocalMediaStorageAdapter(
               { filename: { equals: params.filename } },
               { 'original.filename': { equals: params.filename } },
               ...configuredVariants.map((variant) => ({
-                [\`variants.\${variant.name}.filename\`]: { equals: params.filename },
+                [`variants.${variant.name}.filename`]: { equals: params.filename },
               })),
             ],
           },
