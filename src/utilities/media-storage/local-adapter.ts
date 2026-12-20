@@ -1,0 +1,259 @@
+import { createHash } from 'node:crypto'
+
+import type {
+  CollectionConfig,
+  FileData,
+  FileHandlerOperation,
+  PayloadRequest,
+  TypeWithID,
+} from 'payload'
+
+import { createMediaFileStore, type MediaFileStore } from './file-store'
+
+type AdapterFile = {
+  buffer: Buffer
+  filename: string
+  filesize: number
+  mimeType: string
+  tempFilePath?: string
+}
+
+type AdapterDoc = FileData &
+  TypeWithID & {
+    _objectKey?: string
+    prefix?: string
+    original?: (FileData & { _objectKey?: string; prefix?: string }) | null
+    variants?: Record<
+      string,
+      (FileData & { _objectKey?: string; prefix?: string }) | null | undefined
+    >
+  }
+
+type StaticHandlerArgs = {
+  doc?: TypeWithID
+  headers?: Headers
+  params: {
+    collection: string
+    filename: string
+    isOriginal?: boolean
+    operation?: FileHandlerOperation
+    prefix?: string
+    uploadReference?: unknown
+  }
+}
+
+export type LocalMediaStorageAdapterOptions = {
+  root?: string
+  useCompositePrefixes?: boolean
+}
+
+export type LocalMediaStorageGeneratedAdapter = {
+  name: string
+  copyFile(args: {
+    collection: CollectionConfig
+    from: string
+    req: PayloadRequest
+    to: string
+  }): Promise<void>
+  deleteFile(args: {
+    collection: CollectionConfig
+    req: PayloadRequest
+    storageFilePath: string
+  }): Promise<void>
+  handleDelete(args: {
+    collection: CollectionConfig
+    doc: AdapterDoc
+    filename: string
+    req: PayloadRequest
+    storageFilePath: string
+  }): Promise<void>
+  handleUpload(args: {
+    collection: CollectionConfig
+    data: Record<string, unknown>
+    file: AdapterFile
+    req: PayloadRequest
+    storageFilePath: string
+  }): Promise<Record<string, unknown>>
+  staticHandler(
+    req: PayloadRequest,
+    args: StaticHandlerArgs,
+  ): Promise<Response>
+}
+
+export type LocalMediaStorageAdapter = (args: {
+  collection: CollectionConfig
+  prefix?: string
+}) => LocalMediaStorageGeneratedAdapter
+
+/**
+ * Local filesystem adapter for @payloadcms/plugin-cloud-storage beta.10.
+ *
+ * The plugin resolves storageFilePath before calling upload/delete/copy methods.
+ * This adapter deliberately treats those values as complete storage-relative keys.
+ */
+export function createLocalMediaStorageAdapter(
+  options: LocalMediaStorageAdapterOptions = {},
+): LocalMediaStorageAdapter {
+  const store = createMediaFileStore(options.root)
+  const useCompositePrefixes = options.useCompositePrefixes ?? false
+
+  return ({ collection, prefix = '' }) => ({
+    name: 'local-media-storage',
+
+    copyFile: async ({ from, to }) => {
+      await store.copyFile(from, to)
+    },
+
+    deleteFile: async ({ storageFilePath }) => {
+      await store.deleteFile(storageFilePath)
+    },
+
+    handleDelete: async ({ storageFilePath }) => {
+      await store.deleteFile(storageFilePath)
+    },
+
+    handleUpload: async ({ data, file, storageFilePath }) => {
+      await store.writeFile(storageFilePath, file.buffer)
+      return data
+    },
+
+    staticHandler: async (req, { doc, headers: incomingHeaders, params }) => {
+      if (!doc || params.uploadReference) {
+        return new Response(null, { status: 404 })
+      }
+
+      const upload = doc as AdapterDoc
+      const representation = findRepresentation(upload, params.filename, params.isOriginal)
+      if (!representation) {
+        return new Response(null, { status: 404 })
+      }
+
+      const representationPrefix = joinPrefix(
+        representation.prefix ?? upload.prefix,
+        representation._objectKey ?? upload._objectKey,
+      )
+      const effectivePrefix = useCompositePrefixes
+        ? joinPrefix(prefix, representationPrefix)
+        : representationPrefix || prefix
+      const storageKey = joinPrefix(effectivePrefix, params.filename)
+
+      let file: Buffer
+      let metadata: Awaited<ReturnType<MediaFileStore['stat']>>
+      try {
+        file = await store.readFile(storageKey)
+        metadata = await store.stat(storageKey)
+      } catch (error) {
+        if (isMissingFile(error)) return new Response(null, { status: 404 })
+        req.payload.logger.error({ err: error, storageKey, msg: 'Unable to read media file' })
+        return new Response(null, { status: 500 })
+      }
+
+      const operation = params.operation ?? 'read'
+      const isTransform = operation === 'transform'
+      const etag = `"${createHash('sha256').update(file).digest('hex')}"`
+      const contentType = representation.mimeType || mimeTypeFromFilename(params.filename)
+      const responseHeaders = new Headers(incomingHeaders)
+      responseHeaders.set('Content-Type', contentType)
+      responseHeaders.set('Accept-Ranges', 'bytes')
+      responseHeaders.set('Content-Length', String(file.length))
+      responseHeaders.set('ETag', etag)
+      responseHeaders.set('Last-Modified', metadata.mtime.toUTCString())
+      responseHeaders.set('X-Content-Type-Options', 'nosniff')
+
+      if (!isTransform && (req.headers.get('if-none-match') === etag)) {
+        return new Response(null, { status: 304, headers: responseHeaders })
+      }
+
+      const rangeHeader = isTransform ? null : req.headers.get('range')
+      if (rangeHeader) {
+        const range = parseByteRange(rangeHeader, file.length)
+        if (!range) {
+          responseHeaders.set('Content-Range', `bytes */${file.length}`)
+          return new Response(null, { status: 416, headers: responseHeaders })
+        }
+
+        const [start, end] = range
+        const chunk = file.subarray(start, end + 1)
+        responseHeaders.set('Content-Range', `bytes ${start}-${end}/${file.length}`)
+        responseHeaders.set('Content-Length', String(chunk.length))
+        return new Response(chunk, { status: 206, headers: responseHeaders })
+      }
+
+      return new Response(file, { status: 200, headers: responseHeaders })
+    },
+  })
+}
+
+function findRepresentation(
+  doc: AdapterDoc,
+  filename: string,
+  isOriginal?: boolean,
+): AdapterDoc | NonNullable<AdapterDoc['original']> | NonNullable<
+  NonNullable<AdapterDoc['variants']>[string]
+> | undefined {
+  if (isOriginal && doc.original?.filename === filename) return doc.original
+  if (doc.filename === filename) return doc
+  return Object.values(doc.variants ?? {}).find((variant) => variant?.filename === filename) ?? undefined
+}
+
+/** Joins trusted Payload metadata as a POSIX storage key; rejects unsafe segments. */
+function joinPrefix(...parts: Array<string | undefined>): string {
+  const segments: string[] = []
+  for (const part of parts) {
+    if (!part) continue
+    for (const segment of part.split('/')) {
+      if (!segment || segment === '.' || segment === '..' || segment.includes('\\')) {
+        throw new Error('Invalid media storage prefix')
+      }
+      segments.push(segment)
+    }
+  }
+  return segments.join('/')
+}
+
+function parseByteRange(header: string, size: number): [number, number] | undefined {
+  const match = /^bytes=(\\d*)-(\\d*)$/.exec(header.trim())
+  if (!match || (!match[1] && !match[2]) || size <= 0) return undefined
+
+  let start: number
+  let end: number
+  if (!match[1]) {
+    const suffixLength = Number(match[2])
+    if (!Number.isSafeInteger(suffixLength) || suffixLength <= 0) return undefined
+    start = Math.max(0, size - suffixLength)
+    end = size - 1
+  } else {
+    start = Number(match[1])
+    end = match[2] ? Number(match[2]) : size - 1
+  }
+
+  if (
+    !Number.isSafeInteger(start) ||
+    !Number.isSafeInteger(end) ||
+    start < 0 ||
+    start >= size ||
+    end < start
+  ) {
+    return undefined
+  }
+
+  return [start, Math.min(end, size - 1)]
+}
+
+function mimeTypeFromFilename(filename: string): string {
+  const extension = filename.split('.').pop()?.toLowerCase()
+  const mimeTypes: Record<string, string> = {
+    avif: 'image/avif',
+    gif: 'image/gif',
+    jpeg: 'image/jpeg',
+    jpg: 'image/jpeg',
+    png: 'image/png',
+    svg: 'image/svg+xml',
+    webp: 'image/webp',
+  }
+  return mimeTypes[extension ?? ''] ?? 'application/octet-stream'
+}
+
+function isMissingFile(error: unknown): boolean {
+  return error instanceof Error && 'code' in error && error.code === 'ENOENT'
+}
