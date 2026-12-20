@@ -182,6 +182,7 @@ export function createLocalMediaStorageAdapter(
       let metadata: Awaited<ReturnType<MediaFileStore['stat']>>
       try {
         metadata = await store.stat(storageKey)
+        if (!metadata.isFile()) return new Response(null, { status: 404 })
       } catch (error) {
         if (isMissingFile(error)) return new Response(null, { status: 404 })
         req.payload.logger.error({ err: error, storageKey, msg: 'Unable to read media file' })
