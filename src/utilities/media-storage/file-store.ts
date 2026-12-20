@@ -78,7 +78,8 @@ export class MediaFileStore {
 
     try {
       handle = await open(temporary, 'wx', 0o640)
-      await handle.writeFile(data)
+      const writableData = typeof data === 'string' ? data : Uint8Array.from(data)
+      await handle.writeFile(writableData)
       await handle.sync()
       await handle.close()
       handle = undefined
