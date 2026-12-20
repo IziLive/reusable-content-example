@@ -116,11 +116,49 @@ export function createLocalMediaStorageAdapter(
     },
 
     staticHandler: async (req, { doc, headers: incomingHeaders, params }) => {
-      if (!doc || params.uploadReference) {
+      if (params.uploadReference) {
         return new Response(null, { status: 404 })
       }
 
-      const upload = doc as InternalMediaDoc
+      let resolvedDoc = doc as InternalMediaDoc | undefined
+      if (!resolvedDoc) {
+        const configuredVariants =
+          collection.upload && typeof collection.upload === 'object' &&
+          Array.isArray(collection.upload.variants)
+            ? collection.upload.variants
+            : []
+        const matchingFiles = await req.payload.find({
+          collection: collection.slug,
+          depth: 0,
+          draft: true,
+          limit: 1,
+          overrideAccess: false,
+          pagination: false,
+          req,
+          select: {
+            _objectKey: true,
+            filename: true,
+            original: true,
+            prefix: true,
+            variants: true,
+          },
+          showHiddenFields: true,
+          where: {
+            or: [
+              { filename: { equals: params.filename } },
+              { 'original.filename': { equals: params.filename } },
+              ...configuredVariants.map((variant) => ({
+                [\`variants.\${variant.name}.filename\`]: { equals: params.filename },
+              })),
+            ],
+          },
+        })
+        resolvedDoc = matchingFiles.docs[0] as InternalMediaDoc | undefined
+      }
+
+      if (!resolvedDoc) return new Response(null, { status: 404 })
+
+      const upload = resolvedDoc
       const representation = findRepresentation(upload, params.filename, params.isOriginal)
       if (!representation) {
         return new Response(null, { status: 404 })
