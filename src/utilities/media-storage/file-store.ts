@@ -166,7 +166,20 @@ export class MediaFileStore {
           options.createParents && (!isFinal || options.createFinalDirectory)
 
         if (shouldCreate) {
-          await mkdir(current)
+          try {
+            await mkdir(current)
+          } catch (creationError) {
+            // Concurrent uploads may create the same directory. Accept that
+            // race only when the winner created a real directory, not a link.
+            if (!isNodeError(creationError) || creationError.code !== 'EEXIST') {
+              throw creationError
+            }
+
+            const info = await lstat(current)
+            if (info.isSymbolicLink() || !info.isDirectory()) {
+              throw new Error(`Unsafe concurrent directory creation: ${key}`)
+            }
+          }
         }
       }
     }
