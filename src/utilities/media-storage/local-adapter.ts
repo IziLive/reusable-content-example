@@ -190,7 +190,7 @@ export function createLocalMediaStorageAdapter(
 
       const operation = params.operation ?? 'read'
       const isTransform = operation === 'transform'
-      const etag = `"${createHash('sha256').update(Uint8Array.from(file)).digest('hex')}"`
+      const etag = `W/\"${metadata.size.toString(16)}-${Math.trunc(metadata.mtimeMs).toString(16)}\"`
       const contentType = representation.mimeType || mimeTypeFromFilename(params.filename)
       const responseHeaders = new Headers(incomingHeaders)
       responseHeaders.set('Content-Type', contentType)
