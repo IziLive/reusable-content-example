@@ -95,7 +95,7 @@ export class MediaFileStore {
   }
 
   createReadStream(key: string, range?: { start: number; end?: number }) {
-    const segments = validateStorageKey(key)
+    validateStorageKey(key)
     // Resolve and validate all path segments before opening. O_NOFOLLOW also
     // prevents the final path component from being swapped for a symlink.
     const filePathPromise = this.resolvePath(key)
