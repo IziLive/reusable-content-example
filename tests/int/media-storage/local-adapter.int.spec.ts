@@ -112,6 +112,47 @@ describe('Local media storage adapter', () => {
     expect(Buffer.from(await variant.arrayBuffer()).toString()).toBe('small')
   })
 
+
+  it('resolves a document with Payload read access when the route does not pass one', async () => {
+    const find = vi.fn().mockResolvedValue({
+      docs: [
+        {
+          id: 'media-query',
+          filename: 'queried.jpg',
+          mimeType: 'image/jpeg',
+          prefix: 'media',
+        },
+      ],
+    })
+    const request = {
+      ...req,
+      payload: { ...req.payload, find },
+    } as unknown as PayloadRequest
+
+    await adapter.handleUpload({
+      collection,
+      data: {},
+      file: {
+        buffer: Buffer.from('queried'),
+        filename: 'queried.jpg',
+        filesize: 7,
+        mimeType: 'image/jpeg',
+      },
+      req: request,
+      storageFilePath: 'media/queried.jpg',
+    })
+
+    const response = await adapter.staticHandler(request, {
+      params: { collection: 'media', filename: 'queried.jpg' },
+    })
+
+    expect(response.status).toBe(200)
+    expect(Buffer.from(await response.arrayBuffer()).toString()).toBe('queried')
+    expect(find).toHaveBeenCalledWith(
+      expect.objectContaining({ overrideAccess: false, collection: 'media' }),
+    )
+  })
+
   it('supports byte ranges and rejects invalid ranges', async () => {
     await adapter.handleUpload({
       collection,
