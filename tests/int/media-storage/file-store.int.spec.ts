@@ -67,6 +67,9 @@ describe('MediaFileStore', () => {
 
   it('copies without overwriting an existing destination', async () => {
     await store.writeFile('originals/source.txt', 'source')
+    await store.copyFile('originals/source.txt', 'processed/new-copy.txt')
+    expect((await store.readFile('processed/new-copy.txt')).toString()).toBe('source')
+
     await store.writeFile('processed/copy.txt', 'keep-me')
 
     await expect(store.copyFile('originals/source.txt', 'processed/copy.txt')).rejects.toMatchObject({
