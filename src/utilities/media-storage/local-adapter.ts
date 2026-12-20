@@ -3,7 +3,6 @@ import { createHash } from 'node:crypto'
 import type {
   CollectionConfig,
   FileData,
-  FileHandlerOperation,
   PayloadRequest,
   TypeWithID,
 } from 'payload'
@@ -128,14 +127,16 @@ export function createLocalMediaStorageAdapter(
         return new Response(null, { status: 404 })
       }
 
+      const representationObjectKey =
+        representation._objectKey ?? (!upload.original?.filename ? upload._objectKey : undefined)
       const representationPrefix = joinPrefix(
         representation.prefix ?? upload.prefix,
-        representation._objectKey ?? upload._objectKey,
+        representationObjectKey,
       )
       const effectivePrefix = useCompositePrefixes
         ? joinPrefix(prefix, representationPrefix)
         : representationPrefix || prefix
-      const storageKey = joinPrefix(effectivePrefix, params.filename)
+      const storageKey = joinPrefix(effectivePrefix, validateFilename(params.filename))
 
       let file: Buffer
       let metadata: Awaited<ReturnType<MediaFileStore['stat']>>
@@ -209,6 +210,13 @@ function joinPrefix(...parts: Array<string | undefined>): string {
     }
   }
   return segments.join('/')
+}
+
+function validateFilename(filename: string): string {
+  if (!filename || filename === '.' || filename === '..' || filename.includes('/') || filename.includes('\\\\')) {
+    throw new Error('Invalid media filename')
+  }
+  return filename
 }
 
 function parseByteRange(header: string, size: number): [number, number] | undefined {
