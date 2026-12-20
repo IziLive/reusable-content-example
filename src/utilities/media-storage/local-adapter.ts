@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto'
 import type {
   CollectionConfig,
   FileData,
+  FileHandlerOperation,
   PayloadRequest,
   TypeWithID,
 } from 'payload'
@@ -110,7 +111,7 @@ export function createLocalMediaStorageAdapter(
       await store.deleteFile(storageFilePath)
     },
 
-    handleUpload: async ({ data, file, storageFilePath }) => {
+    handleUpload: async ({ file, storageFilePath }) => {
       await store.writeFile(storageFilePath, file.buffer)
     },
 
