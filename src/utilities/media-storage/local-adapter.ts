@@ -191,7 +191,8 @@ export function createLocalMediaStorageAdapter(
 
       const operation = params.operation ?? 'read'
       const isTransform = operation === 'transform'
-      const etag = `W/\"${metadata.size.toString(16)}-${Math.trunc(metadata.mtimeMs).toString(16)}\"`
+      const isHead = req.method === 'HEAD'
+      const etag = `W/"${metadata.size.toString(16)}-${Math.trunc(metadata.mtimeMs).toString(16)}"`
       const contentType = representation.mimeType || mimeTypeFromFilename(params.filename)
       const responseHeaders = new Headers(incomingHeaders)
       responseHeaders.set('Content-Type', contentType)
@@ -201,24 +202,36 @@ export function createLocalMediaStorageAdapter(
       responseHeaders.set('Last-Modified', metadata.mtime.toUTCString())
       responseHeaders.set('X-Content-Type-Options', 'nosniff')
 
-      if (!isTransform && (req.headers.get('if-none-match') === etag)) {
+      if (!isTransform && matchesIfNoneMatch(req.headers.get('if-none-match'), etag)) {
+        responseHeaders.delete('Content-Length')
         return new Response(null, { status: 304, headers: responseHeaders })
       }
 
-      const rangeHeader = isTransform ? null : req.headers.get('range')
-      if (rangeHeader) {
-        const range = parseByteRange(rangeHeader, metadata.size)
-        if (!range) {
-          responseHeaders.set('Content-Range', `bytes */${metadata.size}`)
-          return new Response(null, { status: 416, headers: responseHeaders })
-        }
+      // Range is defined for GET. HEAD returns the headers for the complete
+      // representation and never opens a file stream.
+      const rangeHeader = isTransform || isHead ? null : req.headers.get('range')
+      const ifRange = req.headers.get('if-range')
+      const rangeAllowed = !ifRange || matchesIfRange(ifRange, etag, metadata.mtime)
+      const parsedRange = rangeHeader && rangeAllowed
+        ? parseByteRange(rangeHeader, metadata.size)
+        : undefined
 
-        const [start, end] = range
+      if (parsedRange?.kind === 'unsatisfiable') {
+        responseHeaders.set('Content-Range', `bytes */${metadata.size}`)
+        responseHeaders.delete('Content-Length')
+        return new Response(null, { status: 416, headers: responseHeaders })
+      }
+
+      if (parsedRange?.kind === 'valid') {
+        const [start, end] = parsedRange.range
         responseHeaders.set('Content-Range', `bytes ${start}-${end}/${metadata.size}`)
         responseHeaders.set('Content-Length', String(end - start + 1))
+        if (isHead) return new Response(null, { status: 206, headers: responseHeaders })
         const stream = await store.createReadStream(storageKey, { start, end })
         return new Response(Readable.toWeb(stream) as ReadableStream, { status: 206, headers: responseHeaders })
       }
+
+      if (isHead) return new Response(null, { status: 200, headers: responseHeaders })
 
       const stream = await store.createReadStream(storageKey)
       return new Response(Readable.toWeb(stream) as ReadableStream, { status: 200, headers: responseHeaders })
@@ -260,15 +273,24 @@ function validateFilename(filename: string): string {
   return filename
 }
 
-function parseByteRange(header: string, size: number): [number, number] | undefined {
+type ParsedByteRange =
+  | { kind: 'valid'; range: [number, number] }
+  | { kind: 'unsatisfiable' }
+  | { kind: 'ignore' }
+
+function parseByteRange(header: string, size: number): ParsedByteRange {
+  // This adapter currently serves one byte range. Unknown units, malformed
+  // syntax and multi-range requests are ignored (the full representation is
+  // returned); a syntactically valid but unsatisfiable range receives 416.
   const match = /^bytes=(\d*)-(\d*)$/.exec(header.trim())
-  if (!match || (!match[1] && !match[2]) || size <= 0) return undefined
+  if (!match || (!match[1] && !match[2])) return { kind: 'ignore' }
+  if (size <= 0) return { kind: 'unsatisfiable' }
 
   let start: number
   let end: number
   if (!match[1]) {
     const suffixLength = Number(match[2])
-    if (!Number.isSafeInteger(suffixLength) || suffixLength <= 0) return undefined
+    if (!Number.isSafeInteger(suffixLength) || suffixLength <= 0) return { kind: 'ignore' }
     start = Math.max(0, size - suffixLength)
     end = size - 1
   } else {
@@ -276,17 +298,31 @@ function parseByteRange(header: string, size: number): [number, number] | undefi
     end = match[2] ? Number(match[2]) : size - 1
   }
 
-  if (
-    !Number.isSafeInteger(start) ||
-    !Number.isSafeInteger(end) ||
-    start < 0 ||
-    start >= size ||
-    end < start
-  ) {
-    return undefined
+  if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start < 0 || end < start) {
+    return { kind: 'ignore' }
   }
+  if (start >= size) return { kind: 'unsatisfiable' }
 
-  return [start, Math.min(end, size - 1)]
+  return { kind: 'valid', range: [start, Math.min(end, size - 1)] }
+}
+
+function matchesIfNoneMatch(header: string | null, etag: string): boolean {
+  if (!header) return false
+  if (header.trim() === '*') return true
+
+  const target = etag.replace(/^W\//, '')
+  return header.split(',').some((candidate) => candidate.trim().replace(/^W\//, '') === target)
+}
+
+function matchesIfRange(header: string, etag: string, modifiedAt: Date): boolean {
+  const candidate = header.trim()
+
+  // If-Range requires strong ETag comparison. This adapter emits weak ETags,
+  // so an ETag validator cannot authorize a partial response.
+  if (candidate.startsWith('"') || candidate.startsWith('W/')) return false
+
+  const date = Date.parse(candidate)
+  return Number.isFinite(date) && Math.floor(modifiedAt.getTime() / 1000) <= date / 1000
 }
 
 function mimeTypeFromFilename(filename: string): string {
