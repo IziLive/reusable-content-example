@@ -122,10 +122,13 @@ export function createLocalMediaStorageAdapter(
 
       let resolvedDoc = doc as InternalMediaDoc | undefined
       if (!resolvedDoc) {
+        const uploadConfig = collection.upload as
+          | { variants?: Array<{ name: string }> }
+          | boolean
+          | undefined
         const configuredVariants =
-          collection.upload && typeof collection.upload === 'object' &&
-          Array.isArray(collection.upload.variants)
-            ? collection.upload.variants
+          uploadConfig && typeof uploadConfig === 'object' && Array.isArray(uploadConfig.variants)
+            ? uploadConfig.variants
             : []
         const matchingFiles = await req.payload.find({
           collection: collection.slug,
