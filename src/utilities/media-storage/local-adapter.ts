@@ -261,7 +261,7 @@ function validateFilename(filename: string): string {
 }
 
 function parseByteRange(header: string, size: number): [number, number] | undefined {
-  const match = /^bytes=(\d*)-(\\d*)$/.exec(header.trim())
+  const match = /^bytes=(\d*)-(\d*)$/.exec(header.trim())
   if (!match || (!match[1] && !match[2]) || size <= 0) return undefined
 
   let start: number
