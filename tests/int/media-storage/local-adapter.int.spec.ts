@@ -262,4 +262,116 @@ describe('Local media storage adapter', () => {
     })
     expect(missing.status).toBe(404)
   })
+
+  it('supports suffix byte ranges and ignores malformed or multi-range requests', async () => {
+    await adapter.handleUpload({
+      collection,
+      data: {},
+      file: {
+        buffer: Buffer.from('0123456789'),
+        filename: 'suffix.txt',
+        filesize: 10,
+        mimeType: 'text/plain',
+      },
+      req,
+      storageFilePath: 'media/suffix.txt',
+    })
+    const doc = { id: 'media-suffix', filename: 'suffix.txt', prefix: 'media' } as never
+
+    const suffixReq = {
+      ...req,
+      headers: new Headers({ range: 'bytes=-3' }),
+    } as PayloadRequest
+    const suffix = await adapter.staticHandler(suffixReq, {
+      doc,
+      params: { collection: 'media', filename: 'suffix.txt' },
+    })
+    expect(suffix.status).toBe(206)
+    expect(suffix.headers.get('content-range')).toBe('bytes 7-9/10')
+    expect(Buffer.from(await suffix.arrayBuffer()).toString()).toBe('789')
+
+    for (const range of ['not-a-range', 'bytes=abc-def', 'bytes=0-1,4-5']) {
+      const malformedReq = {
+        ...req,
+        headers: new Headers({ range }),
+      } as PayloadRequest
+      const response = await adapter.staticHandler(malformedReq, {
+        doc,
+        params: { collection: 'media', filename: 'suffix.txt' },
+      })
+      expect(response.status).toBe(200)
+      expect(Buffer.from(await response.arrayBuffer()).toString()).toBe('0123456789')
+    }
+  })
+
+  it('supports weak If-None-Match comparison and wildcard validators', async () => {
+    await adapter.handleUpload({
+      collection,
+      data: {},
+      file: {
+        buffer: Buffer.from('etag-body'),
+        filename: 'etag.txt',
+        filesize: 9,
+        mimeType: 'text/plain',
+      },
+      req,
+      storageFilePath: 'media/etag.txt',
+    })
+    const doc = { id: 'media-etag', filename: 'etag.txt', prefix: 'media' } as never
+    const first = await adapter.staticHandler(req, {
+      doc,
+      params: { collection: 'media', filename: 'etag.txt' },
+    })
+    const etag = first.headers.get('etag')
+    expect(etag).toMatch(/^W\//)
+
+    const conditionalReq = {
+      ...req,
+      headers: new Headers({ 'if-none-match': etag!.replace(/^W\//, '') }),
+    } as PayloadRequest
+    const conditional = await adapter.staticHandler(conditionalReq, {
+      doc,
+      params: { collection: 'media', filename: 'etag.txt' },
+    })
+    expect(conditional.status).toBe(304)
+    expect(conditional.headers.get('content-length')).toBeNull()
+
+    const wildcardReq = {
+      ...req,
+      headers: new Headers({ 'if-none-match': '*' }),
+    } as PayloadRequest
+    const wildcard = await adapter.staticHandler(wildcardReq, {
+      doc,
+      params: { collection: 'media', filename: 'etag.txt' },
+    })
+    expect(wildcard.status).toBe(304)
+  })
+
+  it('answers HEAD without opening a response body and ignores Range', async () => {
+    await adapter.handleUpload({
+      collection,
+      data: {},
+      file: {
+        buffer: Buffer.from('head-body'),
+        filename: 'head.txt',
+        filesize: 9,
+        mimeType: 'text/plain',
+      },
+      req,
+      storageFilePath: 'media/head.txt',
+    })
+    const headReq = {
+      ...req,
+      method: 'HEAD',
+      headers: new Headers({ range: 'bytes=0-2' }),
+    } as PayloadRequest
+    const response = await adapter.staticHandler(headReq, {
+      doc: { id: 'media-head', filename: 'head.txt', prefix: 'media' } as never,
+      params: { collection: 'media', filename: 'head.txt' },
+    })
+    expect(response.status).toBe(200)
+    expect(response.headers.get('content-length')).toBe('9')
+    expect(await response.text()).toBe('')
+  })
+
 })
