@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { constants as fsConstants, createReadStream } from 'node:fs'
+import { constants as fsConstants } from 'node:fs'
 import {
   copyFile as copyFileFromFS,
   lstat,
@@ -94,16 +94,25 @@ export class MediaFileStore {
     }
   }
 
-  createReadStream(key: string, range?: { start: number; end?: number }) {
-    // Resolve and validate all path segments before opening. O_NOFOLLOW also
-    // prevents the final path component from being swapped for a symlink.
-    const filePathPromise = this.resolvePath(key)
-    return filePathPromise.then((filePath) =>
-      createReadStream(filePath, {
-        flags: fsConstants.O_RDONLY | (fsConstants.O_NOFOLLOW ?? 0),
-        ...(range ? { start: range.start, ...(range.end === undefined ? {} : { end: range.end }) } : {}),
-      }),
+  async createReadStream(key: string, range?: { start: number; end?: number }) {
+    // Open the validated path with O_NOFOLLOW where supported. Using the
+    // FileHandle stream API preserves the numeric open flags without passing
+    // them to createReadStream's string-only flags option.
+    const filePath = await this.resolvePath(key)
+    const handle = await open(
+      filePath,
+      fsConstants.O_RDONLY | (fsConstants.O_NOFOLLOW ?? 0),
     )
+
+    try {
+      return handle.createReadStream({
+        autoClose: true,
+        ...(range ? { start: range.start, ...(range.end === undefined ? {} : { end: range.end }) } : {}),
+      })
+    } catch (error) {
+      await handle.close().catch(() => undefined)
+      throw error
+    }
   }
 
   async readFile(key: string): Promise<Buffer> {
