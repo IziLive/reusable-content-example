@@ -126,10 +126,11 @@ export function createLocalMediaStorageAdapter(
         return new Response(null, { status: 404 })
       }
 
+      const hasStoredOriginal = Boolean(upload.original?.filename)
       const representationObjectKey =
-        representation._objectKey ?? (!upload.original?.filename ? upload._objectKey : undefined)
+        representation._objectKey ?? (!hasStoredOriginal ? upload._objectKey : undefined)
       const representationPrefix = joinPrefix(
-        representation.prefix ?? upload.prefix,
+        representation.prefix ?? (!hasStoredOriginal ? upload.prefix : undefined),
         representationObjectKey,
       )
       const effectivePrefix = useCompositePrefixes
