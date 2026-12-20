@@ -17,16 +17,15 @@ type AdapterFile = {
   tempFilePath?: string
 }
 
-type AdapterDoc = FileData &
-  TypeWithID & {
-    _objectKey?: string
-    prefix?: string
-    original?: (FileData & { _objectKey?: string; prefix?: string }) | null
-    variants?: Record<
-      string,
-      (FileData & { _objectKey?: string; prefix?: string }) | null | undefined
-    >
-  }
+type AdapterDoc = FileData & TypeWithID & { prefix?: string }
+type InternalMediaDoc = AdapterDoc & {
+  _objectKey?: string
+  original?: (FileData & { _objectKey?: string; prefix?: string }) | null
+  variants?: Record<
+    string,
+    (FileData & { _objectKey?: string; prefix?: string }) | null | undefined
+  >
+}
 
 type StaticHandlerArgs = {
   doc?: TypeWithID
@@ -72,7 +71,7 @@ export type LocalMediaStorageGeneratedAdapter = {
     file: AdapterFile
     req: PayloadRequest
     storageFilePath: string
-  }): Promise<Record<string, unknown>>
+  }): Promise<void>
   staticHandler(
     req: PayloadRequest,
     args: StaticHandlerArgs,
@@ -113,7 +112,6 @@ export function createLocalMediaStorageAdapter(
 
     handleUpload: async ({ data, file, storageFilePath }) => {
       await store.writeFile(storageFilePath, file.buffer)
-      return data
     },
 
     staticHandler: async (req, { doc, headers: incomingHeaders, params }) => {
@@ -121,7 +119,7 @@ export function createLocalMediaStorageAdapter(
         return new Response(null, { status: 404 })
       }
 
-      const upload = doc as AdapterDoc
+      const upload = doc as InternalMediaDoc
       const representation = findRepresentation(upload, params.filename, params.isOriginal)
       if (!representation) {
         return new Response(null, { status: 404 })
@@ -186,11 +184,11 @@ export function createLocalMediaStorageAdapter(
 }
 
 function findRepresentation(
-  doc: AdapterDoc,
+  doc: InternalMediaDoc,
   filename: string,
   isOriginal?: boolean,
-): AdapterDoc | NonNullable<AdapterDoc['original']> | NonNullable<
-  NonNullable<AdapterDoc['variants']>[string]
+): InternalMediaDoc | NonNullable<InternalMediaDoc['original']> | NonNullable<
+  NonNullable<InternalMediaDoc['variants']>[string]
 > | undefined {
   if (isOriginal && doc.original?.filename === filename) return doc.original
   if (doc.filename === filename) return doc
