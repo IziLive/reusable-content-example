@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto'
+import { Readable } from 'node:stream'
 
 import type {
   CollectionConfig,
@@ -179,10 +179,8 @@ export function createLocalMediaStorageAdapter(
         : representationPrefix || prefix
       const storageKey = joinPrefix(effectivePrefix, validateFilename(params.filename))
 
-      let file: Buffer
       let metadata: Awaited<ReturnType<MediaFileStore['stat']>>
       try {
-        file = await store.readFile(storageKey)
         metadata = await store.stat(storageKey)
       } catch (error) {
         if (isMissingFile(error)) return new Response(null, { status: 404 })
@@ -197,7 +195,7 @@ export function createLocalMediaStorageAdapter(
       const responseHeaders = new Headers(incomingHeaders)
       responseHeaders.set('Content-Type', contentType)
       responseHeaders.set('Accept-Ranges', 'bytes')
-      responseHeaders.set('Content-Length', String(file.length))
+      responseHeaders.set('Content-Length', String(metadata.size))
       responseHeaders.set('ETag', etag)
       responseHeaders.set('Last-Modified', metadata.mtime.toUTCString())
       responseHeaders.set('X-Content-Type-Options', 'nosniff')
@@ -208,20 +206,21 @@ export function createLocalMediaStorageAdapter(
 
       const rangeHeader = isTransform ? null : req.headers.get('range')
       if (rangeHeader) {
-        const range = parseByteRange(rangeHeader, file.length)
+        const range = parseByteRange(rangeHeader, metadata.size)
         if (!range) {
-          responseHeaders.set('Content-Range', `bytes */${file.length}`)
+          responseHeaders.set('Content-Range', `bytes */${metadata.size}`)
           return new Response(null, { status: 416, headers: responseHeaders })
         }
 
         const [start, end] = range
-        const chunk = file.subarray(start, end + 1)
-        responseHeaders.set('Content-Range', `bytes ${start}-${end}/${file.length}`)
-        responseHeaders.set('Content-Length', String(chunk.length))
-        return new Response(new Blob([Uint8Array.from(chunk)]), { status: 206, headers: responseHeaders })
+        responseHeaders.set('Content-Range', `bytes ${start}-${end}/${metadata.size}`)
+        responseHeaders.set('Content-Length', String(end - start + 1))
+        const stream = await store.createReadStream(storageKey, { start, end })
+        return new Response(Readable.toWeb(stream) as ReadableStream, { status: 206, headers: responseHeaders })
       }
 
-      return new Response(new Blob([Uint8Array.from(file)]), { status: 200, headers: responseHeaders })
+      const stream = await store.createReadStream(storageKey)
+      return new Response(Readable.toWeb(stream) as ReadableStream, { status: 200, headers: responseHeaders })
     },
   })
 }
