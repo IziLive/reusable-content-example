@@ -131,7 +131,7 @@ export function createLocalMediaStorageAdapter(
             ? uploadConfig.variants
             : []
         const matchingFiles = await req.payload.find({
-          collection: collection.slug,
+          collection: collection.slug as Parameters<PayloadRequest['payload']['find']>[0]['collection'],
           depth: 0,
           draft: true,
           limit: 1,
@@ -156,7 +156,7 @@ export function createLocalMediaStorageAdapter(
             ],
           },
         })
-        resolvedDoc = matchingFiles.docs[0] as InternalMediaDoc | undefined
+        resolvedDoc = matchingFiles.docs[0] as unknown as InternalMediaDoc | undefined
       }
 
       if (!resolvedDoc) return new Response(null, { status: 404 })
@@ -192,7 +192,7 @@ export function createLocalMediaStorageAdapter(
 
       const operation = params.operation ?? 'read'
       const isTransform = operation === 'transform'
-      const etag = `"${createHash('sha256').update(file).digest('hex')}"`
+      const etag = `"${createHash('sha256').update(Uint8Array.from(file)).digest('hex')}"`
       const contentType = representation.mimeType || mimeTypeFromFilename(params.filename)
       const responseHeaders = new Headers(incomingHeaders)
       responseHeaders.set('Content-Type', contentType)
@@ -218,10 +218,10 @@ export function createLocalMediaStorageAdapter(
         const chunk = file.subarray(start, end + 1)
         responseHeaders.set('Content-Range', `bytes ${start}-${end}/${file.length}`)
         responseHeaders.set('Content-Length', String(chunk.length))
-        return new Response(chunk, { status: 206, headers: responseHeaders })
+        return new Response(new Blob([Uint8Array.from(chunk)]), { status: 206, headers: responseHeaders })
       }
 
-      return new Response(file, { status: 200, headers: responseHeaders })
+      return new Response(new Blob([Uint8Array.from(file)]), { status: 200, headers: responseHeaders })
     },
   })
 }
