@@ -1,0 +1,224 @@
+// @vitest-environment node
+
+import { mkdtemp, rm } from 'node:fs/promises'
+import os from 'node:os'
+import path from 'node:path'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+import type { CollectionConfig, PayloadRequest } from 'payload'
+
+import { createLocalMediaStorageAdapter } from '../../../src/utilities/media-storage/local-adapter'
+
+describe('Local media storage adapter', () => {
+  let root: string
+  let adapter: ReturnType<ReturnType<typeof createLocalMediaStorageAdapter>>
+  let collection: CollectionConfig
+  let req: PayloadRequest
+
+  beforeEach(async () => {
+    root = await mkdtemp(path.join(os.tmpdir(), 'local-media-adapter-'))
+    adapter = createLocalMediaStorageAdapter({ root })({
+      collection: { slug: 'media' } as CollectionConfig,
+      prefix: 'media',
+    })
+    collection = { slug: 'media' } as CollectionConfig
+    req = {
+      headers: new Headers(),
+      payload: { logger: { error: vi.fn() } },
+    } as unknown as PayloadRequest
+  })
+
+  afterEach(async () => {
+    await rm(root, { recursive: true, force: true })
+  })
+
+  it('stores uploaded bytes at the fully resolved storage path', async () => {
+    await adapter.handleUpload({
+      collection,
+      data: { filename: 'photo.jpg' },
+      file: {
+        buffer: Buffer.from('image-bytes'),
+        filename: 'photo.jpg',
+        filesize: 11,
+        mimeType: 'image/jpeg',
+      },
+      req,
+      storageFilePath: 'media/2026/12/photo.jpg',
+    })
+
+    const response = await adapter.staticHandler(req, {
+      doc: {
+        id: 'media-1',
+        filename: 'photo.jpg',
+        mimeType: 'image/jpeg',
+        prefix: 'media/2026/12',
+      } as never,
+      params: { collection: 'media', filename: 'photo.jpg' },
+    })
+
+    expect(response.status).toBe(200)
+    expect(response.headers.get('content-type')).toBe('image/jpeg')
+    expect(Buffer.from(await response.arrayBuffer()).toString()).toBe('image-bytes')
+  })
+
+  it('serves original and variant representations from their own prefixes', async () => {
+    await adapter.handleUpload({
+      collection,
+      data: {},
+      file: {
+        buffer: Buffer.from('original'),
+        filename: 'original.jpg',
+        filesize: 8,
+        mimeType: 'image/jpeg',
+      },
+      req,
+      storageFilePath: 'media/originals/original.jpg',
+    })
+    await adapter.handleUpload({
+      collection,
+      data: {},
+      file: {
+        buffer: Buffer.from('small'),
+        filename: 'small.webp',
+        filesize: 5,
+        mimeType: 'image/webp',
+      },
+      req,
+      storageFilePath: 'media/processed/small.webp',
+    })
+
+    const doc = {
+      id: 'media-2',
+      filename: 'small.webp',
+      mimeType: 'image/webp',
+      prefix: 'media/processed',
+      original: {
+        filename: 'original.jpg',
+        mimeType: 'image/jpeg',
+        prefix: 'media/originals',
+      },
+    } as never
+
+    const original = await adapter.staticHandler(req, {
+      doc,
+      params: { collection: 'media', filename: 'original.jpg', isOriginal: true },
+    })
+    const variant = await adapter.staticHandler(req, {
+      doc,
+      params: { collection: 'media', filename: 'small.webp' },
+    })
+
+    expect(Buffer.from(await original.arrayBuffer()).toString()).toBe('original')
+    expect(Buffer.from(await variant.arrayBuffer()).toString()).toBe('small')
+  })
+
+  it('supports byte ranges and rejects invalid ranges', async () => {
+    await adapter.handleUpload({
+      collection,
+      data: {},
+      file: {
+        buffer: Buffer.from('0123456789'),
+        filename: 'range.txt',
+        filesize: 10,
+        mimeType: 'text/plain',
+      },
+      req,
+      storageFilePath: 'media/range.txt',
+    })
+
+    const doc = { id: 'media-3', filename: 'range.txt', prefix: 'media' } as never
+    const partialReq = {
+      ...req,
+      headers: new Headers({ range: 'bytes=2-5' }),
+    } as PayloadRequest
+    const partial = await adapter.staticHandler(partialReq, {
+      doc,
+      params: { collection: 'media', filename: 'range.txt' },
+    })
+
+    expect(partial.status).toBe(206)
+    expect(partial.headers.get('content-range')).toBe('bytes 2-5/10')
+    expect(Buffer.from(await partial.arrayBuffer()).toString()).toBe('2345')
+
+    const invalidReq = {
+      ...req,
+      headers: new Headers({ range: 'bytes=30-40' }),
+    } as PayloadRequest
+    const invalid = await adapter.staticHandler(invalidReq, {
+      doc,
+      params: { collection: 'media', filename: 'range.txt' },
+    })
+    expect(invalid.status).toBe(416)
+  })
+
+  it('returns 404 for unknown files and unsupported upload references', async () => {
+    const missing = await adapter.staticHandler(req, {
+      doc: { id: 'missing', filename: 'missing.jpg' } as never,
+      params: { collection: 'media', filename: 'missing.jpg' },
+    })
+    const uploadReference = await adapter.staticHandler(req, {
+      params: {
+        collection: 'media',
+        filename: 'pending.jpg',
+        uploadReference: { prefix: 'media' },
+      },
+    })
+
+    expect(missing.status).toBe(404)
+    expect(uploadReference.status).toBe(404)
+  })
+
+  it('copies without overwriting and deletes idempotently', async () => {
+    await adapter.handleUpload({
+      collection,
+      data: {},
+      file: {
+        buffer: Buffer.from('copy-me'),
+        filename: 'source.jpg',
+        filesize: 7,
+        mimeType: 'image/jpeg',
+      },
+      req,
+      storageFilePath: 'media/source.jpg',
+    })
+
+    await adapter.copyFile({
+      collection,
+      from: 'media/source.jpg',
+      req,
+      to: 'media/copy.jpg',
+    })
+    await expect(
+      adapter.copyFile({
+        collection,
+        from: 'media/source.jpg',
+        req,
+        to: 'media/copy.jpg',
+      }),
+    ).rejects.toMatchObject({ code: 'EEXIST' })
+
+    await adapter.deleteFile({
+      collection,
+      req,
+      storageFilePath: 'media/copy.jpg',
+    })
+    await adapter.deleteFile({
+      collection,
+      req,
+      storageFilePath: 'media/copy.jpg',
+    })
+    await adapter.handleDelete({
+      collection,
+      doc: { id: 'media-4', filename: 'source.jpg' } as never,
+      filename: 'source.jpg',
+      req,
+      storageFilePath: 'media/source.jpg',
+    })
+
+    const missing = await adapter.staticHandler(req, {
+      doc: { id: 'media-4', filename: 'source.jpg', prefix: 'media' } as never,
+      params: { collection: 'media', filename: 'source.jpg' },
+    })
+    expect(missing.status).toBe(404)
+  })
+})
