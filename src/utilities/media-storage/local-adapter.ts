@@ -213,7 +213,7 @@ function joinPrefix(...parts: Array<string | undefined>): string {
 }
 
 function validateFilename(filename: string): string {
-  if (!filename || filename === '.' || filename === '..' || filename.includes('/') || filename.includes('\\\\')) {
+  if (!filename || filename === '.' || filename === '..' || filename.includes('/') || filename.includes('\\')) {
     throw new Error('Invalid media filename')
   }
   return filename
