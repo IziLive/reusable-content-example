@@ -69,6 +69,8 @@ describe('Payload beta.10 cloud-storage plugin integration', () => {
     // The adapter's static handler is registered while Payload's access-control
     // path remains enabled (disablePayloadAccessControl is intentionally omitted).
     expect(upload.handlers).toHaveLength(1)
+    const staticHandler = upload.handlers?.[0]
+    if (!staticHandler) throw new Error('Expected registered static handler')
 
     const req = {
       context: {},
@@ -106,13 +108,8 @@ describe('Payload beta.10 cloud-storage plugin integration', () => {
     expect(staged.metadata).toEqual({})
     expect(stagedObjects.map(({ key }) => key)).toEqual([fileKey])
 
-    const readStaged = await upload.handlers[0]!(req, {
-      doc: {
-        id: 'test',
-        filename: 'photo.jpg',
-        prefix: 'mediaStorageTest',
-        mimeType: 'image/jpeg',
-      },
+    const readStaged = await staticHandler(req, {
+      doc: { id: 'test' } as never,
       params: { collection: 'mediaStorageTest', filename: 'photo.jpg' },
     })
     expect(readStaged).toBeInstanceOf(Response)
@@ -129,12 +126,7 @@ describe('Payload beta.10 cloud-storage plugin integration', () => {
     })
 
     const readCopied = await upload.handlers[0]!(req, {
-      doc: {
-        id: 'copy',
-        filename: 'photo.jpg',
-        prefix: 'mediaStorageTest/copied',
-        mimeType: 'image/jpeg',
-      },
+      doc: { id: 'copy' } as never,
       params: { collection: 'mediaStorageTest', filename: 'photo.jpg' },
     })
     expect(readCopied).toBeInstanceOf(Response)
