@@ -113,3 +113,8 @@
 - `@payloadcms/plugin-cloud-storage@4.0.0-beta.10` установлен и закреплён в `package.json` и lock-файле.
 - Текущая Media collection использует `public/media`; frontend строит URL из `resource.url`.
 - На данном этапе production config, Media collection, Docker/Coolify volumes и существующие файлы не изменяются.
+
+
+### Этап 4a — схема настроек водяного знака в Payload Admin
+
+Добавлены Global `media-settings` с выключенным по умолчанию глобальным водяным знаком: тип (текст/изображение), девять позиций, прозрачность, отступы, параметры текста и ширина логотипа. Добавлена отдельная коллекция `watermark-assets` для PNG/JPEG/WebP. Она не использует публичную Media и имеет authenticated CRUD/read access; файлы располагаются вне web-root в `MEDIA_STORAGE_ROOT/watermarks/images`. В production отсутствие абсолютного `MEDIA_STORAGE_ROOT` приводит к ошибке конфигурации. Это только схема админки: загрузка и чтение ассета из processing pipeline, индивидуальные исключения Media, пересборка вариантов и проверка фактического HTTP-доступа ещё не подключены. До завершения этих проверок не считать приватность файлов подтверждённой и не загружать реальные конфиденциальные ресурсы.
