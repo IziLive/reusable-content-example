@@ -1,6 +1,6 @@
 // @vitest-environment node
 
-import { mkdtemp, rm } from 'node:fs/promises'
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -503,6 +503,29 @@ describe('Local media storage adapter', () => {
     expect(response.status).toBe(200)
     expect(response.headers.get('content-length')).toBe('9')
     expect(await response.text()).toBe('')
+  })
+
+  it('serves legacy Media files from the old public directory when no storage coordinates exist', async () => {
+    const legacyRoot = path.join(root, 'legacy-public-media')
+    await mkdir(legacyRoot)
+    await writeFile(path.join(legacyRoot, 'legacy-photo.jpg'), Buffer.from('legacy-image'))
+
+    const legacyAdapter = createLocalMediaStorageAdapter({ root, legacyRoot })({
+      collection: { slug: 'media' } as typeof collection,
+      prefix: '',
+    })
+
+    const response = await legacyAdapter.staticHandler(req, {
+      doc: {
+        id: 'legacy-media',
+        filename: 'legacy-photo.jpg',
+        mimeType: 'image/jpeg',
+      } as never,
+      params: { collection: 'media', filename: 'legacy-photo.jpg' },
+    })
+
+    expect(response.status).toBe(200)
+    expect(await response.text()).toBe('legacy-image')
   })
 
 })
