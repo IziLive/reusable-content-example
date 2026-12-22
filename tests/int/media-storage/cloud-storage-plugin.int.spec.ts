@@ -10,6 +10,7 @@ import { cloudStoragePlugin } from '@payloadcms/plugin-cloud-storage'
 import type { CollectionConfig, Config, PayloadRequest } from 'payload'
 
 import { createLocalMediaStorageAdapter } from '../../../src/utilities/media-storage/local-adapter'
+import { setMediaStoragePrefixesBeforeChange } from '../../../src/utilities/media-storage/media-storage-prefixes'
 
 describe('Payload beta.10 cloud-storage plugin integration', () => {
   let root = ''
@@ -234,6 +235,146 @@ describe('Payload beta.10 cloud-storage plugin integration', () => {
     if (!(response instanceof Response)) throw new Error('Expected static handler response')
     expect(response.status).toBe(200)
     expect(await response.text()).toBe('private')
+  })
+
+  it('stores the source original separately from the public main file and variants', async () => {
+    root = await mkdtemp(path.join(os.tmpdir(), 'payload-media-cloud-plugin-'))
+
+    const collection: CollectionConfig = {
+      slug: 'media',
+      fields: [],
+      upload: {
+        staticDir: path.join(root, 'processed'),
+        variants: [{ name: 'thumbnail' }],
+      },
+    }
+
+    const plugin = cloudStoragePlugin({
+      useCompositePrefixes: true,
+      collections: {
+        media: {
+          adapter: createLocalMediaStorageAdapter({ root, useCompositePrefixes: true }),
+        },
+      },
+    } as Parameters<typeof cloudStoragePlugin>[0])
+
+    const config = plugin({ collections: [collection] } as unknown as Config)
+    const configuredCollection = config.collections?.find(({ slug }) => slug === 'media')
+    const upload = configuredCollection?.upload
+    if (!upload || typeof upload !== 'object' || !upload.fileOperations) {
+      throw new Error('Expected media cloud storage file operations')
+    }
+
+    const data = {
+      filename: 'main.webp',
+      prefix: 'processed/2026/12',
+      _objectKey: 'main-key',
+      original: {
+        filename: 'source.png',
+        prefix: 'originals/2026/12',
+        _objectKey: 'source-key',
+      },
+      variants: {
+        thumbnail: {
+          filename: 'thumbnail.webp',
+          prefix: 'processed/2026/12',
+          _objectKey: 'main-key',
+        },
+      },
+    }
+
+    const req = {
+      context: {},
+      headers: new Headers(),
+      payload: {
+        collections: { media: { config: configuredCollection } },
+        logger: { error: () => undefined },
+      },
+    } as unknown as PayloadRequest
+
+    const stagedObjects: Array<{ key: string; remove: () => Promise<void> }> = []
+    await upload.fileOperations.stage({
+      data,
+      files: [
+        {
+          path: '/tmp/main.webp',
+          buffer: Buffer.from('processed-main'),
+          role: { type: 'default' },
+        },
+        {
+          path: '/tmp/source.png',
+          buffer: Buffer.from('original-source'),
+          role: { type: 'original' },
+        },
+        {
+          path: '/tmp/thumbnail.webp',
+          buffer: Buffer.from('processed-thumbnail'),
+          role: { type: 'size', sizeKey: 'thumbnail' },
+        },
+      ],
+      req,
+      trackStagedObject: (object) => stagedObjects.push(object),
+    })
+
+    expect(stagedObjects.map(({ key }) => key).sort()).toEqual([
+      'originals/2026/12/source-key/source.png',
+      'processed/2026/12/main-key/main.webp',
+      'processed/2026/12/main-key/thumbnail.webp',
+    ])
+
+    const staticHandler = upload.handlers?.[0]
+    if (!staticHandler) throw new Error('Expected media static handler')
+
+    const mainResponse = await staticHandler(req, {
+      doc: data as never,
+      params: { collection: 'media', filename: 'main.webp' },
+    })
+    expect(mainResponse).toBeInstanceOf(Response)
+    if (!(mainResponse instanceof Response)) throw new Error('Expected main response')
+    expect(await mainResponse.text()).toBe('processed-main')
+
+    const variantResponse = await staticHandler(req, {
+      doc: data as never,
+      params: { collection: 'media', filename: 'thumbnail.webp' },
+    })
+    expect(variantResponse).toBeInstanceOf(Response)
+    if (!(variantResponse instanceof Response)) throw new Error('Expected variant response')
+    expect(await variantResponse.text()).toBe('processed-thumbnail')
+
+    const originalResponse = await staticHandler(req, {
+      doc: data as never,
+      params: {
+        collection: 'media',
+        filename: 'source.png',
+        isOriginal: true,
+        operation: 'transform',
+      },
+    })
+    expect(originalResponse).toBeInstanceOf(Response)
+    if (!(originalResponse instanceof Response)) throw new Error('Expected original response')
+    expect(await originalResponse.text()).toBe('original-source')
+  })
+
+  it('assigns UTC month prefixes to source and visitor-facing representations before cloud staging', async () => {
+    const req = { file: { name: 'upload.png' } }
+    const result = await setMediaStoragePrefixesBeforeChange({
+      data: {
+        filename: 'processed.webp',
+        original: { filename: 'source.png' },
+        variants: {
+          thumbnail: { filename: 'thumbnail.webp' },
+          square: null,
+        },
+      },
+      req,
+    } as never) as Record<string, unknown>
+
+    const monthPath = String(result.prefix).replace(/^processed\\//, '')
+    expect(monthPath).toMatch(/^\\d{4}\\/\\d{2}$/)
+    expect((result.original as Record<string, unknown>).prefix).toBe(`originals/${monthPath}`)
+    const variants = result.variants as Record<string, Record<string, unknown> | null>
+    expect(variants.thumbnail?.prefix).toBe(`processed/${monthPath}`)
+    expect(variants.square).toBeNull()
   })
 
 })
