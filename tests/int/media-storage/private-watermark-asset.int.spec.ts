@@ -15,7 +15,7 @@ async function createFixture() {
   temporaryDirectories.push(root)
   await mkdir(path.join(root, 'watermarks', 'images'), { recursive: true })
   const bytes = Buffer.from('private watermark bytes')
-  await writeFile(path.join(root, 'watermarks', 'images', 'logo.png'), bytes)
+  await writeFile(path.join(root, 'watermarks', 'images', 'logo.png'), Uint8Array.from(bytes))
   return { root, bytes }
 }
 
