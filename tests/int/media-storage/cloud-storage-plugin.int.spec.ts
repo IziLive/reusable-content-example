@@ -38,8 +38,7 @@ describe('Payload beta.10 cloud-storage plugin integration', () => {
     expect(configuredCollection).toBeDefined()
 
     const fieldNames = configuredCollection?.fields
-      .filter((field): field is typeof field & { name: string } => 'name' in field)
-      .map(({ name }) => name)
+      .flatMap((field) => ('name' in field ? [field.name] : []))
 
     expect(fieldNames).toEqual(expect.arrayContaining(['url', 'original', 'prefix', '_objectKey']))
 
