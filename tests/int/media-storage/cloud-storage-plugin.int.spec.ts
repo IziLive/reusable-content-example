@@ -144,4 +144,96 @@ describe('Payload beta.10 cloud-storage plugin integration', () => {
     if (!(readDeleted instanceof Response)) throw new Error('Expected deleted static handler response')
     expect(readDeleted.status).toBe(404)
   })
+  it('stores private watermark assets beneath the collection prefix with composite prefixes', async () => {
+    root = await mkdtemp(path.join(os.tmpdir(), 'payload-watermark-cloud-plugin-'))
+
+    const collection: CollectionConfig = {
+      slug: 'watermark-assets',
+      fields: [],
+      access: {
+        read: ({ req }) => Boolean(req.user),
+      },
+      upload: {
+        staticDir: path.join(root, 'watermarks', 'images'),
+        mimeTypes: ['image/png', 'image/jpeg', 'image/webp'],
+      },
+    }
+
+    const plugin = cloudStoragePlugin({
+      useCompositePrefixes: true,
+      collections: {
+        'watermark-assets': {
+          adapter: createLocalMediaStorageAdapter({ root, useCompositePrefixes: true }),
+          prefix: 'watermarks/images',
+        },
+      },
+    } as Parameters<typeof cloudStoragePlugin>[0])
+
+    const config = plugin({ collections: [collection] } as unknown as Config)
+    const configuredCollection = config.collections?.find(
+      ({ slug }) => slug === 'watermark-assets',
+    )
+    expect(configuredCollection).toBeDefined()
+
+    const upload = configuredCollection?.upload
+    if (!upload || typeof upload !== 'object' || !upload.fileOperations) {
+      throw new Error('Expected cloud storage file operations')
+    }
+
+    expect(upload.disableLocalStorage).toBe(true)
+    expect(upload.adapter).toBe('local-media-storage')
+    expect(configuredCollection?.access?.read).toBe(collection.access?.read)
+
+    const req = {
+      context: {},
+      headers: new Headers(),
+      payload: {
+        collections: {
+          'watermark-assets': { config: configuredCollection },
+        },
+        logger: { error: () => undefined },
+      },
+    } as unknown as PayloadRequest
+
+    const stagedObjects: Array<{ key: string; remove: () => Promise<void> }> = []
+    const staged = await upload.fileOperations.stage({
+      data: {
+        filename: 'brand-mark.png',
+        filesize: 7,
+        mimeType: 'image/png',
+      },
+      files: [
+        {
+          path: '/tmp/brand-mark.png',
+          buffer: Buffer.from('private'),
+        },
+      ],
+      req,
+      trackStagedObject: (object) => stagedObjects.push(object),
+    })
+
+    expect(staged.metadata).toEqual({})
+    expect(stagedObjects.map(({ key }) => key)).toEqual([
+      'watermarks/images/brand-mark.png',
+    ])
+
+    const staticHandler = upload.handlers?.[0]
+    if (!staticHandler) throw new Error('Expected private static handler')
+    const response = await staticHandler(req, {
+      doc: {
+        id: 'watermark-test',
+        filename: 'brand-mark.png',
+        mimeType: 'image/png',
+      } as never,
+      params: {
+        collection: 'watermark-assets',
+        filename: 'brand-mark.png',
+      },
+    })
+    expect(response).toBeInstanceOf(Response)
+    if (!(response instanceof Response)) throw new Error('Expected static handler response')
+    expect(response.status).toBe(200)
+    expect(await response.text()).toBe('private')
+  })
+
 })
