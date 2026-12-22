@@ -109,7 +109,7 @@ describe('Payload beta.10 cloud-storage plugin integration', () => {
     expect(stagedObjects.map(({ key }) => key)).toEqual([fileKey])
 
     const readStaged = await staticHandler(req, {
-      doc: { id: 'test' } as never,
+      doc: { id: 'test', filename: 'photo.jpg', prefix: 'mediaStorageTest', mimeType: 'image/jpeg' } as never,
       params: { collection: 'mediaStorageTest', filename: 'photo.jpg' },
     })
     expect(readStaged).toBeInstanceOf(Response)
@@ -125,8 +125,8 @@ describe('Payload beta.10 cloud-storage plugin integration', () => {
       trackStagedObject: (object) => stagedObjects.push(object),
     })
 
-    const readCopied = await upload.handlers[0]!(req, {
-      doc: { id: 'copy' } as never,
+    const readCopied = await staticHandler(req, {
+      doc: { id: 'copy', filename: 'photo.jpg', prefix: 'mediaStorageTest/copied', mimeType: 'image/jpeg' } as never,
       params: { collection: 'mediaStorageTest', filename: 'photo.jpg' },
     })
     expect(readCopied).toBeInstanceOf(Response)
@@ -137,12 +137,7 @@ describe('Payload beta.10 cloud-storage plugin integration', () => {
     await upload.fileOperations.delete({ key: copiedKey, req })
 
     const readDeleted = await upload.handlers[0]!(req, {
-      doc: {
-        id: 'copy',
-        filename: 'photo.jpg',
-        prefix: 'mediaStorageTest/copied',
-        mimeType: 'image/jpeg',
-      },
+      doc: { id: 'copy', filename: 'photo.jpg', prefix: 'mediaStorageTest/copied', mimeType: 'image/jpeg' } as never,
       params: { collection: 'mediaStorageTest', filename: 'photo.jpg' },
     })
     expect(readDeleted).toBeInstanceOf(Response)
