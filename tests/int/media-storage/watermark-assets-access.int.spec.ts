@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest'
 import { WatermarkAssets } from '../../../src/collections/WatermarkAssets'
 
 describe('WatermarkAssets file access configuration', () => {
-  it('denies anonymous reads and allows authenticated reads', async () => {
+  it('denies anonymous reads and allows authenticated reads', () => {
     const readAccess = WatermarkAssets.access?.read
 
     expect(readAccess).toBeTypeOf('function')
@@ -15,13 +15,8 @@ describe('WatermarkAssets file access configuration', () => {
       throw new Error('WatermarkAssets must define a read access function')
     }
 
-    await expect(readAccess({
-      req: { user: null },
-    } as never)).resolves.toBe(false)
-
-    await expect(readAccess({
-      req: { user: { id: 'user-1' } },
-    } as never)).resolves.toBe(true)
+    expect(readAccess({ req: { user: null } } as never)).toBe(false)
+    expect(readAccess({ req: { user: { id: 'user-1' } } } as never)).toBe(true)
   })
 
   it('stores watermark files outside the public directory', () => {
