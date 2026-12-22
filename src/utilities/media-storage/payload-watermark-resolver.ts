@@ -5,8 +5,9 @@ import {
   resolveMediaWatermarkConfig,
   type MediaWatermarkMode,
   type MediaWatermarkSettings,
-  type WatermarkAssetRelationship,
 } from './watermark-config'
+
+type WatermarkAssetRelationship = string | number | { id?: string | number | null } | null | undefined
 
 type PayloadWatermarkSettings = MediaWatermarkSettings & {
   image?: WatermarkAssetRelationship
