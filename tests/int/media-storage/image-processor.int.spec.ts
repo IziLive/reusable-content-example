@@ -32,6 +32,79 @@ describe('Media image processing pipeline', () => {
     expect(Array.from(original)).toEqual(Array.from(originalSnapshot))
   })
 
+  it('applies a text watermark to the public variant without modifying the original', async () => {
+    const original = await sharp({
+      create: {
+        width: 400,
+        height: 300,
+        channels: 3,
+        background: { r: 120, g: 120, b: 120 },
+      },
+    }).png().toBuffer()
+    const originalSnapshot = Uint8Array.from(original)
+    const [plain] = await processMediaImageVariants(original, [
+      { name: 'small', width: 400, format: 'png' },
+    ])
+    const [marked] = await processMediaImageVariants(original, [
+      { name: 'small', width: 400, format: 'png' },
+    ], {
+      type: 'text',
+      text: 'iziLive',
+      position: 'bottom-right',
+      opacity: 0.7,
+      padding: 12,
+      color: '#ffffff',
+      fontSize: 28,
+    })
+
+    expect(marked.width).toBe(400)
+    expect(marked.height).toBe(300)
+    expect(marked.buffer.equals(plain.buffer)).toBe(false)
+    expect(Array.from(original)).toEqual(Array.from(originalSnapshot))
+  })
+
+  it('supports an uploaded image watermark and validates its configuration', async () => {
+    const original = await sharp({
+      create: {
+        width: 320,
+        height: 240,
+        channels: 3,
+        background: { r: 80, g: 80, b: 80 },
+      },
+    }).png().toBuffer()
+    const watermark = await sharp({
+      create: {
+        width: 80,
+        height: 30,
+        channels: 4,
+        background: { r: 255, g: 255, b: 255, alpha: 0.8 },
+      },
+    }).png().toBuffer()
+
+    const [marked] = await processMediaImageVariants(original, [
+      { name: 'medium', width: 320, format: 'webp' },
+    ], {
+      type: 'image',
+      buffer: watermark,
+      position: 'top-left',
+      widthPercent: 20,
+      opacity: 0.5,
+    })
+
+    expect(marked.format).toBe('webp')
+    expect(marked.width).toBe(320)
+    expect(marked.height).toBe(240)
+
+    await expect(processMediaImageVariants(original, [
+      { name: 'medium', width: 320 },
+    ], {
+      type: 'text',
+      text: '<script>alert(1)</script>',
+      position: 'center',
+      opacity: 1.5,
+    })).rejects.toThrow('Watermark opacity')
+  })
+
   it('rejects animated and unsupported inputs instead of silently flattening them', async () => {
     const gif = await sharp({
       create: {
