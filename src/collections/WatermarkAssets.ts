@@ -1,22 +1,11 @@
 import type { CollectionConfig } from 'payload'
-import path from 'path'
-import { fileURLToPath } from 'url'
+
+import path from 'node:path'
 
 import { authenticated } from '@/access/authenticated'
+import { getMediaStorageRoot } from '@/utilities/media-storage/storage-root'
 
-const filename = fileURLToPath(import.meta.url)
-const dirname = path.dirname(filename)
-const configuredStorageRoot = process.env.MEDIA_STORAGE_ROOT?.trim()
-
-if (configuredStorageRoot && !path.isAbsolute(configuredStorageRoot)) {
-  throw new Error('MEDIA_STORAGE_ROOT must be an absolute path.')
-}
-
-if (process.env.NODE_ENV === 'production' && !configuredStorageRoot) {
-  throw new Error('MEDIA_STORAGE_ROOT must be set in production.')
-}
-
-const storageRoot = configuredStorageRoot ?? path.resolve(dirname, '../../.media-storage')
+const storageRoot = getMediaStorageRoot()
 
 /**
  * Private source assets used to render image watermarks.
