@@ -83,6 +83,12 @@ export default buildConfig({
     cloudStoragePlugin({
       useCompositePrefixes: true,
       collections: {
+        media: {
+          adapter: createLocalMediaStorageAdapter({
+            root: getMediaStorageRoot(),
+            useCompositePrefixes: true,
+          }),
+        },
         'watermark-assets': {
           adapter: createLocalMediaStorageAdapter({
             root: getMediaStorageRoot(),
