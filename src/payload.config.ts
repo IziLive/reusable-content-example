@@ -24,6 +24,8 @@ import { defaultLexical } from '@/fields/defaultLexical'
 import { getServerSideURL } from './utilities/getURL'
 import { Templates } from '@/collections/Templates'
 import { sharpTransformer } from '@payloadcms/transformer-sharp'
+import { createMediaWatermarkTransformer } from './utilities/media-storage/media-watermark-transformer'
+import { createPayloadMediaWatermarkResolver } from './utilities/media-storage/payload-watermark-resolver'
 import { getAdminPath } from './utilities/getAdminPath'
 
 const filename = fileURLToPath(import.meta.url)
@@ -105,6 +107,9 @@ export default buildConfig({
             focalPoint: true,
           },
         },
+      }),
+      createMediaWatermarkTransformer({
+        resolveWatermark: createPayloadMediaWatermarkResolver(),
       }),
     ],
   },
