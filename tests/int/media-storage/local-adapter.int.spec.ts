@@ -508,7 +508,7 @@ describe('Local media storage adapter', () => {
   it('serves legacy Media files from the old public directory when no storage coordinates exist', async () => {
     const legacyRoot = path.join(root, 'legacy-public-media')
     await mkdir(legacyRoot)
-    await writeFile(path.join(legacyRoot, 'legacy-photo.jpg'), Buffer.from('legacy-image'))
+    await writeFile(path.join(legacyRoot, 'legacy-photo.jpg'), 'legacy-image')
 
     const legacyAdapter = createLocalMediaStorageAdapter({ root, legacyRoot })({
       collection: { slug: 'media' } as typeof collection,
