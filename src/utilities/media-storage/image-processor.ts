@@ -1,6 +1,32 @@
 import sharp, { type FormatEnum } from 'sharp'
 
 export type MediaImageOutputFormat = Extract<keyof FormatEnum, 'jpeg' | 'png' | 'webp' | 'avif'>
+export type MediaWatermarkPosition =
+  | 'top-left' | 'top-center' | 'top-right'
+  | 'middle-left' | 'center' | 'middle-right'
+  | 'bottom-left' | 'bottom-center' | 'bottom-right'
+
+type WatermarkBaseConfig = {
+  position: MediaWatermarkPosition
+  opacity?: number
+  padding?: number
+}
+
+export type MediaTextWatermarkConfig = WatermarkBaseConfig & {
+  type: 'text'
+  text: string
+  color?: string
+  fontSize?: number
+  fontWeight?: 400 | 500 | 600 | 700 | 800
+}
+
+export type MediaImageWatermarkConfig = WatermarkBaseConfig & {
+  type: 'image'
+  buffer: Buffer
+  widthPercent?: number
+}
+
+export type MediaWatermarkConfig = MediaTextWatermarkConfig | MediaImageWatermarkConfig
 
 export type MediaImageVariantConfig = {
   name: string
@@ -22,15 +48,21 @@ export type ProcessedMediaImageVariant = {
 }
 
 const supportedInputFormats = new Set(['jpeg', 'png', 'webp', 'avif'])
+const watermarkPositions = new Set<MediaWatermarkPosition>([
+  'top-left', 'top-center', 'top-right',
+  'middle-left', 'center', 'middle-right',
+  'bottom-left', 'bottom-center', 'bottom-right',
+])
 
 /**
- * Builds every public image variant independently from the immutable original.
- * This intentionally does not write files or modify Payload documents: callers
- * can stage the returned buffers through the storage adapter/file-operation flow.
+ * Builds every public variant independently from the immutable original.
+ * Optional watermarking is applied once to each generated variant, never to
+ * the original or to another already-processed variant.
  */
 export async function processMediaImageVariants(
   original: Buffer,
   variants: MediaImageVariantConfig[],
+  watermark?: MediaWatermarkConfig,
 ): Promise<ProcessedMediaImageVariant[]> {
   if (!Buffer.isBuffer(original) || original.length === 0) {
     throw new Error('A non-empty original image buffer is required')
@@ -51,6 +83,7 @@ export async function processMediaImageVariants(
   if ((metadata.pages ?? 1) > 1) {
     throw new Error('Animated images are not processed by the static image pipeline')
   }
+  if (watermark) await validateWatermark(watermark)
 
   const names = new Set<string>()
   for (const variant of variants) {
@@ -71,16 +104,15 @@ export async function processMediaImageVariants(
     }
   }
 
-  // Each variant starts from original, never from another processed variant.
   return Promise.all(variants.map(async (variant) => {
     const format = variant.format ?? metadata.format as MediaImageOutputFormat
-    const pipeline = sharp(original, {
+    const resized = sharp(original, {
       failOn: 'error',
       limitInputPixels: 100_000_000,
     })
 
     if (variant.width || variant.height) {
-      pipeline.resize({
+      resized.resize({
         ...(variant.width ? { width: variant.width } : {}),
         ...(variant.height ? { height: variant.height } : {}),
         fit: variant.fit ?? 'inside',
@@ -89,26 +121,121 @@ export async function processMediaImageVariants(
       })
     }
 
-    if (format === 'jpeg') {
-      pipeline.jpeg({ quality: variant.quality ?? 82, mozjpeg: true })
-    } else if (format === 'png') {
-      pipeline.png({ compressionLevel: 9, adaptiveFiltering: true })
-    } else if (format === 'webp') {
-      pipeline.webp({ quality: variant.quality ?? 82 })
-    } else {
-      pipeline.avif({ quality: variant.quality ?? 55 })
+    const { data: resizedBuffer, info } = await resized.toBuffer({ resolveWithObject: true })
+    const output = sharp(resizedBuffer)
+
+    if (watermark) {
+      const overlay = await createWatermarkSvg(watermark, info.width, info.height)
+      output.composite([{ input: Buffer.from(overlay), top: 0, left: 0 }])
     }
 
-    const { data, info } = await pipeline.toBuffer({ resolveWithObject: true })
+    if (format === 'jpeg') {
+      output.jpeg({ quality: variant.quality ?? 82, mozjpeg: true })
+    } else if (format === 'png') {
+      output.png({ compressionLevel: 9, adaptiveFiltering: true })
+    } else if (format === 'webp') {
+      output.webp({ quality: variant.quality ?? 82 })
+    } else {
+      output.avif({ quality: variant.quality ?? 55 })
+    }
+
+    const { data, info: outputInfo } = await output.toBuffer({ resolveWithObject: true })
     return {
       name: variant.name,
       buffer: data,
       format,
-      width: info.width,
-      height: info.height,
-      size: info.size,
+      width: outputInfo.width,
+      height: outputInfo.height,
+      size: outputInfo.size,
     }
   }))
+}
+
+async function validateWatermark(watermark: MediaWatermarkConfig): Promise<void> {
+  if (!watermarkPositions.has(watermark.position)) {
+    throw new Error('Invalid watermark position')
+  }
+  const opacity = watermark.opacity ?? 0.65
+  const padding = watermark.padding ?? 16
+  if (!Number.isFinite(opacity) || opacity < 0.05 || opacity > 1) {
+    throw new Error('Watermark opacity must be between 0.05 and 1')
+  }
+  if (!Number.isSafeInteger(padding) || padding < 0 || padding > 500) {
+    throw new Error('Watermark padding must be an integer between 0 and 500')
+  }
+
+  if (watermark.type === 'text') {
+    if (typeof watermark.text !== 'string' || watermark.text.trim().length === 0 || watermark.text.length > 200) {
+      throw new Error('Text watermark must contain between 1 and 200 characters')
+    }
+    if (watermark.color !== undefined && !/^#[0-9a-fA-F]{6}$/.test(watermark.color)) {
+      throw new Error('Text watermark color must be a six-digit hex color')
+    }
+    const fontSize = watermark.fontSize ?? 32
+    if (!Number.isSafeInteger(fontSize) || fontSize < 8 || fontSize > 256) {
+      throw new Error('Text watermark font size must be between 8 and 256')
+    }
+    if (watermark.fontWeight !== undefined && ![400, 500, 600, 700, 800].includes(watermark.fontWeight)) {
+      throw new Error('Invalid text watermark font weight')
+    }
+    return
+  }
+
+  if (!Buffer.isBuffer(watermark.buffer) || watermark.buffer.length === 0) {
+    throw new Error('Image watermark requires a non-empty image buffer')
+  }
+  const imageMetadata = await sharp(watermark.buffer, { failOn: 'error', limitInputPixels: 25_000_000 }).metadata()
+  if (!imageMetadata.format || !['png', 'jpeg', 'webp'].includes(imageMetadata.format)) {
+    throw new Error('Image watermark must be PNG, JPEG or WebP')
+  }
+  const widthPercent = watermark.widthPercent ?? 18
+  if (!Number.isFinite(widthPercent) || widthPercent < 2 || widthPercent > 50) {
+    throw new Error('Image watermark width must be between 2 and 50 percent')
+  }
+}
+
+async function createWatermarkSvg(
+  watermark: MediaWatermarkConfig,
+  width: number,
+  height: number,
+): Promise<string> {
+  const opacity = watermark.opacity ?? 0.65
+  const padding = watermark.padding ?? 16
+  const horizontal = watermark.position.endsWith('left')
+    ? 'start'
+    : watermark.position.endsWith('right') ? 'end' : 'middle'
+  const vertical = watermark.position.startsWith('top')
+    ? 'start'
+    : watermark.position.startsWith('bottom') ? 'end' : 'middle'
+  const x = horizontal === 'start' ? padding : horizontal === 'end' ? width - padding : width / 2
+  const y = vertical === 'start' ? padding : vertical === 'end' ? height - padding : height / 2
+  const anchor = horizontal === 'start' ? 'start' : horizontal === 'end' ? 'end' : 'middle'
+  const baseline = vertical === 'start' ? 'hanging' : vertical === 'end' ? 'text-after-edge' : 'middle'
+
+  let element: string
+  if (watermark.type === 'text') {
+    element = `<text x="${x}" y="${y}" text-anchor="${anchor}" dominant-baseline="${baseline}" font-family="Arial, sans-serif" font-size="${watermark.fontSize ?? 32}" font-weight="${watermark.fontWeight ?? 700}" fill="${watermark.color ?? '#ffffff'}" stroke="#000000" stroke-opacity="0.22" stroke-width="1">${escapeXml(watermark.text)}</text>`
+  } else {
+    const imageMetadata = await sharp(watermark.buffer).metadata()
+    const targetWidth = Math.max(1, Math.round(width * (watermark.widthPercent ?? 18) / 100))
+    const targetHeight = Math.max(1, Math.round(targetWidth * (imageMetadata.height ?? 1) / (imageMetadata.width ?? 1)))
+    const imageX = horizontal === 'start' ? padding : horizontal === 'end' ? width - padding - targetWidth : Math.round((width - targetWidth) / 2)
+    const imageY = vertical === 'start' ? padding : vertical === 'end' ? height - padding - targetHeight : Math.round((height - targetHeight) / 2)
+    const mime = imageMetadata.format === 'jpeg' ? 'image/jpeg' : `image/${imageMetadata.format}`
+    element = `<image href="data:${mime};base64,${watermark.buffer.toString('base64')}" x="${imageX}" y="${imageY}" width="${targetWidth}" height="${targetHeight}" preserveAspectRatio="xMidYMid meet"/>`
+  }
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><g opacity="${opacity}">${element}</g></svg>`
+}
+
+function escapeXml(value: string): string {
+  return value.replace(/[&<>"']/g, (character) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&apos;',
+  })[character] ?? character)
 }
 
 /** Returns the server-side UTC year/month directory for a new upload. */
