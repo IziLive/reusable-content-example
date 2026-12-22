@@ -153,6 +153,71 @@ describe('Local media storage adapter', () => {
     )
   })
 
+  it('uses the requested prefix when resolving a document and never substitutes the main file for an original', async () => {
+    const find = vi.fn().mockResolvedValue({
+      docs: [
+        {
+          id: 'media-prefixed',
+          filename: 'same.jpg',
+          mimeType: 'image/jpeg',
+          prefix: 'media/2026/12',
+          original: {
+            filename: 'source.jpg',
+            prefix: 'media/originals',
+            mimeType: 'image/jpeg',
+          },
+        },
+      ],
+    })
+    const request = {
+      ...req,
+      payload: { ...req.payload, find },
+    } as unknown as PayloadRequest
+
+    await adapter.handleUpload({
+      collection,
+      data: {},
+      file: {
+        buffer: Buffer.from('main'),
+        filename: 'same.jpg',
+        filesize: 4,
+        mimeType: 'image/jpeg',
+      },
+      req: request,
+      storageFilePath: 'media/2026/12/same.jpg',
+    })
+
+    const response = await adapter.staticHandler(request, {
+      params: {
+        collection: 'media',
+        filename: 'same.jpg',
+        prefix: 'media/2026/12',
+      },
+    })
+    expect(response.status).toBe(200)
+    expect(Buffer.from(await response.arrayBuffer()).toString()).toBe('main')
+    expect(find).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          or: expect.arrayContaining([
+            expect.objectContaining({ prefix: { equals: 'media/2026/12' } }),
+          ]),
+        }),
+      }),
+    )
+
+    const originalOnly = await adapter.staticHandler(req, {
+      doc: {
+        id: 'media-original-mismatch',
+        filename: 'same.jpg',
+        prefix: 'media/2026/12',
+        original: { filename: 'source.jpg', prefix: 'media/originals' },
+      } as never,
+      params: { collection: 'media', filename: 'same.jpg', isOriginal: true },
+    })
+    expect(originalOnly.status).toBe(404)
+  })
+
   it('supports byte ranges and rejects invalid ranges', async () => {
     await adapter.handleUpload({
       collection,
