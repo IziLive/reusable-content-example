@@ -1,6 +1,7 @@
 import { Readable } from 'node:stream'
 
 import type { Adapter, GeneratedAdapter } from '@payloadcms/plugin-cloud-storage/types'
+import type { PayloadRequest } from 'payload'
 
 import { createMediaFileStore, type MediaFileStore } from './file-store'
 
@@ -83,7 +84,7 @@ export function createLocalMediaStorageAdapter(
             ? uploadConfig.variants
             : []
         const matchingFiles = await req.payload.find({
-          collection: collection.slug as Parameters<PayloadRequest['payload']['find']>[0]['collection'],
+          collection: collection.slug as never,
           depth: 0,
           draft: true,
           limit: 1,
