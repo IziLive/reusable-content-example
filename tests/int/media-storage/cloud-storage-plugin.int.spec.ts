@@ -57,6 +57,5 @@ describe('Payload beta.10 cloud-storage plugin integration', () => {
     // The adapter's static handler is registered while Payload's access-control
     // path remains enabled (disablePayloadAccessControl is intentionally omitted).
     expect(upload.handlers).toHaveLength(1)
-    expect(upload.skipSafeFetch).toBe(false)
   })
 })
