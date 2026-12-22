@@ -224,14 +224,14 @@ describe('Local media storage adapter', () => {
     })
 
     await adapter.copyFile({
-      collection,
+      collection: collection as never,
       from: 'media/source.jpg',
       req,
       to: 'media/copy.jpg',
     })
     await expect(
       adapter.copyFile({
-        collection,
+        collection: collection as never,
         from: 'media/source.jpg',
         req,
         to: 'media/copy.jpg',
