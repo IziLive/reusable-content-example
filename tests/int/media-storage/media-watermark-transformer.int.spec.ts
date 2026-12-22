@@ -23,29 +23,29 @@ describe('Payload media watermark upload transformer', () => {
     const transformer = createMediaWatermarkTransformer({
       resolveWatermark: vi.fn().mockResolvedValue(undefined),
     })
-    const base = {
+    expect(await transformer.canTransform!({
+      collectionSlug: 'media',
       doc: { watermarkMode: 'inherit' },
       originalDoc: { watermarkMode: 'inherit' },
-      req: {} as never,
-    } as never
-
-    expect(await transformer.canTransform!({
-      ...base,
-      collectionSlug: 'media',
       mimeType: 'image/png',
       operation: 'upload',
+      req: {} as never,
     })).toBe(true)
     expect(await transformer.canTransform!({
-      ...base,
       collectionSlug: 'pages',
+      doc: {},
+      originalDoc: {},
       mimeType: 'image/png',
       operation: 'upload',
+      req: {} as never,
     })).toBe(false)
     expect(await transformer.canTransform!({
-      ...base,
       collectionSlug: 'media',
+      doc: {},
+      originalDoc: {},
       mimeType: 'image/gif',
       operation: 'upload',
+      req: {} as never,
     })).toBe(false)
   })
 
