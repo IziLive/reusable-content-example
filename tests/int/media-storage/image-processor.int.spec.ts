@@ -18,7 +18,7 @@ describe('Media image processing pipeline', () => {
         background: { r: 220, g: 40, b: 30 },
       },
     }).jpeg().toBuffer()
-    const originalSnapshot = Buffer.from(original)
+    const originalSnapshot = Uint8Array.from(original)
 
     const variants = await processMediaImageVariants(original, [
       { name: 'small', width: 300, format: 'webp', quality: 80 },
@@ -29,7 +29,7 @@ describe('Media image processing pipeline', () => {
     expect(variants[0]).toMatchObject({ name: 'small', format: 'webp', width: 300, height: 200 })
     expect(variants[1]).toMatchObject({ name: 'og', format: 'jpeg', width: 600, height: 315 })
     expect((await sharp(variants[0].buffer).metadata()).format).toBe('webp')
-    expect(original.equals(originalSnapshot)).toBe(true)
+    expect(Array.from(original)).toEqual(Array.from(originalSnapshot))
   })
 
   it('rejects animated and unsupported inputs instead of silently flattening them', async () => {
