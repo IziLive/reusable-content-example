@@ -1,4 +1,4 @@
-import sharp, { type FitEnum, type FormatEnum } from 'sharp'
+import sharp, { type FormatEnum } from 'sharp'
 
 export type MediaImageOutputFormat = Extract<keyof FormatEnum, 'jpeg' | 'png' | 'webp' | 'avif'>
 
@@ -6,8 +6,8 @@ export type MediaImageVariantConfig = {
   name: string
   width?: number
   height?: number
-  fit?: keyof FitEnum
-  position?: string
+  fit?: 'cover' | 'contain' | 'fill' | 'inside' | 'outside'
+  position?: 'centre' | 'north' | 'northeast' | 'east' | 'southeast' | 'south' | 'southwest' | 'west' | 'northwest' | 'entropy' | 'attention'
   format?: MediaImageOutputFormat
   quality?: number
 }
@@ -84,7 +84,7 @@ export async function processMediaImageVariants(
         ...(variant.width ? { width: variant.width } : {}),
         ...(variant.height ? { height: variant.height } : {}),
         fit: variant.fit ?? 'inside',
-        ...(variant.position ? { position: variant.position as never } : {}),
+        ...(variant.position ? { position: variant.position } : {}),
         withoutEnlargement: true,
       })
     }
