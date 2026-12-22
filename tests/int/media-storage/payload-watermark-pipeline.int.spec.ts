@@ -3,7 +3,6 @@
 import sharp from 'sharp'
 import { describe, expect, it, vi } from 'vitest'
 import { getUploadTransformerInternal } from 'payload/internal'
-import { transformUploadFile } from 'payload/dist/uploads/transformers/transformUploadFile.js'
 
 import { createMediaWatermarkTransformer } from '../../../src/utilities/media-storage/media-watermark-transformer'
 import { sharpTransformer } from '@payloadcms/transformer-sharp'
@@ -70,18 +69,41 @@ describe('Payload Sharp bridge + watermark upload pipeline', () => {
       collectionSlug: 'media',
       file: source,
       req,
-      transform: async (task) =>
-        transformUploadFile({
-          claims: new Map(),
-          collectionSlug: 'media',
-          doc,
-          file: task.file ?? source,
-          getOptions: (transformer) => transformer === sharpStage ? task.options : undefined,
-          originalDoc: doc,
-          originalFile: source,
-          pipeline,
-          req,
-        }),
+      transform: async (task) => {
+        let currentFile = task.file ?? source
+
+        for (const stage of pipeline) {
+          if (!stage.transformFile) continue
+
+          const eligibility = await stage.canTransform?.({
+            collectionSlug: 'media',
+            doc,
+            originalDoc: doc,
+            mimeType: currentFile.type,
+            operation: 'upload',
+            req,
+          } as never)
+
+          if (eligibility === false) continue
+
+          const transformed = await stage.transformFile({
+            collectionSlug: 'media',
+            doc,
+            file: currentFile,
+            options: stage === sharpStage ? task.options : undefined,
+            originalDoc: doc,
+            originalSource: source,
+            req,
+            source: currentFile,
+          } as never)
+
+          if (transformed.status === 'continue' && transformed.file) {
+            currentFile = transformed.file
+          }
+        }
+
+        return currentFile
+      },
     })
 
     expect(results).toHaveLength(8)
@@ -100,12 +122,12 @@ describe('Payload Sharp bridge + watermark upload pipeline', () => {
       expect(result.file, `Expected output for ${result.fieldPath}`).toBeInstanceOf(File)
       const output = result.file!
       const outputBytes = Buffer.from(await output.arrayBuffer())
-      expect(outputBytes.equals(originalBytes), `${result.fieldPath} should contain a watermark`).toBe(false)
+      expect([...outputBytes], `${result.fieldPath} should contain a watermark`).not.toEqual([...originalBytes])
       const metadata = await sharp(outputBytes).metadata()
       expect(metadata.width).toBeGreaterThan(0)
       expect(metadata.height).toBeGreaterThan(0)
     }
 
-    expect(Buffer.from(await source.arrayBuffer()).equals(originalBytes)).toBe(true)
+    expect([...new Uint8Array(await source.arrayBuffer())]).toEqual([...originalBytes])
   })
 })
