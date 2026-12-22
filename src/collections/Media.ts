@@ -1,16 +1,19 @@
 import { createFolderField, type CollectionConfig } from 'payload'
 
-import path from 'path'
-import { fileURLToPath } from 'url'
+import path from 'node:path'
 
 import { anyone } from '../access/anyone'
 import { authenticated } from '../access/authenticated'
+import { getMediaStorageRoot } from '@/utilities/media-storage/storage-root'
+import { setMediaStoragePrefixesBeforeChange } from '@/utilities/media-storage/media-storage-prefixes'
 
-const filename = fileURLToPath(import.meta.url)
-const dirname = path.dirname(filename)
+const storageRoot = getMediaStorageRoot()
 
 export const Media: CollectionConfig = {
   slug: 'media',
+  hooks: {
+    beforeChange: [setMediaStoragePrefixesBeforeChange],
+  },
   admin: {
     enableRichTextRelationship: true,
   },
@@ -48,8 +51,8 @@ export const Media: CollectionConfig = {
     },
   ],
   upload: {
-    // Upload to the public/media directory in Next.js making them publicly accessible even outside of Payload
-    staticDir: path.resolve(dirname, '../../public/media'),
+    // Payload uses this path for upload metadata; the cloud adapter writes actual bytes to MEDIA_STORAGE_ROOT.
+    staticDir: path.join(storageRoot, 'processed'),
     adminThumbnail: 'thumbnail'
   },
 }
