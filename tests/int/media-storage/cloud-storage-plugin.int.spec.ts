@@ -369,8 +369,12 @@ describe('Payload beta.10 cloud-storage plugin integration', () => {
       req,
     } as never) as Record<string, unknown>
 
-    const monthPath = String(result.prefix).replace(/^processed\\//, '')
-    expect(monthPath).toMatch(/^\\d{4}\\/\\d{2}$/)
+    const prefix = String(result.prefix)
+    expect(prefix.startsWith('processed/')).toBe(true)
+    const monthPath = prefix.slice('processed/'.length)
+    const [year, month] = monthPath.split('/')
+    expect(year).toMatch(/^\d{4}$/)
+    expect(month).toMatch(/^\d{2}$/)
     expect((result.original as Record<string, unknown>).prefix).toBe(`originals/${monthPath}`)
     const variants = result.variants as Record<string, Record<string, unknown> | null>
     expect(variants.thumbnail?.prefix).toBe(`processed/${monthPath}`)
