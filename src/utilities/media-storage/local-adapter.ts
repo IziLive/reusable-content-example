@@ -94,10 +94,19 @@ export function createLocalMediaStorageAdapter(
           showHiddenFields: true,
           where: {
             or: [
-              { filename: { equals: params.filename } },
-              { 'original.filename': { equals: params.filename } },
+              {
+                filename: { equals: params.filename },
+                ...(params.prefix ? { prefix: { equals: params.prefix } } : {}),
+              },
+              {
+                'original.filename': { equals: params.filename },
+                ...(params.prefix ? { 'original.prefix': { equals: params.prefix } } : {}),
+              },
               ...configuredVariants.map((variant) => ({
                 [`variants.${variant.name}.filename`]: { equals: params.filename },
+                ...(params.prefix
+                  ? { [`variants.${variant.name}.prefix`]: { equals: params.prefix } }
+                  : {}),
               })),
             ],
           },
@@ -192,7 +201,9 @@ function findRepresentation(
 ): InternalMediaDoc | NonNullable<InternalMediaDoc['original']> | NonNullable<
   NonNullable<InternalMediaDoc['variants']>[string]
 > | undefined {
-  if (isOriginal && doc.original?.filename === filename) return doc.original
+  if (isOriginal) {
+    return doc.original?.filename === filename ? doc.original : undefined
+  }
   if (doc.filename === filename) return doc
   return Object.values(doc.variants ?? {}).find((variant) => variant?.filename === filename) ?? undefined
 }
