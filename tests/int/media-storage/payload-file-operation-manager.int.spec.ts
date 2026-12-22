@@ -68,8 +68,9 @@ describe('Payload beta.10 file-operation manager with local media adapter', () =
           await upload(key, 'same.txt', 'staged-version')
           trackStagedObject({
             key,
-            remove: () =>
-              adapter.deleteFile({ collection, req, storageFilePath: key }),
+            remove: async () => {
+              await adapter.deleteFile({ collection, req, storageFilePath: key })
+            },
           })
         },
         write: async () => {
@@ -113,8 +114,9 @@ describe('Payload beta.10 file-operation manager with local media adapter', () =
         await upload(nextKey, 'same.txt', 'next-version')
         trackStagedObject({
           key: nextKey,
-          remove: () =>
-            adapter.deleteFile({ collection, req, storageFilePath: nextKey }),
+          remove: async () => {
+            await adapter.deleteFile({ collection, req, storageFilePath: nextKey })
+          },
         })
       },
       write: async () => 'document-written',
@@ -122,8 +124,9 @@ describe('Payload beta.10 file-operation manager with local media adapter', () =
 
     await deferFileCleanup({
       req,
-      cleanup: () =>
-        adapter.deleteFile({ collection, req, storageFilePath: previousKey }),
+      cleanup: async () => {
+        await adapter.deleteFile({ collection, req, storageFilePath: previousKey })
+      },
     })
 
     const beforeCommit = await adapter.staticHandler(req, {
