@@ -31,6 +31,7 @@ type InternalMediaDoc = {
 
 export type LocalMediaStorageAdapterOptions = {
   root?: string
+  legacyRoot?: string
   useCompositePrefixes?: boolean
 }
 
@@ -47,6 +48,7 @@ export function createLocalMediaStorageAdapter(
   options: LocalMediaStorageAdapterOptions = {},
 ): LocalMediaStorageAdapter {
   const store = createMediaFileStore(options.root)
+  const legacyStore = options.legacyRoot ? createMediaFileStore(options.legacyRoot) : undefined
   const useCompositePrefixes = options.useCompositePrefixes ?? false
 
   return ({ collection, prefix = '' }) => ({
@@ -129,14 +131,26 @@ export function createLocalMediaStorageAdapter(
         representation.prefix ?? (!hasStoredOriginal ? upload.prefix : undefined),
         representationObjectKey,
       )
-      const effectivePrefix = useCompositePrefixes
-        ? joinPrefix(prefix, representationPrefix)
-        : representationPrefix || prefix
-      const storageKey = joinPrefix(effectivePrefix, validateFilename(params.filename))
+      // Older Media records predate the cloud adapter and have no storage coordinates.
+      // Keep them readable from public/media until the explicitly deferred test-data cleanup.
+      const isLegacyFile = Boolean(
+        legacyStore &&
+          !representation.prefix &&
+          !representation._objectKey &&
+          !upload.prefix &&
+          !upload._objectKey,
+      )
+      const fileStore = isLegacyFile ? legacyStore! : store
+      const storageKey = isLegacyFile
+        ? validateFilename(params.filename)
+        : joinPrefix(
+            useCompositePrefixes ? joinPrefix(prefix, representationPrefix) : representationPrefix || prefix,
+            validateFilename(params.filename),
+          )
 
       let metadata: Awaited<ReturnType<MediaFileStore['stat']>>
       try {
-        metadata = await store.stat(storageKey)
+        metadata = await fileStore.stat(storageKey)
         if (!metadata.isFile()) return new Response(null, { status: 404 })
       } catch (error) {
         if (isMissingFile(error)) return new Response(null, { status: 404 })
@@ -190,13 +204,13 @@ export function createLocalMediaStorageAdapter(
         responseHeaders.set('Content-Range', `bytes ${start}-${end}/${metadata.size}`)
         responseHeaders.set('Content-Length', String(end - start + 1))
         if (isHead) return new Response(null, { status: 206, headers: responseHeaders })
-        const stream = await store.createReadStream(storageKey, { start, end })
+        const stream = await fileStore.createReadStream(storageKey, { start, end })
         return new Response(Readable.toWeb(stream) as ReadableStream, { status: 206, headers: responseHeaders })
       }
 
       if (isHead) return new Response(null, { status: 200, headers: responseHeaders })
 
-      const stream = await store.createReadStream(storageKey)
+      const stream = await fileStore.createReadStream(storageKey)
       return new Response(Readable.toWeb(stream) as ReadableStream, { status: 200, headers: responseHeaders })
     },
   }) satisfies GeneratedAdapter
