@@ -26,6 +26,7 @@
     "@payloadcms/db-mongodb": "4.0.0-beta.10",
     "@payloadcms/live-preview-react": "4.0.0-beta.10",
     "@payloadcms/next": "4.0.0-beta.10",
+    "@payloadcms/plugin-cloud-storage": "4.0.0-beta.10",
     "@payloadcms/plugin-form-builder": "4.0.0-beta.10",
     "@payloadcms/plugin-nested-docs": "4.0.0-beta.10",
     "@payloadcms/plugin-redirects": "4.0.0-beta.10",
