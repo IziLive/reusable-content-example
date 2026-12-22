@@ -17,6 +17,7 @@ describe('Payload beta.10 cloud-storage plugin integration', () => {
       },
     }
 
+    // The test slug is intentionally isolated and is not part of this app's generated UploadCollectionSlug union.
     const plugin = cloudStoragePlugin({
       collections: {
         mediaStorageTest: {
@@ -26,7 +27,7 @@ describe('Payload beta.10 cloud-storage plugin integration', () => {
           prefix: 'mediaStorageTest',
         },
       },
-    })
+    } as Parameters<typeof cloudStoragePlugin>[0])
 
     const config = plugin({
       collections: [collection],
