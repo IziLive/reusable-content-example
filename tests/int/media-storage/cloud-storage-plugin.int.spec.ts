@@ -136,7 +136,7 @@ describe('Payload beta.10 cloud-storage plugin integration', () => {
 
     await upload.fileOperations.delete({ key: copiedKey, req })
 
-    const readDeleted = await upload.handlers[0]!(req, {
+    const readDeleted = await staticHandler(req, {
       doc: { id: 'copy', filename: 'photo.jpg', prefix: 'mediaStorageTest/copied', mimeType: 'image/jpeg' } as never,
       params: { collection: 'mediaStorageTest', filename: 'photo.jpg' },
     })
