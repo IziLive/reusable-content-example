@@ -245,7 +245,6 @@ describe('Payload beta.10 cloud-storage plugin integration', () => {
       fields: [],
       upload: {
         staticDir: path.join(root, 'processed'),
-        variants: [{ name: 'thumbnail' }],
       },
     }
 
