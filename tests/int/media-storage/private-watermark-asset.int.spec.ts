@@ -1,0 +1,87 @@
+// @vitest-environment node
+
+import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises'
+import os from 'node:os'
+import path from 'node:path'
+
+import { afterEach, describe, expect, it, vi } from 'vitest'
+
+import { loadPrivateWatermarkAssetBuffer } from '../../../src/utilities/media-storage/private-watermark-asset'
+
+const temporaryDirectories: string[] = []
+
+async function createFixture() {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'private-watermark-'))
+  temporaryDirectories.push(root)
+  await mkdir(path.join(root, 'watermarks', 'images'), { recursive: true })
+  const bytes = Buffer.from('private watermark bytes')
+  await writeFile(path.join(root, 'watermarks', 'images', 'logo.png'), bytes)
+  return { root, bytes }
+}
+
+function createRequest(asset: Record<string, unknown>, authenticated = true) {
+  const findByID = vi.fn().mockResolvedValue(asset)
+  return {
+    req: {
+      user: authenticated ? { id: 'user-1' } : null,
+      payload: { findByID },
+    } as never,
+    findByID,
+  }
+}
+
+afterEach(async () => {
+  await Promise.all(temporaryDirectories.splice(0).map((directory) =>
+    rm(directory, { recursive: true, force: true }),
+  ))
+})
+
+describe('private watermark asset loading', () => {
+  it('loads the asset by authorized Payload ID and never accepts a client path', async () => {
+    const { root, bytes } = await createFixture()
+    const { req, findByID } = createRequest({
+      filename: 'logo.png',
+      mimeType: 'image/png',
+      filesize: bytes.length,
+    })
+
+    await expect(loadPrivateWatermarkAssetBuffer({ req, id: 'asset-1', root })).resolves.toEqual(bytes)
+    expect(findByID).toHaveBeenCalledWith(expect.objectContaining({
+      collection: 'watermark-assets',
+      id: 'asset-1',
+      overrideAccess: false,
+      req,
+    }))
+  })
+
+  it('rejects unauthenticated callers before querying Payload', async () => {
+    const { root } = await createFixture()
+    const { req, findByID } = createRequest({}, false)
+
+    await expect(loadPrivateWatermarkAssetBuffer({ req, id: 'asset-1', root }))
+      .rejects.toThrow('Authentication is required')
+    expect(findByID).not.toHaveBeenCalled()
+  })
+
+  it('rejects unsafe filenames and unsupported MIME types', async () => {
+    const { root } = await createFixture()
+    const unsafe = createRequest({ filename: '../secret.png', mimeType: 'image/png' })
+    await expect(loadPrivateWatermarkAssetBuffer({ req: unsafe.req, id: 'x', root }))
+      .rejects.toThrow('invalid filename')
+
+    const unsupported = createRequest({ filename: 'logo.png', mimeType: 'image/svg+xml' })
+    await expect(loadPrivateWatermarkAssetBuffer({ req: unsupported.req, id: 'x', root }))
+      .rejects.toThrow('PNG, JPEG or WebP')
+  })
+
+  it('rejects assets over the configured size limit', async () => {
+    const { root } = await createFixture()
+    const { req } = createRequest({
+      filename: 'logo.png',
+      mimeType: 'image/png',
+      filesize: 6 * 1024 * 1024,
+    })
+    await expect(loadPrivateWatermarkAssetBuffer({ req, id: 'x', root }))
+      .rejects.toThrow('allowed file size')
+  })
+})
