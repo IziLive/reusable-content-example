@@ -284,6 +284,62 @@ describe('Local media storage adapter', () => {
     expect(uploadReference.status).toBe(404)
   })
 
+  it('removes staged uploads on rollback without touching an earlier file', async () => {
+    await adapter.handleUpload({
+      collection,
+      data: {},
+      file: {
+        buffer: Buffer.from('committed-version'),
+        filename: 'same.jpg',
+        filesize: 17,
+        mimeType: 'image/jpeg',
+      },
+      req,
+      storageFilePath: 'media/committed/same.jpg',
+    })
+    await adapter.handleUpload({
+      collection,
+      data: {},
+      file: {
+        buffer: Buffer.from('staged-version'),
+        filename: 'same.jpg',
+        filesize: 14,
+        mimeType: 'image/jpeg',
+      },
+      req,
+      storageFilePath: 'media/staging/same.jpg',
+    })
+
+    // Payload's file-operation manager calls deleteFile for a staged object
+    // when the surrounding document operation rolls back.
+    await adapter.deleteFile({
+      collection,
+      req,
+      storageFilePath: 'media/staging/same.jpg',
+    })
+
+    const committed = await adapter.staticHandler(req, {
+      doc: {
+        id: 'media-committed',
+        filename: 'same.jpg',
+        prefix: 'media/committed',
+      } as never,
+      params: { collection: 'media', filename: 'same.jpg' },
+    })
+    const rolledBack = await adapter.staticHandler(req, {
+      doc: {
+        id: 'media-staging',
+        filename: 'same.jpg',
+        prefix: 'media/staging',
+      } as never,
+      params: { collection: 'media', filename: 'same.jpg' },
+    })
+
+    expect(committed.status).toBe(200)
+    expect(await committed.text()).toBe('committed-version')
+    expect(rolledBack.status).toBe(404)
+  })
+
   it('copies without overwriting and deletes idempotently', async () => {
     await adapter.handleUpload({
       collection,
