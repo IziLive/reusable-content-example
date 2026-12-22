@@ -99,16 +99,26 @@ describe('Local media storage adapter', () => {
       },
     } as never
 
-    const original = await adapter.staticHandler(req, {
+    const publicOriginal = await adapter.staticHandler(req, {
       doc,
       params: { collection: 'media', filename: 'original.jpg', isOriginal: true },
+    })
+    const transformerOriginal = await adapter.staticHandler(req, {
+      doc,
+      params: {
+        collection: 'media',
+        filename: 'original.jpg',
+        isOriginal: true,
+        operation: 'transform',
+      },
     })
     const variant = await adapter.staticHandler(req, {
       doc,
       params: { collection: 'media', filename: 'small.webp' },
     })
 
-    expect(Buffer.from(await original.arrayBuffer()).toString()).toBe('original')
+    expect(publicOriginal.status).toBe(404)
+    expect(Buffer.from(await transformerOriginal.arrayBuffer()).toString()).toBe('original')
     expect(Buffer.from(await variant.arrayBuffer()).toString()).toBe('small')
   })
 
