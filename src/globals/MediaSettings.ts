@@ -33,7 +33,7 @@ export const MediaSettings: GlobalConfig = {
         {
           name: 'enabled',
           type: 'checkbox',
-          label: 'Enable watermark for new processed images',
+          label: 'Enable the global watermark policy',
           defaultValue: false,
         },
         {
