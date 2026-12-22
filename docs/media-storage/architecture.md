@@ -131,3 +131,18 @@
 ### Этап 4c — серверное чтение приватного watermark asset
 
 Добавлен `loadPrivateWatermarkAssetBuffer`: принимает только Payload ID и аутентифицированный `PayloadRequest`, загружает запись через `findByID` с `overrideAccess: false`, затем читает файл из `watermarks/images/` через безопасный `MediaFileStore`. Клиентский filename/storage key не принимается. Проверяются MIME PNG/JPEG/WebP, безопасное имя и лимит 5 MiB; у коллекции WatermarkAssets установлен такой же upload limit. Добавлены тесты авторизации, чтения по ID, валидации имени/MIME/размера. Это серверный helper для будущего pipeline, он пока не вызывается из Media hooks. Прямой Payload upload endpoint и фактическую выдачу файлов необходимо отдельно проверить на работающем приложении перед тем, как считать коллекцию полностью приватной.
+
+### Request-aware watermark policy resolution
+
+The request-aware policy helper combines a Media record's `watermarkMode`, the
+global `media-settings.watermark` values, and the selected private
+`watermark-assets` relationship. It loads a private image asset by Payload ID
+only when the effective policy is enabled and the configured watermark type is
+`image`. Text watermarks do not access the private asset collection, and
+explicitly disabled/inherited-off policies do not perform asset reads.
+
+This helper is an isolated integration boundary. It is not yet connected to
+Media upload hooks, Payload's file-operation lifecycle, or public image
+delivery. Runtime verification of private asset HTTP access and end-to-end
+Media processing remains required before switching storage or deleting test
+media.
