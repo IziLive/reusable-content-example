@@ -5,7 +5,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { CollectionConfig, PayloadRequest } from 'payload'
+import type { PayloadRequest } from 'payload'
 
 import { createLocalMediaStorageAdapter } from '../../../src/utilities/media-storage/local-adapter'
 
@@ -18,7 +18,7 @@ describe('Local media storage adapter', () => {
   beforeEach(async () => {
     root = await mkdtemp(path.join(os.tmpdir(), 'local-media-adapter-'))
     adapter = createLocalMediaStorageAdapter({ root })({
-      collection: { slug: 'media' } as CollectionConfig,
+      collection: { slug: 'media' } as typeof collection,
       prefix: 'media',
     })
     collection = { slug: 'media' } as typeof collection
