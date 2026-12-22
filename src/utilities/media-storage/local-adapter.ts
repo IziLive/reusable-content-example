@@ -146,6 +146,14 @@ export function createLocalMediaStorageAdapter(
 
       const operation = params.operation ?? 'read'
       const isTransform = operation === 'transform'
+
+      // Originals are private source material. Payload's transformer pipeline
+      // retrieves them with operation="transform"; ordinary HTTP requests must
+      // never expose them, even when the caller supplies ?original=true.
+      if (params.isOriginal && !isTransform) {
+        return new Response(null, { status: 404 })
+      }
+
       const isHead = req.method === 'HEAD'
       const etag = `W/"${metadata.size.toString(16)}-${Math.trunc(metadata.mtimeMs).toString(16)}"`
       const contentType = representation.mimeType || mimeTypeFromFilename(params.filename)
