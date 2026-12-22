@@ -44,8 +44,6 @@ export const WatermarkAssets: CollectionConfig = {
   ],
   upload: {
     staticDir: path.join(storageRoot, 'watermarks', 'images'),
-    // Private source logos are intentionally small; originals remain outside public/.
-    maxFileSize: 5 * 1024 * 1024,
     mimeTypes: ['image/png', 'image/jpeg', 'image/webp'],
   },
 }
