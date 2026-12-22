@@ -217,8 +217,16 @@ async function createWatermarkSvg(
     element = `<text x="${x}" y="${y}" text-anchor="${anchor}" dominant-baseline="${baseline}" font-family="Arial, sans-serif" font-size="${watermark.fontSize ?? 32}" font-weight="${watermark.fontWeight ?? 700}" fill="${watermark.color ?? '#ffffff'}" stroke="#000000" stroke-opacity="0.22" stroke-width="1">${escapeXml(watermark.text)}</text>`
   } else {
     const imageMetadata = await sharp(watermark.buffer).metadata()
-    const targetWidth = Math.max(1, Math.round(width * (watermark.widthPercent ?? 18) / 100))
-    const targetHeight = Math.max(1, Math.round(targetWidth * (imageMetadata.height ?? 1) / (imageMetadata.width ?? 1)))
+    const aspectRatio = (imageMetadata.height ?? 1) / (imageMetadata.width ?? 1)
+    const desiredWidth = width * (watermark.widthPercent ?? 18) / 100
+    const availableWidth = Math.max(1, width - padding * 2)
+    const availableHeight = Math.max(1, height - padding * 2)
+    const targetWidth = Math.max(1, Math.floor(Math.min(
+      desiredWidth,
+      availableWidth,
+      availableHeight / aspectRatio,
+    )))
+    const targetHeight = Math.max(1, Math.round(targetWidth * aspectRatio))
     const imageX = horizontal === 'start' ? padding : horizontal === 'end' ? width - padding - targetWidth : Math.round((width - targetWidth) / 2)
     const imageY = vertical === 'start' ? padding : vertical === 'end' ? height - padding - targetHeight : Math.round((height - targetHeight) / 2)
     const mime = imageMetadata.format === 'jpeg' ? 'image/jpeg' : `image/${imageMetadata.format}`
