@@ -1,16 +1,21 @@
 // @vitest-environment node
 
+import sharp from 'sharp'
 import { describe, expect, it, vi } from 'vitest'
 
 import { createMediaWatermarkTransformer } from '../../../src/utilities/media-storage/media-watermark-transformer'
 
-const transparentPng = Buffer.from(
-  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/lWQAAAAASUVORK5CYII=',
-  'base64',
-)
+async function makeFile() {
+  const png = await sharp({
+    create: {
+      width: 120,
+      height: 90,
+      channels: 3,
+      background: { r: 120, g: 120, b: 120 },
+    },
+  }).png().toBuffer()
 
-function makeFile() {
-  return new File([Uint8Array.from(transparentPng)], 'source.png', { type: 'image/png' })
+  return new File([Uint8Array.from(png)], 'source.png', { type: 'image/png' })
 }
 
 describe('Payload media watermark upload transformer', () => {
@@ -66,7 +71,7 @@ describe('Payload media watermark upload transformer', () => {
       opacity: 0.7,
     })
     const transformer = createMediaWatermarkTransformer({ resolveWatermark })
-    const file = makeFile()
+    const file = await makeFile()
     const originalBytes = Array.from(new Uint8Array(await file.arrayBuffer()))
 
     const result = await transformer.transformFile!({
@@ -115,7 +120,7 @@ describe('Payload media watermark upload transformer', () => {
     const result = await transformer.transformFile!({
       collectionSlug: 'pages',
       doc: {},
-      file: makeFile(),
+      file: await makeFile(),
       options: undefined,
       originalDoc: {},
       originalSource: {} as never,
