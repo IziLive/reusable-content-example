@@ -146,3 +146,21 @@ Media upload hooks, Payload's file-operation lifecycle, or public image
 delivery. Runtime verification of private asset HTTP access and end-to-end
 Media processing remains required before switching storage or deleting test
 media.
+
+### Payload upload transformer prototype
+
+`media-watermark-transformer.ts` implements Payload beta.10's public
+`UploadTransformer` contract without being registered in `payload.config.ts`.
+It routes only supported static image MIME types in the Media collection and
+applies a resolved watermark to each file passed through the upload stage.
+Because the Sharp transformer builds the main file and configured variants
+through the same stage pipeline, the watermark stage can process each public
+representation after resizing. GIF/animated files are intentionally excluded.
+
+When this stage changes the main file, Payload's upload output builder retains
+the pre-transform upload as the `original` representation. The transformer
+itself does not write files or modify storage. The resolver is injected so the
+prototype can be tested independently; production registration still needs a
+request-scoped resolver that reads the `media-settings` global and the private
+watermark asset. Do not register it or change the current storage adapter until
+the tests and resolver lifecycle have been verified.
