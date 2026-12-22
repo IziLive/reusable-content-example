@@ -86,6 +86,7 @@ export default buildConfig({
         media: {
           adapter: createLocalMediaStorageAdapter({
             root: getMediaStorageRoot(),
+            legacyRoot: path.resolve(dirname, '../public/media'),
             useCompositePrefixes: true,
           }),
         },
