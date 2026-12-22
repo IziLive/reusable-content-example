@@ -16,7 +16,7 @@ import {
   deferFileCleanup,
   rollbackFileOperations,
   runFileOperationPlan,
-} from '../../../node_modules/payload/src/uploads/fileVersioning/fileOperationManager.js'
+} from '../../../node_modules/payload/dist/uploads/fileVersioning/fileOperationManager.js'
 
 describe('Payload beta.10 file-operation manager with local media adapter', () => {
   let root: string
