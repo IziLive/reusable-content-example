@@ -1,5 +1,6 @@
 // storage-adapter-import-placeholder
 import { mongooseAdapter } from '@payloadcms/db-mongodb'
+import { cloudStoragePlugin } from '@payloadcms/plugin-cloud-storage'
 import { migrations } from './migrations'
 
 import path from 'path'
@@ -26,6 +27,8 @@ import { Templates } from '@/collections/Templates'
 import { sharpTransformer } from '@payloadcms/transformer-sharp'
 import { createMediaWatermarkTransformer } from './utilities/media-storage/media-watermark-transformer'
 import { createPayloadMediaWatermarkResolver } from './utilities/media-storage/payload-watermark-resolver'
+import { createLocalMediaStorageAdapter } from './utilities/media-storage/local-adapter'
+import { getMediaStorageRoot } from './utilities/media-storage/storage-root'
 import { getAdminPath } from './utilities/getAdminPath'
 
 const filename = fileURLToPath(import.meta.url)
@@ -75,7 +78,21 @@ export default buildConfig({
   collections: [Pages as CollectionConfig, Comments, Polls, Quizzes, Media, WatermarkAssets, Folders, Categories, NavigationMenus, Users, Templates],
   cors: [getServerSideURL()].filter(Boolean),
   globals: [Header, Footer, MediaSettings],
-  plugins: [...plugins],
+  plugins: [
+    ...plugins,
+    cloudStoragePlugin({
+      useCompositePrefixes: true,
+      collections: {
+        'watermark-assets': {
+          adapter: createLocalMediaStorageAdapter({
+            root: getMediaStorageRoot(),
+            useCompositePrefixes: true,
+          }),
+          prefix: 'watermarks/images',
+        },
+      },
+    }),
+  ],
   secret: process.env.PAYLOAD_SECRET,
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
