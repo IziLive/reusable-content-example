@@ -11,11 +11,13 @@ import { Comments } from './collections/Comments'
 import { Polls } from './collections/Polls'
 import { Quizzes } from './collections/Quizzes'
 import { Media } from './collections/Media'
+import { WatermarkAssets } from './collections/WatermarkAssets'
 import { NavigationMenus } from './collections/NavigationMenus'
 import { Folders } from './collections/Folders'
 import { Pages } from './collections/Pages'
 import { Users } from './collections/Users'
 import { Footer } from './Footer/config'
+import { MediaSettings } from './globals/MediaSettings'
 import { Header } from './Header/config'
 import { plugins } from './plugins'
 import { defaultLexical } from '@/fields/defaultLexical'
@@ -68,9 +70,9 @@ export default buildConfig({
     url: process.env.DATABASE_URI || '',
     prodMigrations: migrations,
   }),
-  collections: [Pages as CollectionConfig, Comments, Polls, Quizzes, Media, Folders, Categories, NavigationMenus, Users, Templates],
+  collections: [Pages as CollectionConfig, Comments, Polls, Quizzes, Media, WatermarkAssets, Folders, Categories, NavigationMenus, Users, Templates],
   cors: [getServerSideURL()].filter(Boolean),
-  globals: [Header, Footer],
+  globals: [Header, Footer, MediaSettings],
   plugins: [...plugins],
   secret: process.env.PAYLOAD_SECRET,
   typescript: {
