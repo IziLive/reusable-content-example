@@ -526,6 +526,18 @@ describe('Local media storage adapter', () => {
 
     expect(response.status).toBe(200)
     expect(await response.text()).toBe('legacy-image')
+
+    const missingNewObject = await legacyAdapter.staticHandler(req, {
+      doc: {
+        id: 'new-media',
+        filename: 'legacy-photo.jpg',
+        mimeType: 'image/jpeg',
+        prefix: 'processed/2026/12',
+        _objectKey: 'new-revision',
+      } as never,
+      params: { collection: 'media', filename: 'legacy-photo.jpg' },
+    })
+    expect(missingNewObject.status).toBe(404)
   })
 
 })
