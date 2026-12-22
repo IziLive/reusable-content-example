@@ -51,8 +51,8 @@ export const Media: CollectionConfig = {
     },
   ],
   upload: {
-    // Payload uses this path for upload metadata; the cloud adapter writes actual bytes to MEDIA_STORAGE_ROOT.
-    staticDir: path.join(storageRoot, 'processed'),
+    // The cloud adapter owns file writes; this private root is only Payload's upload metadata path.
+    staticDir: storageRoot,
     adminThumbnail: 'thumbnail'
   },
 }
