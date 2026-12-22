@@ -91,13 +91,6 @@ export function createLocalMediaStorageAdapter(
           overrideAccess: false,
           pagination: false,
           req,
-          select: {
-            _objectKey: true,
-            filename: true,
-            original: true,
-            prefix: true,
-            variants: true,
-          },
           showHiddenFields: true,
           where: {
             or: [
