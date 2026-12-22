@@ -65,7 +65,8 @@ export function resolveMediaWatermarkConfig(
   }
 
   const fontWeight = Number(settings.fontWeight ?? '700')
-  if (![400, 500, 600, 700, 800].includes(fontWeight)) {
+  const validFontWeights: number[] = [400, 500, 600, 700, 800]
+  if (!validFontWeights.includes(fontWeight)) {
     throw new Error('Invalid watermark text weight')
   }
 
