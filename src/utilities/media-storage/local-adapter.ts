@@ -1,44 +1,31 @@
 import { Readable } from 'node:stream'
 
-import type {
-  CollectionConfig,
-  FileData,
-  FileHandlerOperation,
-  PayloadRequest,
-  TypeWithID,
-} from 'payload'
+import type { Adapter, GeneratedAdapter } from '@payloadcms/plugin-cloud-storage/types'
 
 import { createMediaFileStore, type MediaFileStore } from './file-store'
 
-type AdapterFile = {
-  buffer: Buffer
-  filename: string
-  filesize: number
-  mimeType: string
-  tempFilePath?: string
-}
-
-type AdapterDoc = FileData & TypeWithID & { prefix?: string }
-type InternalMediaDoc = AdapterDoc & {
+type InternalMediaDoc = {
   _objectKey?: string
-  original?: (FileData & { _objectKey?: string; prefix?: string }) | null
+  filename?: string
+  prefix?: string
+  mimeType?: string
+  original?: {
+    filename?: string
+    _objectKey?: string
+    prefix?: string
+    mimeType?: string
+  } | null
   variants?: Record<
     string,
-    (FileData & { _objectKey?: string; prefix?: string }) | null | undefined
+    | {
+        filename?: string
+        _objectKey?: string
+        prefix?: string
+        mimeType?: string
+      }
+    | null
+    | undefined
   >
-}
-
-type StaticHandlerArgs = {
-  doc?: TypeWithID
-  headers?: Headers
-  params: {
-    collection: string
-    filename: string
-    isOriginal?: boolean
-    operation?: FileHandlerOperation
-    prefix?: string
-    uploadReference?: unknown
-  }
 }
 
 export type LocalMediaStorageAdapterOptions = {
@@ -46,43 +33,8 @@ export type LocalMediaStorageAdapterOptions = {
   useCompositePrefixes?: boolean
 }
 
-export type LocalMediaStorageGeneratedAdapter = {
-  name: string
-  copyFile(args: {
-    collection: CollectionConfig
-    from: string
-    req: PayloadRequest
-    to: string
-  }): Promise<void>
-  deleteFile(args: {
-    collection: CollectionConfig
-    req: PayloadRequest
-    storageFilePath: string
-  }): Promise<void>
-  handleDelete(args: {
-    collection: CollectionConfig
-    doc: AdapterDoc
-    filename: string
-    req: PayloadRequest
-    storageFilePath: string
-  }): Promise<void>
-  handleUpload(args: {
-    collection: CollectionConfig
-    data: Record<string, unknown>
-    file: AdapterFile
-    req: PayloadRequest
-    storageFilePath: string
-  }): Promise<void>
-  staticHandler(
-    req: PayloadRequest,
-    args: StaticHandlerArgs,
-  ): Promise<Response>
-}
-
-export type LocalMediaStorageAdapter = (args: {
-  collection: CollectionConfig
-  prefix?: string
-}) => LocalMediaStorageGeneratedAdapter
+export type LocalMediaStorageGeneratedAdapter = GeneratedAdapter
+export type LocalMediaStorageAdapter = Adapter
 
 /**
  * Local filesystem adapter for @payloadcms/plugin-cloud-storage beta.10.
@@ -236,7 +188,7 @@ export function createLocalMediaStorageAdapter(
       const stream = await store.createReadStream(storageKey)
       return new Response(Readable.toWeb(stream) as ReadableStream, { status: 200, headers: responseHeaders })
     },
-  })
+  }) satisfies GeneratedAdapter
 }
 
 function findRepresentation(
