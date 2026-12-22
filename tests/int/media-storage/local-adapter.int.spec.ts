@@ -12,7 +12,7 @@ import { createLocalMediaStorageAdapter } from '../../../src/utilities/media-sto
 describe('Local media storage adapter', () => {
   let root: string
   let adapter: ReturnType<ReturnType<typeof createLocalMediaStorageAdapter>>
-  let collection: CollectionConfig
+  let collection: Parameters<ReturnType<typeof createLocalMediaStorageAdapter>>[0]['collection']
   let req: PayloadRequest
 
   beforeEach(async () => {
@@ -21,7 +21,7 @@ describe('Local media storage adapter', () => {
       collection: { slug: 'media' } as CollectionConfig,
       prefix: 'media',
     })
-    collection = { slug: 'media' } as CollectionConfig
+    collection = { slug: 'media' } as typeof collection
     req = {
       headers: new Headers(),
       payload: { logger: { error: vi.fn() } },
