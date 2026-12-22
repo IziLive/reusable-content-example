@@ -97,7 +97,7 @@ describe('Payload media watermark upload transformer', () => {
   it('leaves the file untouched when policy resolution returns no watermark', async () => {
     const resolveWatermark = vi.fn().mockResolvedValue(undefined)
     const transformer = createMediaWatermarkTransformer({ resolveWatermark })
-    const file = makeFile()
+    const file = await makeFile()
 
     const result = await transformer.transformFile!({
       collectionSlug: 'media',
