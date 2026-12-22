@@ -59,7 +59,7 @@ describe('Media image processing pipeline', () => {
 
     expect(marked.width).toBe(400)
     expect(marked.height).toBe(300)
-    expect(marked.buffer.equals(plain.buffer)).toBe(false)
+    expect(Array.from(marked.buffer)).not.toEqual(Array.from(plain.buffer))
     expect(Array.from(original)).toEqual(Array.from(originalSnapshot))
   })
 
