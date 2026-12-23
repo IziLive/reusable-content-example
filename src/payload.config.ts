@@ -1,5 +1,6 @@
 // storage-adapter-import-placeholder
 import { mongooseAdapter } from '@payloadcms/db-mongodb'
+import { cloudStoragePlugin } from '@payloadcms/plugin-cloud-storage'
 import { migrations } from './migrations'
 
 import path from 'path'
@@ -11,17 +12,23 @@ import { Comments } from './collections/Comments'
 import { Polls } from './collections/Polls'
 import { Quizzes } from './collections/Quizzes'
 import { Media } from './collections/Media'
+import { WatermarkAssets } from './collections/WatermarkAssets'
 import { NavigationMenus } from './collections/NavigationMenus'
 import { Folders } from './collections/Folders'
 import { Pages } from './collections/Pages'
 import { Users } from './collections/Users'
 import { Footer } from './Footer/config'
+import { MediaSettings } from './globals/MediaSettings'
 import { Header } from './Header/config'
 import { plugins } from './plugins'
 import { defaultLexical } from '@/fields/defaultLexical'
 import { getServerSideURL } from './utilities/getURL'
 import { Templates } from '@/collections/Templates'
 import { sharpTransformer } from '@payloadcms/transformer-sharp'
+import { createMediaWatermarkTransformer } from './utilities/media-storage/media-watermark-transformer'
+import { createPayloadMediaWatermarkResolver } from './utilities/media-storage/payload-watermark-resolver'
+import { createLocalMediaStorageAdapter } from './utilities/media-storage/local-adapter'
+import { getMediaStorageRoot } from './utilities/media-storage/storage-root'
 import { getAdminPath } from './utilities/getAdminPath'
 
 const filename = fileURLToPath(import.meta.url)
@@ -68,10 +75,31 @@ export default buildConfig({
     url: process.env.DATABASE_URI || '',
     prodMigrations: migrations,
   }),
-  collections: [Pages as CollectionConfig, Comments, Polls, Quizzes, Media, Folders, Categories, NavigationMenus, Users, Templates],
+  collections: [Pages as CollectionConfig, Comments, Polls, Quizzes, Media, WatermarkAssets, Folders, Categories, NavigationMenus, Users, Templates],
   cors: [getServerSideURL()].filter(Boolean),
-  globals: [Header, Footer],
-  plugins: [...plugins],
+  globals: [Header, Footer, MediaSettings],
+  plugins: [
+    ...plugins,
+    cloudStoragePlugin({
+      useCompositePrefixes: true,
+      collections: {
+        media: {
+          adapter: createLocalMediaStorageAdapter({
+            root: getMediaStorageRoot(),
+            legacyRoot: path.resolve(dirname, '../public/media'),
+            useCompositePrefixes: true,
+          }),
+        },
+        'watermark-assets': {
+          adapter: createLocalMediaStorageAdapter({
+            root: getMediaStorageRoot(),
+            useCompositePrefixes: true,
+          }),
+          prefix: 'watermarks/images',
+        },
+      },
+    }),
+  ],
   secret: process.env.PAYLOAD_SECRET,
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
@@ -103,6 +131,9 @@ export default buildConfig({
             focalPoint: true,
           },
         },
+      }),
+      createMediaWatermarkTransformer({
+        resolveWatermark: createPayloadMediaWatermarkResolver(),
       }),
     ],
   },

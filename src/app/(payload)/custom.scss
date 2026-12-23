@@ -111,3 +111,7 @@
 [data-lexical-editor="true"] {
   white-space: pre-wrap;
 }
+
+.collection-list--watermark-assets .file__thumbnail img {
+  object-fit: contain;
+}

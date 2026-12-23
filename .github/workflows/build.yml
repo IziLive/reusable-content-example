@@ -24,6 +24,8 @@ jobs:
       NEXT_PUBLIC_SERVER_URL: https://nonventra.space
       # CI-only value to satisfy Payload's path validation during the build.
       PAYLOAD_ADMIN_PATH: ci-only-build-validation-path-2026
+      # Temporary writable storage root for the CI production build.
+      MEDIA_STORAGE_ROOT: /tmp/payload-media-storage
     steps:
       - name: Checkout
         uses: actions/checkout@v4

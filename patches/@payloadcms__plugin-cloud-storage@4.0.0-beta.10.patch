@@ -1,0 +1,16 @@
+diff --git a/dist/utilities/createFileOperations.js b/dist/utilities/createFileOperations.js
+index 205887039e2a37c65137fe37faf2cf482cb828cd..b44ac1868dc5576d71e2ba4b2b94fda4f36a3d8b 100644
+--- a/dist/utilities/createFileOperations.js
++++ b/dist/utilities/createFileOperations.js
+@@ -246,10 +246,7 @@ export const createFileOperations = ({ adapter, collection, collectionPrefix, di
+     if (roleDestination?.filename !== filename) {
+         return namedDestinations;
+     }
+-    return [
+-        roleDestination,
+-        ...namedDestinations.filter((value)=>value !== roleDestination && value._objectKey === roleDestination._objectKey)
+-    ];
++    return [roleDestination];
+ };
+ const getRoleRepresentation = ({ data, role })=>{
+     let representation = data;

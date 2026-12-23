@@ -1,18 +1,33 @@
 import { createFolderField, type CollectionConfig } from 'payload'
 
-import path from 'path'
-import { fileURLToPath } from 'url'
-
 import { anyone } from '../access/anyone'
 import { authenticated } from '../access/authenticated'
+import { mediaAdminOriginalEndpoint } from '@/utilities/media-storage/admin-original-endpoint'
+import { getMediaStorageRoot } from '@/utilities/media-storage/storage-root'
+import { setMediaStoragePrefixesBeforeChange } from '@/utilities/media-storage/media-storage-prefixes'
 
-const filename = fileURLToPath(import.meta.url)
-const dirname = path.dirname(filename)
+const storageRoot = getMediaStorageRoot()
+
+export function getMediaAdminThumbnail({
+  doc,
+}: {
+  doc: Record<string, unknown>
+}): string | null {
+  return typeof doc.url === 'string' && doc.url.length > 0 ? doc.url : null
+}
 
 export const Media: CollectionConfig = {
   slug: 'media',
+  hooks: {
+    beforeChange: [setMediaStoragePrefixesBeforeChange],
+  },
   admin: {
     enableRichTextRelationship: true,
+    components: {
+      edit: {
+        beforeDocumentControls: ['/components/MediaOriginalLink#MediaOriginalLink'],
+      },
+    },
   },
   access: {
     create: authenticated,
@@ -20,6 +35,7 @@ export const Media: CollectionConfig = {
     read: anyone,
     update: authenticated,
   },
+  endpoints: [mediaAdminOriginalEndpoint],
   fields: [
     createFolderField({ relationTo: 'folders' }),
     {
@@ -31,10 +47,25 @@ export const Media: CollectionConfig = {
       name: 'caption',
       type: 'text',
     },
+    {
+      name: 'watermarkMode',
+      type: 'select',
+      label: 'Watermark behavior',
+      defaultValue: 'inherit',
+      options: [
+        { label: 'Use global settings', value: 'inherit' },
+        { label: 'Always apply watermark', value: 'apply' },
+        { label: 'Never apply watermark', value: 'disable' },
+      ],
+      admin: {
+        description: 'Use the global watermark policy, force it on for this image, or exclude this image (for example, a logo or interface icon).',
+        position: 'sidebar',
+      },
+    },
   ],
   upload: {
-    // Upload to the public/media directory in Next.js making them publicly accessible even outside of Payload
-    staticDir: path.resolve(dirname, '../../public/media'),
-    adminThumbnail: 'thumbnail'
+    // The cloud adapter owns file writes; this private root is only Payload's upload metadata path.
+    staticDir: storageRoot,
+    adminThumbnail: getMediaAdminThumbnail,
   },
 }

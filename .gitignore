@@ -23,3 +23,10 @@ node_modules/
 
 # Payload admin catch-all route is generated from PAYLOAD_ADMIN_PATH.
 src/app/(payload)/*/\[\[...segments\]\]/
+
+# Local environment and private media storage
+.env.local
+.media-storage/
+
+# Generated Payload admin import map
+src/app/(payload)/*/importMap.js

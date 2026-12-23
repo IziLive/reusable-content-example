@@ -29,8 +29,10 @@ ARG NEXT_PUBLIC_SERVER_URL
 ARG PAYLOAD_ADMIN_PATH
 ENV NEXT_PUBLIC_SERVER_URL=${NEXT_PUBLIC_SERVER_URL}
 ENV PAYLOAD_ADMIN_PATH=${PAYLOAD_ADMIN_PATH}
+# Required while Next.js imports Payload collections during production build.
+ENV MEDIA_STORAGE_ROOT=/app/.media-storage
 
-# Next.js collects completely anonymous telemetry data about general usage.
+# Next.js collects completely anonymous telemetry data about usage.
 # Learn more here: https://nextjs.org/telemetry
 # Uncomment the following line in case you want to disable telemetry during the build.
 # ENV NEXT_TELEMETRY_DISABLED 1
@@ -47,11 +49,14 @@ FROM base AS runner
 WORKDIR /app
 
 ENV NODE_ENV production
+# Private persistent storage for original media and watermark assets.
+ENV MEDIA_STORAGE_ROOT=/app/.media-storage
 # Uncomment the following line if you want to disable telemetry during runtime.
 # ENV NEXT_TELEMETRY_DISABLED 1
 
 RUN addgroup --system --gid 1001 nodejs
 RUN adduser --system --uid 1001 nextjs
+RUN mkdir -p /app/.media-storage && chown nextjs:nodejs /app/.media-storage && chmod 750 /app/.media-storage
 
 # Remove this line if you do not have this folder
 COPY --from=builder /app/public ./public
