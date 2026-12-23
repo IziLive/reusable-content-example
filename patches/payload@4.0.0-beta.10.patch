@@ -67,7 +67,7 @@ index 20632a499392dd6a417afe83906bca37666e538c..79bc9675ccef6fac42a37cf31604da8b
 diff --git a/dist/uploads/transformers/resolveUploadDocument.js b/dist/uploads/transformers/resolveUploadDocument.js
 --- a/dist/uploads/transformers/resolveUploadDocument.js
 +++ b/dist/uploads/transformers/resolveUploadDocument.js
-@@ -83,7 +83,13 @@
+@@ -83,7 +83,11 @@
      if (typeof prefix === 'string') {
          constraints.push({
 -            prefix: {
