@@ -12,9 +12,15 @@ export interface ResolvedContentProtection {
   preventImageDrag: boolean
   blockImageContextMenu: boolean
   sourceLinkLabel: string
+  sourceUrl: string
 }
 
 interface ContentBlockComponentProps extends ContentBlockProps {
+  protection?: {
+    mode?: 'inherit' | 'custom' | 'disabled' | null
+    textMode?: 'allow' | 'block' | 'append-source' | null
+    protectImages?: boolean | null
+  } | null
   disableInnerContainer?: boolean
   pageProtection?: ResolvedContentProtection
 }
@@ -27,6 +33,7 @@ const noProtection: ResolvedContentProtection = {
   preventImageDrag: false,
   blockImageContextMenu: false,
   sourceLinkLabel: 'Источник:',
+  sourceUrl: '',
 }
 
 export const ContentBlock: React.FC<ContentBlockComponentProps> = ({
