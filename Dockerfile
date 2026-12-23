@@ -49,6 +49,9 @@ RUN \
 FROM base AS runner
 WORKDIR /app
 
+# Fontconfig and a basic sans-serif font are required to render SVG text watermarks.
+RUN apk add --no-cache fontconfig ttf-dejavu && fc-cache -f
+
 ENV NODE_ENV production
 # Private persistent storage for original media and watermark assets.
 ENV MEDIA_STORAGE_ROOT=/app/.media-storage
