@@ -24,6 +24,11 @@ export default function ContentProtectionClient({ settings, children }: Props) {
 
     const handleCopy = (event: ClipboardEvent) => {
       if (isEditableTarget(event.target)) return
+      const copyTarget = event.target
+      if (settings.protectImages && copyTarget instanceof Element && copyTarget.closest('img')) {
+        event.preventDefault()
+        return
+      }
 
       if (settings.textMode === 'block') {
         event.preventDefault()
