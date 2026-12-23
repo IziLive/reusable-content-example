@@ -20,6 +20,10 @@ interface ContentBlockComponentProps extends ContentBlockProps {
     mode?: 'inherit' | 'custom' | 'disabled' | null
     textMode?: 'allow' | 'block' | 'append-source' | null
     protectImages?: boolean | null
+    disableTextSelection?: boolean | null
+    blockContextMenu?: boolean | null
+    preventImageDrag?: boolean | null
+    blockImageContextMenu?: boolean | null
   } | null
   disableInnerContainer?: boolean
   pageProtection?: ResolvedContentProtection
@@ -50,9 +54,11 @@ export const ContentBlock: React.FC<ContentBlockComponentProps> = ({
     effectiveProtection = {
       ...pageProtection,
       textMode: protection.textMode || pageProtection.textMode,
+      disableTextSelection: protection.disableTextSelection === true,
+      blockContextMenu: protection.blockContextMenu === true,
       protectImages: protection.protectImages === true,
-      preventImageDrag: protection.protectImages === true,
-      blockImageContextMenu: protection.protectImages === true,
+      preventImageDrag: protection.protectImages === true && protection.preventImageDrag !== false,
+      blockImageContextMenu: protection.protectImages === true && protection.blockImageContextMenu !== false,
     }
   }
 
