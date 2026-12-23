@@ -66,7 +66,7 @@ index 20632a499392dd6a417afe83906bca37666e538c..79bc9675ccef6fac42a37cf31604da8b
 diff --git a/dist/uploads/transformers/resolveUploadDocument.js b/dist/uploads/transformers/resolveUploadDocument.js
 --- a/dist/uploads/transformers/resolveUploadDocument.js
 +++ b/dist/uploads/transformers/resolveUploadDocument.js
-@@
+@@ -115,3 +115,15 @@
      if (typeof prefix === 'string') {
 -        constraints.push({ prefix: { equals: prefix } });
 +        // A requested file can be the main upload, an original, or a variant.
