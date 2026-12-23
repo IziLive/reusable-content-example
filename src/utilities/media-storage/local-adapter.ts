@@ -1,7 +1,7 @@
 import { Readable } from 'node:stream'
 
 import type { Adapter, GeneratedAdapter } from '@payloadcms/plugin-cloud-storage/types'
-import type { PayloadRequest } from 'payload'
+import { canAccessAdmin, UnauthorizedError, type PayloadRequest } from 'payload'
 
 import { createMediaFileStore, type MediaFileStore } from './file-store'
 
@@ -148,6 +148,31 @@ export function createLocalMediaStorageAdapter(
             validateFilename(params.filename),
           )
 
+      const operation = params.operation ?? 'read'
+      const isTransform = operation === 'transform'
+
+      // Keep original files private, but allow authenticated Payload admins to
+      // use the built-in Crop / Focal Point editor through the standard file URL.
+      if (params.isOriginal && !isTransform) {
+        if (!req.user) {
+          return new Response(null, { status: 403 })
+        }
+
+        try {
+          await canAccessAdmin({ req })
+        } catch (error) {
+          if (error instanceof UnauthorizedError) {
+            return new Response(null, { status: 403 })
+          }
+
+          req.payload.logger.error({
+            err: error,
+            msg: 'Unable to verify Payload Admin access for a Media original request',
+          })
+          return new Response(null, { status: 500 })
+        }
+      }
+
       let metadata: Awaited<ReturnType<MediaFileStore['stat']>>
       try {
         metadata = await fileStore.stat(storageKey)
@@ -156,16 +181,6 @@ export function createLocalMediaStorageAdapter(
         if (isMissingFile(error)) return new Response(null, { status: 404 })
         req.payload.logger.error({ err: error, storageKey, msg: 'Unable to read media file' })
         return new Response(null, { status: 500 })
-      }
-
-      const operation = params.operation ?? 'read'
-      const isTransform = operation === 'transform'
-
-      // Originals are private source material. Payload's transformer pipeline
-      // retrieves them with operation="transform"; ordinary HTTP requests must
-      // never expose them, even when the caller supplies ?original=true.
-      if (params.isOriginal && !isTransform) {
-        return new Response(null, { status: 404 })
       }
 
       const isHead = req.method === 'HEAD'

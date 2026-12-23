@@ -117,7 +117,7 @@ describe('Local media storage adapter', () => {
       params: { collection: 'media', filename: 'small.webp' },
     })
 
-    expect(publicOriginal.status).toBe(404)
+    expect(publicOriginal.status).toBe(403)
     expect(Buffer.from(await transformerOriginal.arrayBuffer()).toString()).toBe('original')
     expect(Buffer.from(await variant.arrayBuffer()).toString()).toBe('small')
   })
