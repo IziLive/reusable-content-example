@@ -63,4 +63,29 @@ index 20632a499392dd6a417afe83906bca37666e538c..79bc9675ccef6fac42a37cf31604da8b
 +        originalFileToSave
      };
  }
- /**
++
++diff --git a/dist/uploads/transformers/resolveUploadDocument.js b/dist/uploads/transformers/resolveUploadDocument.js
++--- a/dist/uploads/transformers/resolveUploadDocument.js
+++++ b/dist/uploads/transformers/resolveUploadDocument.js
++@@
++-    if (typeof prefix === 'string') {
++-        constraints.push({
++-            prefix: {
++-                equals: prefix
++-            }
++-        });
++-    }
+++    if (typeof prefix === 'string') {
+++        // A requested file can be the main upload, an original, or a variant.
+++        // Each representation stores its own prefix, so matching only the document
+++        // prefix incorrectly rejects original-file requests.
+++        constraints.push({
+++            or: [
+++                { prefix: { equals: prefix } },
+++                { 'original.prefix': { equals: prefix } },
+++                ...(config.upload.variants ?? []).map(({ name }) => ({
+++                    [`variants.${name}.prefix`]: { equals: prefix }
+++                }))
+++            ]
+++        });
+++    }
