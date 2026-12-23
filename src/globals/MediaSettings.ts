@@ -98,7 +98,7 @@ export const MediaSettings: GlobalConfig = {
           admin: {
             condition: (_, siblingData) => siblingData?.enabled === true && siblingData?.type === 'text',
           },
-          validate: (value, { siblingData }) => {
+          validate: (value: unknown, { siblingData }: { siblingData: unknown }) => {
             const watermark = siblingData as { enabled?: boolean; type?: string }
             if (watermark.enabled !== true || watermark.type !== 'text') return true
             return typeof value === 'string' && value.trim().length > 0 && value.length <= 200
