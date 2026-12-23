@@ -3,9 +3,11 @@ import React from 'react'
 import type { ReusableContentBlock as ReusableContentBlockProps } from '@/payload-types'
 
 import { RenderBlocks } from '@/blocks/RenderBlocks'
+import type { ResolvedContentProtection } from '@/blocks/Content/Component'
 
 interface ReusableContentBlockComponentProps extends ReusableContentBlockProps {
   disableInnerContainer?: boolean
+  pageProtection?: ResolvedContentProtection
 }
 
 export const ReusableContentBlock: React.FC<ReusableContentBlockComponentProps> = (props) => {
@@ -14,6 +16,7 @@ export const ReusableContentBlock: React.FC<ReusableContentBlockComponentProps> 
     template,
     useTemplateValues,
     disableInnerContainer = false,
+    pageProtection,
   } = props
 
   const contentToRender = !useTemplateValues
@@ -28,6 +31,7 @@ export const ReusableContentBlock: React.FC<ReusableContentBlockComponentProps> 
         <RenderBlocks
           blocks={contentToRender}
           disableInnerContainer={disableInnerContainer}
+          pageProtection={pageProtection}
         />
       ) : (
         <></>

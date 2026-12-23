@@ -10,6 +10,7 @@ import { RelatedMaterialsBlock } from '@/blocks/RelatedMaterials/Component'
 import { CommentsBlock } from '@/blocks/Comments/Component'
 import { PollBlock } from '@/blocks/Poll/Component'
 import { QuizBlock } from '@/blocks/Quiz/Component'
+import type { ResolvedContentProtection } from '@/blocks/Content/Component'
 
 const blockComponents = {
   content: ContentBlock,
@@ -30,6 +31,7 @@ interface RenderBlocksProps {
   relatedMaterialsMaxColumns?: 2
   commentsEnabled?: boolean
   autoCommentsAfterContent?: boolean
+  pageProtection?: ResolvedContentProtection
 }
 
 export const RenderBlocks: React.FC<RenderBlocksProps> = ({
@@ -40,6 +42,7 @@ export const RenderBlocks: React.FC<RenderBlocksProps> = ({
   relatedMaterialsMaxColumns,
   commentsEnabled = true,
   autoCommentsAfterContent = false,
+  pageProtection,
 }) => {
   const hasBlocks = blocks && Array.isArray(blocks) && blocks.length > 0
 
@@ -66,6 +69,7 @@ export const RenderBlocks: React.FC<RenderBlocksProps> = ({
                   currentPageId={currentPageId}
                   currentPageCategories={currentPageCategories}
                   relatedMaterialsMaxColumns={relatedMaterialsMaxColumns}
+                  pageProtection={pageProtection}
                 />
               </div>
               {autoCommentsAfterContent && commentsEnabled && currentPageId != null &&
