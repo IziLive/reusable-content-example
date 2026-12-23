@@ -11,7 +11,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   Media,
   getMediaAdminThumbnail,
-  setMediaAdminOriginalUrl,
 } from '../../../src/collections/Media'
 import { createLocalMediaStorageAdapter } from '../../../src/utilities/media-storage/local-adapter'
 import { handleMediaAdminOriginal } from '../../../src/utilities/media-storage/admin-original-endpoint'
@@ -64,44 +63,6 @@ describe('protected Media Admin original endpoint', () => {
     expect(response.status).toBe(403)
     expect(adminAccess).toHaveBeenCalledOnce()
     expect(findByID).not.toHaveBeenCalled()
-  })
-
-  it('uses the protected original URL only for Payload Admin users', async () => {
-    const { req, adminAccess } = await createRequest()
-    const adminDoc = {
-      id: '507f1f77bcf86cd799439011',
-      url: '/api/media/file/main.png',
-      original: { filename: 'source.png' },
-    }
-
-    await setMediaAdminOriginalUrl({ doc: adminDoc, req })
-
-    expect(adminDoc.url).toBe('/api/media/admin-original/507f1f77bcf86cd799439011')
-    expect(adminAccess).toHaveBeenCalledOnce()
-
-    adminAccess.mockResolvedValue(false)
-    const ordinaryDoc = {
-      id: '507f1f77bcf86cd799439011',
-      url: '/api/media/file/main.png',
-      original: { filename: 'source.png' },
-    }
-
-    await setMediaAdminOriginalUrl({ doc: ordinaryDoc, req })
-
-    expect(ordinaryDoc.url).toBe('/api/media/file/main.png')
-    expect(adminAccess).toHaveBeenCalledTimes(2)
-
-    req.user = null
-    const publicDoc = {
-      id: '507f1f77bcf86cd799439011',
-      url: '/api/media/file/main.png',
-      original: { filename: 'source.png' },
-    }
-
-    await setMediaAdminOriginalUrl({ doc: publicDoc, req })
-
-    expect(publicDoc.url).toBe('/api/media/file/main.png')
-    expect(adminAccess).toHaveBeenCalledTimes(2)
   })
 
   it('handles missing and malformed Media IDs without reading files', async () => {
@@ -177,20 +138,23 @@ describe('protected Media Admin original endpoint', () => {
     expect(await response.text()).toBe('')
   })
 
-  it('configures the Admin thumbnail endpoint and returns null without an original', () => {
+  it('uses the processed image URL for the Admin thumbnail and keeps Original as a separate endpoint', () => {
     const upload = Media.upload
     expect(upload && typeof upload === 'object').toBe(true)
     if (!upload || typeof upload !== 'object') throw new Error('Expected upload config')
 
     expect(upload.adminThumbnail).toBe(getMediaAdminThumbnail)
     expect(getMediaAdminThumbnail({
-      doc: { id: '507f1f77bcf86cd799439011', original: { filename: 'source.png' } },
-    })).toBe('/api/media/admin-original/507f1f77bcf86cd799439011')
+      doc: { url: '/api/media/file/processed.png' },
+    })).toBe('/api/media/file/processed.png')
     expect(getMediaAdminThumbnail({
       doc: { id: '507f1f77bcf86cd799439011' },
     })).toBeNull()
 
-    expect(Media.hooks?.afterRead).toContain(setMediaAdminOriginalUrl)
+    expect(Media.hooks?.afterRead).toBeUndefined()
+    expect(Media.admin?.components?.edit?.beforeDocumentControls).toContain(
+      '/components/MediaOriginalLink#MediaOriginalLink',
+    )
     expect(Media.endpoints).toEqual([
       expect.objectContaining({
         path: '/admin-original/:id',

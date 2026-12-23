@@ -44,6 +44,11 @@ export const WatermarkAssets: CollectionConfig = {
     update: authenticated,
   },
   admin: {
+    components: {
+      edit: {
+        Upload: '@/components/WatermarkAssetsUpload',
+      },
+    },
     defaultColumns: ['filename', 'filesize', 'updatedAt'],
     description: 'Private image files used only as watermark overlays.',
     useAsTitle: 'filename',
