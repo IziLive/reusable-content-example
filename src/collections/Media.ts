@@ -1,13 +1,20 @@
 import { createFolderField, type CollectionConfig } from 'payload'
 
-import path from 'node:path'
-
 import { anyone } from '../access/anyone'
 import { authenticated } from '../access/authenticated'
+import { mediaAdminOriginalEndpoint } from '@/utilities/media-storage/admin-original-endpoint'
 import { getMediaStorageRoot } from '@/utilities/media-storage/storage-root'
 import { setMediaStoragePrefixesBeforeChange } from '@/utilities/media-storage/media-storage-prefixes'
 
 const storageRoot = getMediaStorageRoot()
+
+export function getMediaAdminThumbnail({
+  doc,
+}: {
+  doc: Record<string, unknown>
+}): string | null {
+  return typeof doc.url === 'string' && doc.url.length > 0 ? doc.url : null
+}
 
 export const Media: CollectionConfig = {
   slug: 'media',
@@ -16,6 +23,11 @@ export const Media: CollectionConfig = {
   },
   admin: {
     enableRichTextRelationship: true,
+    components: {
+      edit: {
+        beforeDocumentControls: ['/components/MediaOriginalLink#MediaOriginalLink'],
+      },
+    },
   },
   access: {
     create: authenticated,
@@ -23,6 +35,7 @@ export const Media: CollectionConfig = {
     read: anyone,
     update: authenticated,
   },
+  endpoints: [mediaAdminOriginalEndpoint],
   fields: [
     createFolderField({ relationTo: 'folders' }),
     {
@@ -53,6 +66,6 @@ export const Media: CollectionConfig = {
   upload: {
     // The cloud adapter owns file writes; this private root is only Payload's upload metadata path.
     staticDir: storageRoot,
-    adminThumbnail: 'thumbnail'
+    adminThumbnail: getMediaAdminThumbnail,
   },
 }

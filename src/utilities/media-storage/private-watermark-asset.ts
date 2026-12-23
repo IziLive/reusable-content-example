@@ -1,6 +1,7 @@
 import type { PayloadRequest } from 'payload'
 
 import { createMediaFileStore, type MediaFileStore } from './file-store'
+import { getMediaStorageRoot } from './storage-root'
 
 const allowedMimeTypes = new Set(['image/png', 'image/jpeg', 'image/webp'])
 const maxWatermarkAssetBytes = 5 * 1024 * 1024
@@ -9,6 +10,8 @@ type WatermarkAssetDocument = {
   filename?: string | null
   mimeType?: string | null
   filesize?: number | null
+  prefix?: string | null
+  _objectKey?: string | null
 }
 
 export type LoadPrivateWatermarkAssetOptions = {
@@ -37,6 +40,7 @@ export async function loadPrivateWatermarkAssetBuffer(
     depth: 0,
     overrideAccess: false,
     req,
+    showHiddenFields: true,
   })) as WatermarkAssetDocument
 
   const filename = asset.filename
@@ -61,8 +65,39 @@ export async function loadPrivateWatermarkAssetBuffer(
     throw new Error('Watermark asset exceeds the allowed file size')
   }
 
-  const store = options.store ?? createMediaFileStore(options.root)
-  const buffer = await store.readFile(`watermarks/images/${filename}`)
+  const objectKey = asset._objectKey
+  if (
+    typeof objectKey !== 'string' ||
+    objectKey.length === 0 ||
+    objectKey.includes('/') ||
+    objectKey.includes('\\') ||
+    objectKey === '.' ||
+    objectKey === '..'
+  ) {
+    throw new Error('Watermark asset has an invalid object key')
+  }
+
+  const prefix = asset.prefix ?? ''
+  if (
+    typeof prefix !== 'string' ||
+    prefix.includes('\\') ||
+    (prefix.length > 0 &&
+      prefix.split('/').some((segment) =>
+        segment.length === 0 || segment === '.' || segment === '..'
+      ))
+  ) {
+    throw new Error('Watermark asset has an invalid prefix')
+  }
+
+  const store = options.store ?? createMediaFileStore(options.root ?? getMediaStorageRoot())
+  const storageKey = [
+    'watermarks',
+    'images',
+    ...(prefix ? prefix.split('/') : []),
+    objectKey,
+    filename,
+  ].join('/')
+  const buffer = await store.readFile(storageKey)
   if (buffer.length === 0 || buffer.length > maxWatermarkAssetBytes) {
     throw new Error('Watermark asset is empty or exceeds the allowed file size')
   }

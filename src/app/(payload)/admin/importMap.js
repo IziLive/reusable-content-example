@@ -111,6 +111,7 @@ export const importMap = {
   "@/components/Comments/ModerationReasonCell#default": ModerationReasonCell_Comments,
   "@/components/Polls/ResultsField#default": PollResultsField,
   "@/components/Quizzes/StatisticsField#default": QuizStatisticsField,
+
   "@payloadcms/ui#FolderIcon": FolderIcon_3817bf644402e67bfe6577f60ef982de,
   "@payloadcms/ui/rsc#HierarchySidebarTabServer": HierarchySidebarTabServer_ab83ff7e88da8d3530831f296ec4756a,
   "@payloadcms/ui/rsc#WelcomeWidget": WelcomeWidget_ab83ff7e88da8d3530831f296ec4756a,

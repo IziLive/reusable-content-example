@@ -1,0 +1,66 @@
+diff --git a/dist/uploads/generateFileData/output/buildUploadOutput.js b/dist/uploads/generateFileData/output/buildUploadOutput.js
+index 20632a499392dd6a417afe83906bca37666e538c..79bc9675ccef6fac42a37cf31604da8bd240113e 100644
+--- a/dist/uploads/generateFileData/output/buildUploadOutput.js
++++ b/dist/uploads/generateFileData/output/buildUploadOutput.js
+@@ -104,6 +104,7 @@ import { resolveTempFileHandling } from './resolveTempFileHandling.js';
+             providerOriginal: storage.providerOriginal,
+             req,
+             retainedOriginal,
++            shouldStageCloudFiles,
+             transformed
+         });
+         fileData.original = original;
+@@ -290,7 +291,7 @@ import { resolveTempFileHandling } from './resolveTempFileHandling.js';
+  * The `original` entry of the new file, and the original file to store. The original is stored
+  * separately only when a stage changed the main file. A retained original and an original the
+  * client uploaded to the provider are kept as they are.
+- */ async function buildOriginalOutput({ collection, currentFileData, excludeDocumentID, file, mainFilename, newObjectKey, prefix, providerOriginal, req, retainedOriginal, transformed }) {
++ */ async function buildOriginalOutput({ collection, currentFileData, excludeDocumentID, file, mainFilename, newObjectKey, prefix, providerOriginal, req, retainedOriginal, shouldStageCloudFiles, transformed }) {
+     const staticPath = collection.upload.staticDir;
+     const isTransformed = Boolean(transformed?.transformedMainFile);
+     const originalFilename = retainedOriginal?.filename ?? providerOriginal?.filename ?? (isTransformed ? await getUnplannedSafeFileName({
+@@ -303,8 +304,8 @@ import { resolveTempFileHandling } from './resolveTempFileHandling.js';
+         req,
+         staticPath: staticPath
+     }) : mainFilename);
+-    // A transformed original is a separate object, so it gets its own folder.
+-    const originalObjectKey = isTransformed && newObjectKey ? randomUUID() : newObjectKey;
++    // A transformed or staged original is a separate object, so it gets its own folder.
++    const originalObjectKey = (isTransformed || shouldStageCloudFiles) && newObjectKey ? randomUUID() : newObjectKey;
+     const original = retainedOriginal ?? {
+         _objectKey: providerOriginal ? providerOriginal._objectKey : originalObjectKey,
+         filename: originalFilename,
+@@ -329,15 +330,29 @@ import { resolveTempFileHandling } from './resolveTempFileHandling.js';
+         // Files with an image MIME type may not have readable dimensions.
+         }
+     }
+-    return {
+-        original,
+-        originalFileToSave: isTransformed && !retainedOriginal && !providerOriginal ? {
++    let originalFileToSave;
++    if (!retainedOriginal && !providerOriginal && (isTransformed || shouldStageCloudFiles)) {
++        originalFileToSave = isTransformed ? {
+             buffer: Buffer.from(await transformed.originalFile.arrayBuffer()),
+             path: `${staticPath}/${originalFilename}`,
+             role: {
+                 type: 'original'
+             }
+-        } : undefined
++        } : await getUntransformedMainFileToSave({
++            collection,
++            file,
++            filename: originalFilename,
++            shouldStageCloudFiles
++        });
++        if (originalFileToSave) {
++            originalFileToSave.role = {
++                type: 'original'
++            };
++        }
++    }
++    return {
++        original,
++        originalFileToSave
+     };
+ }
+ /**

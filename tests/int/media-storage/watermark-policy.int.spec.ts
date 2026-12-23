@@ -10,6 +10,8 @@ describe('request-aware media watermark policy', () => {
       filename: 'logo.png',
       mimeType: 'image/png',
       filesize: 4,
+      prefix: '',
+      _objectKey: 'object-key',
     })
     return {
       req: {
@@ -66,7 +68,7 @@ describe('request-aware media watermark policy', () => {
       id: 'logo-1',
       overrideAccess: false,
     }))
-    expect(readFile).toHaveBeenCalledWith('watermarks/images/logo.png')
+    expect(readFile).toHaveBeenCalledWith('watermarks/images/object-key/logo.png')
     expect(result).toEqual({
       type: 'image',
       buffer: Buffer.from('logo-bytes'),

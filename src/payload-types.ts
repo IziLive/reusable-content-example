@@ -308,6 +308,7 @@ export interface Config {
     polls: Poll;
     quizzes: Quiz;
     media: Media;
+    'watermark-assets': WatermarkAsset;
     folders: Folder;
     categories: Category;
     'navigation-menus': NavigationMenu;
@@ -331,6 +332,7 @@ export interface Config {
     polls: PollsSelect<false> | PollsSelect<true>;
     quizzes: QuizzesSelect<false> | QuizzesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    'watermark-assets': WatermarkAssetsSelect<false> | WatermarkAssetsSelect<true>;
     folders: FoldersSelect<false> | FoldersSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     'navigation-menus': NavigationMenusSelect<false> | NavigationMenusSelect<true>;
@@ -354,11 +356,13 @@ export interface Config {
   globals: {
     header: Header;
     footer: Footer;
+    'media-settings': MediaSetting;
     'payload-jobs-stats': PayloadJobsStat;
   };
   globalsSelect: {
     header: HeaderSelect<false> | HeaderSelect<true>;
     footer: FooterSelect<false> | FooterSelect<true>;
+    'media-settings': MediaSettingsSelect<false> | MediaSettingsSelect<true>;
     'payload-jobs-stats': PayloadJobsStatsSelect<false> | PayloadJobsStatsSelect<true>;
   };
   locale: null;
@@ -536,6 +540,12 @@ export interface Media {
   _h_folders?: (string | null) | Folder;
   alt?: string | null;
   caption?: string | null;
+  /**
+   * Use the global watermark policy, force it on for this image, or exclude this image (for example, a logo or interface icon).
+   */
+  watermarkMode?: ('inherit' | 'apply' | 'disable') | null;
+  prefix?: string | null;
+  _objectKey?: string | null;
   createdBy?: {
     relationTo: 'users';
     value: string | User;
@@ -1183,6 +1193,48 @@ export interface Comment {
   createdAt: string;
 }
 /**
+ * Private image files used only as watermark overlays.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "watermark-assets".
+ */
+export interface WatermarkAsset {
+  id: string;
+  alt?: string | null;
+  prefix?: string | null;
+  _objectKey?: string | null;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  _stored?: boolean | null;
+  _transforms?: UploadTransforms;
+  original?: {
+    filename?: string | null;
+    url?: string | null;
+    mimeType?: string | null;
+    filesize?: number | null;
+    width?: number | null;
+    height?: number | null;
+    prefix?: string | null;
+    _objectKey?: string | null;
+    _stored?: boolean | null;
+  };
+}
+/**
  * Menus used by the site header and footer.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1475,6 +1527,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'media';
         value: string | Media;
+      } | null)
+    | ({
+        relationTo: 'watermark-assets';
+        value: string | WatermarkAsset;
       } | null)
     | ({
         relationTo: 'folders';
@@ -1884,6 +1940,9 @@ export interface MediaSelect<T extends boolean = true> {
   _h_folders?: T;
   alt?: T;
   caption?: T;
+  watermarkMode?: T;
+  prefix?: T;
+  _objectKey?: T;
   createdBy?: T;
   updatedBy?: T;
   updatedAt?: T;
@@ -2006,6 +2065,41 @@ export interface MediaSelect<T extends boolean = true> {
               _objectKey?: T;
               _stored?: T;
             };
+      };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "watermark-assets_select".
+ */
+export interface WatermarkAssetsSelect<T extends boolean = true> {
+  alt?: T;
+  prefix?: T;
+  _objectKey?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  _stored?: T;
+  _transforms?: T;
+  original?:
+    | T
+    | {
+        filename?: T;
+        url?: T;
+        mimeType?: T;
+        filesize?: T;
+        width?: T;
+        height?: T;
+        prefix?: T;
+        _objectKey?: T;
+        _stored?: T;
       };
 }
 /**
@@ -2513,6 +2607,54 @@ export interface Footer {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media-settings".
+ */
+export interface MediaSetting {
+  id: string;
+  watermark?: {
+    enabled?: boolean | null;
+    type?: ('text' | 'image') | null;
+    position?:
+      | (
+          | 'top-left'
+          | 'top-center'
+          | 'top-right'
+          | 'middle-left'
+          | 'center'
+          | 'middle-right'
+          | 'bottom-left'
+          | 'bottom-center'
+          | 'bottom-right'
+        )
+      | null;
+    /**
+     * A value from 0.05 (5%) to 1 (100%).
+     */
+    opacity?: number | null;
+    padding?: number | null;
+    text?: string | null;
+    textColor?: string | null;
+    fontSize?: number | null;
+    fontWeight?: ('400' | '500' | '600' | '700' | '800') | null;
+    /**
+     * Choose a private PNG, JPEG or WebP file from Watermark assets.
+     */
+    image?: (string | null) | WatermarkAsset;
+    imageWidthPercent?: number | null;
+  };
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-jobs-stats".
  */
 export interface PayloadJobsStat {
@@ -2602,6 +2744,32 @@ export interface FooterSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "media-settings_select".
+ */
+export interface MediaSettingsSelect<T extends boolean = true> {
+  watermark?:
+    | T
+    | {
+        enabled?: T;
+        type?: T;
+        position?: T;
+        opacity?: T;
+        padding?: T;
+        text?: T;
+        textColor?: T;
+        fontSize?: T;
+        fontWeight?: T;
+        image?: T;
+        imageWidthPercent?: T;
+      };
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-jobs-stats_select".
  */
 export interface PayloadJobsStatsSelect<T extends boolean = true> {
@@ -2643,6 +2811,7 @@ export interface CollectionQueryWidget {
       | 'polls'
       | 'quizzes'
       | 'media'
+      | 'watermark-assets'
       | 'folders'
       | 'categories'
       | 'navigation-menus'
@@ -2680,6 +2849,7 @@ export interface ActivityWidget {
           | 'polls'
           | 'quizzes'
           | 'media'
+          | 'watermark-assets'
           | 'folders'
           | 'categories'
           | 'navigation-menus'
@@ -2700,7 +2870,7 @@ export interface ActivityWidget {
  */
 export interface UploadDropzoneWidget {
   data?: {
-    excludedCollections?: 'media'[] | null;
+    excludedCollections?: ('media' | 'watermark-assets')[] | null;
   };
   width: 'x-small' | 'small' | 'medium' | 'large' | 'x-large' | 'full';
 }

@@ -7,12 +7,36 @@ import { getMediaStorageRoot } from '@/utilities/media-storage/storage-root'
 
 const storageRoot = getMediaStorageRoot()
 
+export function useWatermarkAssetMainUrl({
+  doc,
+}: {
+  doc: Record<string, unknown>
+}): Record<string, unknown> {
+  const original = doc.original
+  const url = doc.url
+
+  if (
+    url &&
+    typeof url === 'string' &&
+    original &&
+    typeof original === 'object'
+  ) {
+    const originalData = original as Record<string, unknown>
+    originalData.url = url
+  }
+
+  return doc
+}
+
 /**
  * Private source assets used to render image watermarks.
  * This collection is intentionally separate from public Media.
  */
 export const WatermarkAssets: CollectionConfig = {
   slug: 'watermark-assets',
+  hooks: {
+    afterRead: [useWatermarkAssetMainUrl],
+  },
   access: {
     create: authenticated,
     delete: authenticated,
@@ -34,5 +58,7 @@ export const WatermarkAssets: CollectionConfig = {
   upload: {
     staticDir: path.join(storageRoot, 'watermarks', 'images'),
     mimeTypes: ['image/png', 'image/jpeg', 'image/webp'],
+    crop: false,
+    focalPoint: false,
   },
 }
