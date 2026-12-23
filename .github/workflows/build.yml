@@ -42,5 +42,8 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Test original media prefix lookup
+        run: pnpm exec vitest run --config ./vitest.config.mts tests/int/media-storage/original-prefix-access.int.spec.ts
+
       - name: Build
         run: npm run build
