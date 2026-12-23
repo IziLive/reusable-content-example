@@ -16,15 +16,6 @@ export interface ResolvedContentProtection {
 }
 
 interface ContentBlockComponentProps extends ContentBlockProps {
-  protection?: {
-    mode?: 'inherit' | 'custom' | 'disabled' | null
-    textMode?: 'allow' | 'block' | 'append-source' | null
-    protectImages?: boolean | null
-    disableTextSelection?: boolean | null
-    blockContextMenu?: boolean | null
-    preventImageDrag?: boolean | null
-    blockImageContextMenu?: boolean | null
-  } | null
   disableInnerContainer?: boolean
   pageProtection?: ResolvedContentProtection
 }
