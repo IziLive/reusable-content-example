@@ -235,6 +235,46 @@ export const Content: Block = {
   interfaceName: 'ContentBlock',
   fields: [
     {
+      name: 'protection',
+      type: 'group',
+      label: 'Защита этого блока',
+      admin: {
+        description: 'Наследует настройки материала или задаёт исключение для этого блока.',
+      },
+      fields: [
+        {
+          name: 'mode',
+          type: 'select',
+          label: 'Режим',
+          defaultValue: 'inherit',
+          options: [
+            { label: 'Наследовать настройки материала', value: 'inherit' },
+            { label: 'Индивидуальные настройки', value: 'custom' },
+            { label: 'Отключить защиту для блока', value: 'disabled' },
+          ],
+        },
+        {
+          name: 'textMode',
+          type: 'select',
+          label: 'Копирование текста',
+          defaultValue: 'allow',
+          options: [
+            { label: 'Разрешить копирование', value: 'allow' },
+            { label: 'Запретить обычное копирование', value: 'block' },
+            { label: 'Копировать со ссылкой на источник', value: 'append-source' },
+          ],
+          admin: { condition: (_, siblingData) => siblingData?.mode === 'custom' },
+        },
+        {
+          name: 'protectImages',
+          type: 'checkbox',
+          label: 'Защищать изображения в этом блоке',
+          defaultValue: false,
+          admin: { condition: (_, siblingData) => siblingData?.mode === 'custom' },
+        },
+      ],
+    },
+    {
       name: 'richText',
       type: 'richText',
       editor: lexicalEditor({
