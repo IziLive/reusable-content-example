@@ -8,6 +8,7 @@ import {
   readFile as readFileFromFS,
   realpath,
   rename,
+  rmdir,
   unlink,
 } from 'node:fs/promises'
 import path from 'node:path'
@@ -152,12 +153,37 @@ export class MediaFileStore {
    */
   async deleteFile(key: string): Promise<void> {
     const filePath = await this.resolvePath(key)
+    const root = await this.ensureRoot()
 
     try {
       await unlink(filePath)
     } catch (error) {
       if (isNodeError(error) && error.code === 'ENOENT') return
       throw error
+    }
+
+    // Keep the first-level storage directories (for example, images and
+    // watermarks), but remove empty folders beneath them.
+    let directory = path.dirname(filePath)
+    while (directory !== root) {
+      const relative = path.relative(root, directory)
+      if (!relative || relative.split(path.sep).length <= 1) break
+
+      try {
+        await rmdir(directory)
+      } catch (error) {
+        if (isNodeError(error) && error.code === 'ENOENT') {
+          directory = path.dirname(directory)
+          continue
+        }
+        // A non-empty directory is expected when it still contains other files.
+        if (isNodeError(error) && (error.code === 'ENOTEMPTY' || error.code === 'EEXIST')) {
+          break
+        }
+        throw error
+      }
+
+      directory = path.dirname(directory)
     }
   }
 

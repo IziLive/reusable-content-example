@@ -1,6 +1,6 @@
 // @vitest-environment node
 
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, rm, stat, writeFile } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -338,6 +338,58 @@ describe('Local media storage adapter', () => {
     expect(committed.status).toBe(200)
     expect(await committed.text()).toBe('committed-version')
     expect(rolledBack.status).toBe(404)
+  })
+
+  it('removes empty nested directories but preserves storage root directories and non-empty folders', async () => {
+    await adapter.handleUpload({
+      collection,
+      data: {},
+      file: {
+        buffer: Buffer.from('remove-me'),
+        filename: 'remove.jpg',
+        filesize: 9,
+        mimeType: 'image/jpeg',
+      },
+      req,
+      storageFilePath: 'images/2026/12/remove.jpg',
+    })
+    await adapter.handleUpload({
+      collection,
+      data: {},
+      file: {
+        buffer: Buffer.from('keep-me'),
+        filename: 'keep.jpg',
+        filesize: 7,
+        mimeType: 'image/jpeg',
+      },
+      req,
+      storageFilePath: 'images/2026/12/keep.jpg',
+    })
+
+    await adapter.deleteFile({
+      collection,
+      req,
+      storageFilePath: 'images/2026/12/remove.jpg',
+    })
+
+    await expect(mkdir(path.join(root, 'images', '2026', '12'))).rejects.toMatchObject({
+      code: 'EEXIST',
+    })
+    await expect(mkdir(path.join(root, 'images'))).rejects.toMatchObject({
+      code: 'EEXIST',
+    })
+
+    await adapter.deleteFile({
+      collection,
+      req,
+      storageFilePath: 'images/2026/12/keep.jpg',
+    })
+
+    await expect(stat(path.join(root, 'images', '2026'))).rejects.toMatchObject({
+      code: 'ENOENT',
+    })
+    const imagesRoot = await stat(path.join(root, 'images'))
+    expect(imagesRoot.isDirectory()).toBe(true)
   })
 
   it('copies without overwriting and deletes idempotently', async () => {
