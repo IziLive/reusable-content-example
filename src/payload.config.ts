@@ -18,7 +18,7 @@ import { Folders } from './collections/Folders'
 import { Pages } from './collections/Pages'
 import { Users } from './collections/Users'
 import { Footer } from './Footer/config'
-import { MediaSettings } from './globals/MediaSettings'
+import { MediaSettings } from './globals/MediaSettings'\nimport { ContentProtection } from './globals/ContentProtection'
 import { Header } from './Header/config'
 import { plugins } from './plugins'
 import { defaultLexical } from '@/fields/defaultLexical'
@@ -77,7 +77,7 @@ export default buildConfig({
   }),
   collections: [Pages as CollectionConfig, Comments, Polls, Quizzes, Media, WatermarkAssets, Folders, Categories, NavigationMenus, Users, Templates],
   cors: [getServerSideURL()].filter(Boolean),
-  globals: [Header, Footer, MediaSettings],
+  globals: [Header, Footer, MediaSettings, ContentProtection],
   plugins: [
     ...plugins,
     cloudStoragePlugin({
