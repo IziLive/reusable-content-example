@@ -98,10 +98,13 @@ export const MediaSettings: GlobalConfig = {
           admin: {
             condition: (_, siblingData) => siblingData?.enabled === true && siblingData?.type === 'text',
           },
-          validate: (value: string | null | undefined) =>
-            value === null || value === undefined || (value.trim().length > 0 && value.length <= 200)
+          validate: (value, { siblingData }) => {
+            const watermark = siblingData as { enabled?: boolean; type?: string }
+            if (watermark.enabled !== true || watermark.type !== 'text') return true
+            return typeof value === 'string' && value.trim().length > 0 && value.length <= 200
               ? true
-              : 'Watermark text must contain between 1 and 200 characters.',
+              : 'Watermark text is required and must contain no more than 200 characters.'
+          },
         },
         {
           name: 'textColor',
