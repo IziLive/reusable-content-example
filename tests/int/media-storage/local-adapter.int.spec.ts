@@ -1,6 +1,6 @@
 // @vitest-environment node
 
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, rm, stat, writeFile } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -385,12 +385,11 @@ describe('Local media storage adapter', () => {
       storageFilePath: 'images/2026/12/keep.jpg',
     })
 
-    await expect(
-      import('node:fs/promises').then(({ stat }) => stat(path.join(root, 'images', '2026'))),
-    ).rejects.toMatchObject({ code: 'ENOENT' })
-    await expect(
-      import('node:fs/promises').then(({ stat }) => stat(path.join(root, 'images'))),
-    ).resolves.toMatchObject({ isDirectory: expect.any(Function) })
+    await expect(stat(path.join(root, 'images', '2026'))).rejects.toMatchObject({
+      code: 'ENOENT',
+    })
+    const imagesRoot = await stat(path.join(root, 'images'))
+    expect(imagesRoot.isDirectory()).toBe(true)
   })
 
   it('copies without overwriting and deletes idempotently', async () => {
