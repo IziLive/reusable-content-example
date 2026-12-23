@@ -14,6 +14,7 @@ import PageClient from './page.client'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
 import { getServerSideURL } from '@/utilities/getURL'
 import type { ResolvedContentProtection } from '@/blocks/Content/Component'
+import ContentProtectionClient from '@/components/ContentProtection/Component'
 
 export const dynamic = 'force-dynamic'
 
@@ -107,7 +108,9 @@ export default async function Page({ params: paramsPromise }: Args) {
     <article className="pt-16 pb-24">
       <PageClient />
       {draft && <LivePreviewListener />}
-      <RenderHero {...hero} />
+      <ContentProtectionClient settings={pageProtection}>
+        <RenderHero {...hero} />
+      </ContentProtectionClient>
 
       {topArea && topArea.length > 0 && (
         <RenderBlocks
