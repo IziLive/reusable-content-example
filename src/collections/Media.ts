@@ -25,7 +25,7 @@ export const Media: CollectionConfig = {
     enableRichTextRelationship: true,
     components: {
       edit: {
-        beforeDocumentControls: ['/components/MediaOriginalLink#MediaOriginalLink'],
+        beforeDocumentControls: ['@/components/MediaOriginalLink#MediaOriginalLink'],
       },
     },
   },
