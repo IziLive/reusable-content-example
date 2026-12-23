@@ -60,7 +60,7 @@ export default async function Page({ params: paramsPromise }: Args) {
     sourceLinkLabel: typeof globalProtection?.sourceLinkLabel === 'string'
       ? globalProtection.sourceLinkLabel
       : 'Источник:',
-    sourceUrl: `${getServerSideURL().replace(/\\/$/, '')}${url === '/' ? '' : url}`,
+    sourceUrl: `${getServerSideURL().replace(/\/+$/, '')}${decodedSlug === 'home' ? '' : url}`,
   }
   const pageProtection: ResolvedContentProtection =
     pageProtectionConfig?.mode === 'disabled'
@@ -128,8 +128,7 @@ export default async function Page({ params: paramsPromise }: Args) {
               currentPageId={currentPageId}
               currentPageCategories={currentPageCategories}
               commentsEnabled={commentsEnabled}
-              pageProtection={pageProtection}
-          pageProtection={pageProtection}
+                  pageProtection={pageProtection}
               autoCommentsAfterContent={autoComments}
             />
           </div>
