@@ -112,7 +112,8 @@ export async function handleMediaAdminOriginal(req: PayloadRequest): Promise<Res
           collection: 'media',
           filename: original.filename,
           isOriginal: true,
-          operation: 'transform',
+          operation: 'read',
+          ...(typeof original.prefix === 'string' ? { prefix: original.prefix } : {}),
         },
       })
 
