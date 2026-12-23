@@ -93,11 +93,4 @@
   }
 }
 
-html {
-  opacity: 0;
-}
-
-html[data-theme='dark'],
-html[data-theme='light'] {
-  opacity: initial;
-}
+/* Keep server-rendered content visible even when JavaScript is disabled. */
