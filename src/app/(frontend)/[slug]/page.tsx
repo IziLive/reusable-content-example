@@ -12,6 +12,8 @@ import { RenderHero } from '@/heros/RenderHero'
 import { generateMeta } from '@/utilities/generateMeta'
 import PageClient from './page.client'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
+import { getServerSideURL } from '@/utilities/getURL'
+import type { ResolvedContentProtection } from '@/blocks/Content/Component'
 
 export const dynamic = 'force-dynamic'
 
@@ -38,6 +40,50 @@ export default async function Page({ params: paramsPromise }: Args) {
 
   const { hero, layout, topArea, sidebar, bottomArea } = page
   const currentPageId = page.id
+  const payload = await getPayload({ config: configPromise })
+  const globalProtection = await payload.findGlobal({
+    slug: 'content-protection',
+    depth: 0,
+    overrideAccess: true,
+  }).catch(() => null) as Record<string, any> | null
+
+  const pageProtectionConfig = (page as any).contentProtection
+  const defaultProtection: ResolvedContentProtection = {
+    textMode: globalProtection?.textMode === 'block' || globalProtection?.textMode === 'append-source'
+      ? globalProtection.textMode
+      : 'allow',
+    disableTextSelection: globalProtection?.disableTextSelection === true,
+    blockContextMenu: globalProtection?.blockContextMenu === true,
+    protectImages: globalProtection?.protectImages === true,
+    preventImageDrag: globalProtection?.preventImageDrag !== false,
+    blockImageContextMenu: globalProtection?.blockImageContextMenu !== false,
+    sourceLinkLabel: typeof globalProtection?.sourceLinkLabel === 'string'
+      ? globalProtection.sourceLinkLabel
+      : 'Источник:',
+    sourceUrl: `${getServerSideURL().replace(/\\/$/, '')}${url === '/' ? '' : url}`,
+  }
+  const pageProtection: ResolvedContentProtection =
+    pageProtectionConfig?.mode === 'disabled'
+      ? {
+          ...defaultProtection,
+          textMode: 'allow',
+          disableTextSelection: false,
+          blockContextMenu: false,
+          protectImages: false,
+          preventImageDrag: false,
+          blockImageContextMenu: false,
+        }
+      : pageProtectionConfig?.mode === 'custom'
+        ? {
+            ...defaultProtection,
+            textMode: pageProtectionConfig.textMode || 'allow',
+            disableTextSelection: pageProtectionConfig.disableTextSelection === true,
+            blockContextMenu: pageProtectionConfig.blockContextMenu === true,
+            protectImages: pageProtectionConfig.protectImages === true,
+            preventImageDrag: pageProtectionConfig.preventImageDrag !== false,
+            blockImageContextMenu: pageProtectionConfig.blockImageContextMenu !== false,
+          }
+        : defaultProtection
   const currentPageCategories = page.listing?.categories || []
   const commentsEnabled = page.commentsEnabled !== false
   const hasSidebar = Boolean(sidebar?.enabled && sidebar.blocks && sidebar.blocks.length > 0)
@@ -69,6 +115,7 @@ export default async function Page({ params: paramsPromise }: Args) {
           currentPageId={currentPageId}
           currentPageCategories={currentPageCategories}
           commentsEnabled={commentsEnabled}
+          pageProtection={pageProtection}
         />
       )}
 
@@ -81,6 +128,8 @@ export default async function Page({ params: paramsPromise }: Args) {
               currentPageId={currentPageId}
               currentPageCategories={currentPageCategories}
               commentsEnabled={commentsEnabled}
+              pageProtection={pageProtection}
+          pageProtection={pageProtection}
               autoCommentsAfterContent={autoComments}
             />
           </div>
@@ -91,6 +140,8 @@ export default async function Page({ params: paramsPromise }: Args) {
               currentPageId={currentPageId}
               currentPageCategories={currentPageCategories}
               commentsEnabled={commentsEnabled}
+              pageProtection={pageProtection}
+          pageProtection={pageProtection}
             />
           </aside>
         </div>
@@ -100,6 +151,7 @@ export default async function Page({ params: paramsPromise }: Args) {
           currentPageId={currentPageId}
           currentPageCategories={currentPageCategories}
           commentsEnabled={commentsEnabled}
+          pageProtection={pageProtection}
               autoCommentsAfterContent={autoComments}
         />
       )}
@@ -110,6 +162,7 @@ export default async function Page({ params: paramsPromise }: Args) {
           currentPageId={currentPageId}
           currentPageCategories={currentPageCategories}
           commentsEnabled={commentsEnabled}
+          pageProtection={pageProtection}
         />
       )}</article>
   )
