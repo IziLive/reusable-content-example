@@ -128,7 +128,7 @@ export default async function Page({ params: paramsPromise }: Args) {
               currentPageId={currentPageId}
               currentPageCategories={currentPageCategories}
               commentsEnabled={commentsEnabled}
-                  pageProtection={pageProtection}
+              pageProtection={pageProtection}
               autoCommentsAfterContent={autoComments}
             />
           </div>
@@ -140,7 +140,6 @@ export default async function Page({ params: paramsPromise }: Args) {
               currentPageCategories={currentPageCategories}
               commentsEnabled={commentsEnabled}
               pageProtection={pageProtection}
-          pageProtection={pageProtection}
             />
           </aside>
         </div>
@@ -151,7 +150,7 @@ export default async function Page({ params: paramsPromise }: Args) {
           currentPageCategories={currentPageCategories}
           commentsEnabled={commentsEnabled}
           pageProtection={pageProtection}
-              autoCommentsAfterContent={autoComments}
+          autoCommentsAfterContent={autoComments}
         />
       )}
 
