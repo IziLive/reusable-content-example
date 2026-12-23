@@ -4,7 +4,10 @@ import path from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-import { WatermarkAssets } from '../../../src/collections/WatermarkAssets'
+import {
+  useWatermarkAssetMainUrl,
+  WatermarkAssets,
+} from '../../../src/collections/WatermarkAssets'
 
 describe('WatermarkAssets file access configuration', () => {
   it('denies anonymous reads and allows authenticated reads', () => {
@@ -34,8 +37,17 @@ describe('WatermarkAssets file access configuration', () => {
     expect(upload.focalPoint).toBe(false)
   })
 
-  it('uses the standard Payload upload interface and has no URL-rewriting hook', () => {
+  it('provides an authenticated image URL to Payload image editor', () => {
+    const doc = {
+      url: '/api/watermark-assets/file/100x205.png',
+      original: {
+        url: '/api/watermark-assets/file/100x205.png?original=true',
+      },
+    }
+
+    expect(useWatermarkAssetMainUrl({ doc })).toBe(doc)
+    expect(doc.original.url).toBe('/api/watermark-assets/file/100x205.png')
+    expect(WatermarkAssets.hooks?.afterRead).toContain(useWatermarkAssetMainUrl)
     expect(WatermarkAssets.admin?.components?.edit?.Upload).toBeUndefined()
-    expect(WatermarkAssets.hooks?.afterRead).toBeUndefined()
   })
 })
