@@ -26,10 +26,6 @@ if (configuredPath && (segment === 'admin' || !isValidSegment(segment))) {
 
 mkdirSync(path.dirname(importMapPath), { recursive: true })
 
-if (!existsSync(importMapPath)) {
-  throw new Error('Payload import map was not found: ' + importMapPath)
-}
-
 const stateDir = path.join(rootDir, 'node_modules', '.cache')
 const statePath = path.join(stateDir, 'payload-admin-route.json')
 let previousSegment
