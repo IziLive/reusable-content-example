@@ -36,7 +36,8 @@ export default function ContentProtectionClient({ settings, children }: Props) {
       if (!selection || !event.clipboardData) return
 
       event.preventDefault()
-      const source = `${settings.sourceLinkLabel} ${window.location.href}`
+      const sourceUrl = settings.sourceUrl || window.location.href
+      const source = `${settings.sourceLinkLabel} ${sourceUrl}`
       const escapedSelection = selection
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
@@ -45,7 +46,7 @@ export default function ContentProtectionClient({ settings, children }: Props) {
       event.clipboardData.setData('text/plain', `${selection}\n\n${source}`)
       event.clipboardData.setData(
         'text/html',
-        `<div>${escapedSelection}</div><p>${settings.sourceLinkLabel} <a href="${window.location.href}">${window.location.href}</a></p>`,
+        `<div>${escapedSelection}</div><p>${settings.sourceLinkLabel} <a href="${sourceUrl}">${sourceUrl}</a></p>`,
       )
     }
 
