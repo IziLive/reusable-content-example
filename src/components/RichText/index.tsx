@@ -26,6 +26,7 @@ import type { SerializedTooltipTextNode } from '@/features/Tooltip/nodes/Tooltip
 import type { SerializedEditorState } from 'lexical'
 
 import LightboxImage from '@/components/LightboxImage'
+import HTMLCodeFrame from '@/components/HTMLCodeFrame'
 import MediaLightbox from '@/components/MediaLightbox'
 import { getMediaUrl } from '@/utilities/getMediaUrl'
 import TooltipText from './TooltipText'
@@ -160,6 +161,10 @@ const createJSXConverters = (enableMediaModal: boolean): JSXConvertersFunction<N
     <TooltipText text={node.text} tooltip={node.tooltip} />
   ),
   blocks: {
+    htmlCode: ({ node }: { node: any }) => {
+      const html = typeof node.fields?.html === 'string' ? node.fields.html : ''
+      return html.trim() ? <HTMLCodeFrame html={html} /> : null
+    },
     imageText: ({ node }: { node: any }) => {
       const fields = node.fields ?? {}
       const image =
