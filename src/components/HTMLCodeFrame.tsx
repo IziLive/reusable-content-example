@@ -3,14 +3,33 @@
 import { useEffect, useRef, useState } from 'react'
 
 const THEME_VARIABLES = [
-  '--background', '--foreground', '--card', '--card-foreground',
-  '--popover', '--popover-foreground', '--primary', '--primary-foreground',
-  '--secondary', '--secondary-foreground', '--muted', '--muted-foreground',
-  '--accent', '--accent-foreground', '--destructive', '--destructive-foreground',
-  '--border', '--input', '--ring', '--radius', '--success', '--warning', '--error',
+  '--background',
+  '--foreground',
+  '--card',
+  '--card-foreground',
+  '--popover',
+  '--popover-foreground',
+  '--primary',
+  '--primary-foreground',
+  '--secondary',
+  '--secondary-foreground',
+  '--muted',
+  '--muted-foreground',
+  '--accent',
+  '--accent-foreground',
+  '--destructive',
+  '--destructive-foreground',
+  '--border',
+  '--input',
+  '--ring',
+  '--radius',
+  '--success',
+  '--warning',
+  '--error',
 ]
 
-const FRAME_SCRIPT = "(() => {\n  const sendHeight = () => {\n    const height = Math.ceil(Math.max(\n      document.documentElement.scrollHeight,\n      document.body ? document.body.scrollHeight : 0,\n      document.documentElement.getBoundingClientRect().height,\n      document.body ? document.body.getBoundingClientRect().height : 0\n    ));\n    parent.postMessage({ type: 'payload-html-height', height }, '*');\n  };\n  const observer = new ResizeObserver(sendHeight);\n  observer.observe(document.documentElement);\n  if (document.body) observer.observe(document.body);\n  window.addEventListener('load', sendHeight);\n  window.addEventListener('resize', sendHeight);\n  window.addEventListener('message', (event) => {\n    if (event.source !== parent || !event.data || event.data.type !== 'payload-html-theme') return;\n    const theme = event.data.theme;\n    if (!theme || typeof theme !== 'object') return;\n    for (const [name, value] of Object.entries(theme.variables || {})) {\n      if (/^--[a-z0-9-]+$/i.test(name) && typeof value === 'string' && value.length < 200) {\n        document.documentElement.style.setProperty(name, value);\n      }\n    }\n    if (typeof theme.fontFamily === 'string' && theme.fontFamily.length < 300) {\n      document.documentElement.style.setProperty('--payload-html-font-family', theme.fontFamily);\n    }\n    sendHeight();\n  });\n  parent.postMessage({ type: 'payload-html-ready' }, '*');\n  sendHeight();\n})();"
+const FRAME_SCRIPT =
+  "(() => {\\n  const sendHeight = () => {\\n    const height = Math.ceil(Math.max(\\n      document.documentElement.scrollHeight,\\n      document.body ? document.body.scrollHeight : 0,\\n      document.documentElement.getBoundingClientRect().height,\\n      document.body ? document.body.getBoundingClientRect().height : 0\\n    ));\\n    parent.postMessage({ type: 'payload-html-height', height }, '*');\\n  };\\n  const observer = new ResizeObserver(sendHeight);\\n  observer.observe(document.documentElement);\\n  if (document.body) observer.observe(document.body);\\n  window.addEventListener('load', sendHeight);\\n  window.addEventListener('resize', sendHeight);\\n  window.addEventListener('message', (event) => {\\n    if (event.source !== parent || !event.data || event.data.type !== 'payload-html-theme') return;\\n    const theme = event.data.theme;\\n    if (!theme || typeof theme !== 'object') return;\\n    for (const [name, value] of Object.entries(theme.variables || {})) {\\n      if (/^--[a-z0-9-]+$/i.test(name) && typeof value === 'string' && value.length < 200) {\\n        document.documentElement.style.setProperty(name, value);\\n      }\\n    }\\n    if (typeof theme.fontFamily === 'string' && theme.fontFamily.length < 300) {\\n      document.documentElement.style.setProperty('--payload-html-font-family', theme.fontFamily);\\n    }\\n    sendHeight();\\n  });\\n  parent.postMessage({ type: 'payload-html-ready' }, '*');\\n  sendHeight();\\n})();"
 
 type Props = { html: string }
 
@@ -101,7 +120,14 @@ ${html}
       referrerPolicy="no-referrer"
       loading="lazy"
       scrolling="no"
-      style={{ display: 'block', width: '100%', height, border: 0, background: 'transparent', overflow: 'hidden' }}
+      style={{
+        display: 'block',
+        width: '100%',
+        height,
+        border: 0,
+        background: 'transparent',
+        overflow: 'hidden',
+      }}
     />
   )
 }
