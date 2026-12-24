@@ -230,6 +230,27 @@ const ImageText: Block = {
   ],
 }
 
+const HTMLCode: Block = {
+  slug: 'htmlCode',
+  labels: {
+    singular: 'HTML-код',
+    plural: 'HTML-код',
+  },
+  fields: [
+    {
+      name: 'html',
+      type: 'textarea',
+      label: 'HTML-код',
+      required: true,
+      admin: {
+        rows: 16,
+        description:
+          'HTML отображается в изолированном адаптивном окне. Высота подстраивается автоматически. Скрипты пользовательского HTML не выполняются; цвета и шрифты по умолчанию наследуются от темы сайта. Явно заданные стили сохраняются.',
+      },
+    },
+  ],
+}
+
 export const Content: Block = {
   slug: 'content',
   interfaceName: 'ContentBlock',
@@ -291,14 +312,20 @@ export const Content: Block = {
           type: 'checkbox',
           label: 'Запретить перетаскивание изображений',
           defaultValue: true,
-          admin: { condition: (_, siblingData) => siblingData?.mode === 'custom' && siblingData?.protectImages === true },
+          admin: {
+            condition: (_, siblingData) =>
+              siblingData?.mode === 'custom' && siblingData?.protectImages === true,
+          },
         },
         {
           name: 'blockImageContextMenu',
           type: 'checkbox',
           label: 'Блокировать меню изображений',
           defaultValue: true,
-          admin: { condition: (_, siblingData) => siblingData?.mode === 'custom' && siblingData?.protectImages === true },
+          admin: {
+            condition: (_, siblingData) =>
+              siblingData?.mode === 'custom' && siblingData?.protectImages === true,
+          },
         },
       ],
     },
@@ -316,7 +343,7 @@ export const Content: Block = {
             AlignFeature(),
             HeadingFeature({ enabledHeadingSizes: ['h2', 'h3', 'h4'] }),
             BlocksFeature({
-              blocks: [InfoCallout, ImageText],
+              blocks: [InfoCallout, ImageText, HTMLCode],
             }),
             FixedToolbarFeature(),
             InlineToolbarFeature(),
