@@ -1,6 +1,6 @@
-import sharp, { type FormatEnum } from 'sharp'
+import sharp from 'sharp'
 
-export type MediaImageOutputFormat = Extract<keyof FormatEnum, 'jpeg' | 'png' | 'webp' | 'avif'>
+export type MediaImageOutputFormat = 'jpeg' | 'png' | 'webp' | 'avif'
 export type MediaWatermarkPosition =
   | 'top-left' | 'top-center' | 'top-right'
   | 'middle-left' | 'center' | 'middle-right'
