@@ -207,6 +207,31 @@ describe('Media image processing pipeline', () => {
     }
   })
 
+  it('accepts AVIF identified by Sharp as HEIF with the AV1 codec', async () => {
+    const avif = await sharp({
+      create: {
+        width: 64,
+        height: 48,
+        channels: 3,
+        background: { r: 40, g: 120, b: 200 },
+      },
+    }).avif().toBuffer()
+    const inputMetadata = await sharp(avif).metadata()
+
+    expect(inputMetadata.format).toBe('heif')
+    expect(inputMetadata.compression).toBe('av1')
+
+    const variants = await processMediaImageVariants(avif, [
+      { name: 'default', width: 32 },
+      { name: 'png', width: 24, format: 'png' },
+    ])
+
+    expect(variants[0]).toMatchObject({ name: 'default', format: 'avif', width: 32 })
+    expect(variants[1]).toMatchObject({ name: 'png', format: 'png', width: 24 })
+    expect((await sharp(variants[0]!.buffer).metadata()).compression).toBe('av1')
+    expect((await sharp(variants[1]!.buffer).metadata()).format).toBe('png')
+  })
+
   it('rejects animated and unsupported inputs instead of silently flattening them', async () => {
     const gif = await sharp({
       create: {
