@@ -230,7 +230,6 @@ const ImageText: Block = {
   ],
 }
 
-
 const HTMLCode: Block = {
   slug: 'htmlCode',
   labels: {
@@ -313,14 +312,20 @@ export const Content: Block = {
           type: 'checkbox',
           label: 'Запретить перетаскивание изображений',
           defaultValue: true,
-          admin: { condition: (_, siblingData) => siblingData?.mode === 'custom' && siblingData?.protectImages === true },
+          admin: {
+            condition: (_, siblingData) =>
+              siblingData?.mode === 'custom' && siblingData?.protectImages === true,
+          },
         },
         {
           name: 'blockImageContextMenu',
           type: 'checkbox',
           label: 'Блокировать меню изображений',
           defaultValue: true,
-          admin: { condition: (_, siblingData) => siblingData?.mode === 'custom' && siblingData?.protectImages === true },
+          admin: {
+            condition: (_, siblingData) =>
+              siblingData?.mode === 'custom' && siblingData?.protectImages === true,
+          },
         },
       ],
     },
