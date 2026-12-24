@@ -61,6 +61,7 @@ export default buildConfig({
     },
     importMap: {
       baseDir: path.resolve(dirname),
+      importMapFile: path.resolve(dirname, 'app/(payload)/admin/importMap.js'),
     },
     user: Users.slug,
     livePreview: {

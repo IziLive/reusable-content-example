@@ -50,7 +50,24 @@ export type ProcessedMediaImageVariant = {
   size: number
 }
 
-const supportedInputFormats = new Set(['jpeg', 'png', 'webp', 'avif'])
+const supportedInputFormats = new Set<MediaImageOutputFormat>(['jpeg', 'png', 'webp', 'avif'])
+/**
+ * Sharp 0.34.x identifies AVIF as HEIF with the AV1 compression codec.
+ * HEIC also uses the HEIF container, but its HEVC codec remains unsupported.
+ */
+function getSupportedInputFormat(metadata: {
+  format?: string
+  compression?: string
+}): MediaImageOutputFormat | undefined {
+  if (metadata.format === 'heif') {
+    return metadata.compression === 'av1' ? 'avif' : undefined
+  }
+
+  return metadata.format && supportedInputFormats.has(metadata.format as MediaImageOutputFormat)
+    ? metadata.format as MediaImageOutputFormat
+    : undefined
+}
+
 const watermarkPositions = new Set<MediaWatermarkPosition>([
   'top-left', 'top-center', 'top-right',
   'middle-left', 'center', 'middle-right',
@@ -91,7 +108,8 @@ export async function processMediaImageVariants(
     animated: true,
   }).metadata()
 
-  if (!metadata.format || !supportedInputFormats.has(metadata.format)) {
+  const inputFormat = getSupportedInputFormat(metadata)
+  if (!inputFormat) {
     throw new Error(`Unsupported media image format: ${metadata.format ?? 'unknown'}`)
   }
   if ((metadata.pages ?? 1) > 1) {
@@ -119,7 +137,7 @@ export async function processMediaImageVariants(
   }
 
   return Promise.all(variants.map(async (variant) => {
-    const format = variant.format ?? metadata.format as MediaImageOutputFormat
+    const format = variant.format ?? inputFormat
     const resized = sharp(original, {
       failOn: 'error',
       limitInputPixels: 100_000_000,

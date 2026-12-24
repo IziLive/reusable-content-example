@@ -17,7 +17,7 @@ if (requireConfigured && !configuredPath) {
   throw new Error('PAYLOAD_ADMIN_PATH must be available as a Docker build argument for production builds.')
 }
 const segment = configuredPath ? configuredPath.replace(/^\/+|\/+$/g, '') : 'admin'
-const importMapPath = path.join(payloadAppDir, segment, 'importMap.js')
+const importMapPath = path.join(payloadAppDir, 'admin', 'importMap.js')
 const isValidSegment = (value) => value === 'admin' || /^[A-Za-z0-9_-]{24,128}$/.test(value)
 
 if (configuredPath && (segment === 'admin' || !isValidSegment(segment))) {
