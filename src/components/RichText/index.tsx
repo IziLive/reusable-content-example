@@ -160,6 +160,36 @@ const createJSXConverters = (enableMediaModal: boolean): JSXConvertersFunction<N
     <TooltipText text={node.text} tooltip={node.tooltip} />
   ),
   blocks: {
+    htmlCode: ({ node }: { node: any }) => {
+      const fields = node.fields ?? {}
+      const html = typeof fields.html === 'string' ? fields.html : ''
+      const allowedHeights = [200, 300, 420, 600, 800, 1000]
+      const requestedHeight = Number(fields.height)
+      const height = allowedHeights.includes(requestedHeight) ? requestedHeight : 420
+      const srcDoc = `<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'none'; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none'; img-src data: https: http:; style-src 'unsafe-inline' https: http:; font-src data: https:;">
+</head>
+<body>${html}
+</body>
+</html>`
+
+      if (!html.trim()) return null
+
+      return (
+        <iframe
+          title="HTML-вставка"
+          srcDoc={srcDoc}
+          sandbox=""
+          referrerPolicy="no-referrer"
+          loading="lazy"
+          style={{ display: 'block', width: '100%', height, border: 0, background: 'transparent' }}
+        />
+      )
+    },
     imageText: ({ node }: { node: any }) => {
       const fields = node.fields ?? {}
       const image =
