@@ -230,6 +230,41 @@ const ImageText: Block = {
   ],
 }
 
+
+const HTMLCode: Block = {
+  slug: 'htmlCode',
+  labels: {
+    singular: 'HTML-код',
+    plural: 'HTML-код',
+  },
+  fields: [
+    {
+      name: 'html',
+      type: 'textarea',
+      label: 'HTML-разметка',
+      required: true,
+      admin: {
+        rows: 16,
+        description: 'Вставьте HTML-фрагмент вместе с CSS. Код отображается в изолированном iframe: JavaScript и доступ к странице сайта заблокированы.',
+      },
+    },
+    {
+      name: 'height',
+      type: 'select',
+      label: 'Высота области на сайте',
+      defaultValue: '420',
+      options: [
+        { label: '200 px', value: '200' },
+        { label: '300 px', value: '300' },
+        { label: '420 px', value: '420' },
+        { label: '600 px', value: '600' },
+        { label: '800 px', value: '800' },
+        { label: '1000 px', value: '1000' },
+      ],
+    },
+  ],
+}
+
 export const Content: Block = {
   slug: 'content',
   interfaceName: 'ContentBlock',
@@ -316,7 +351,7 @@ export const Content: Block = {
             AlignFeature(),
             HeadingFeature({ enabledHeadingSizes: ['h2', 'h3', 'h4'] }),
             BlocksFeature({
-              blocks: [InfoCallout, ImageText],
+              blocks: [InfoCallout, ImageText, HTMLCode],
             }),
             FixedToolbarFeature(),
             InlineToolbarFeature(),
