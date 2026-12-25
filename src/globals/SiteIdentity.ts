@@ -11,7 +11,7 @@ const dimensionField = (name: string, label: string, defaultValue: number) => ({
   min: 1,
   max: 1000,
   admin: {
-    description: 'Размер ограничивающего блока в пикселях. Изображение сохраняет пропорции.',
+    description: 'Максимальное значение в пикселях. Изображение сохраняет исходные пропорции.',
     step: 1,
   },
   validate: (value: unknown) =>
@@ -20,6 +20,21 @@ const dimensionField = (name: string, label: string, defaultValue: number) => ({
       ? true
       : 'Укажите целое число от 1 до 1000.',
 })
+
+const logoFields = (mobileWidth: number) => [
+  {
+    name: 'logo',
+    type: 'relationship' as const,
+    relationTo: 'site-assets' as const,
+    label: 'Файл логотипа',
+    admin: {
+      description: 'SVG, PNG, JPEG или WebP. Если файл не выбран, используется текущий логотип сайта.',
+    },
+  },
+  dimensionField('width', 'Максимальная ширина на ПК (px)', 150),
+  dimensionField('mobileWidth', 'Максимальная ширина на телефоне (px)', mobileWidth),
+  dimensionField('height', 'Максимальная высота (px)', 34),
+]
 
 export const SiteIdentity: GlobalConfig = {
   slug: 'site-identity',
@@ -37,37 +52,13 @@ export const SiteIdentity: GlobalConfig = {
       name: 'header',
       type: 'group',
       label: 'Логотип шапки',
-      fields: [
-        {
-          name: 'logo',
-          type: 'relationship',
-          relationTo: 'site-assets',
-          label: 'Файл логотипа',
-          admin: {
-            description: 'SVG, PNG, JPEG или WebP. Если файл не выбран, используется текущий логотип сайта.',
-          },
-        },
-        dimensionField('width', 'Ширина (px)', 150),
-        dimensionField('height', 'Высота (px)', 34),
-      ],
+      fields: logoFields(110),
     },
     {
       name: 'footer',
       type: 'group',
       label: 'Логотип подвала',
-      fields: [
-        {
-          name: 'logo',
-          type: 'relationship',
-          relationTo: 'site-assets',
-          label: 'Файл логотипа',
-          admin: {
-            description: 'Можно выбрать отдельный файл. Если файл не выбран, используется текущий логотип сайта.',
-          },
-        },
-        dimensionField('width', 'Ширина (px)', 150),
-        dimensionField('height', 'Высота (px)', 34),
-      ],
+      fields: logoFields(120),
     },
     {
       name: 'favicon',
