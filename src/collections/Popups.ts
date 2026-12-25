@@ -144,7 +144,6 @@ export const Popups: CollectionConfig = {
       name: 'manualTriggerKey',
       type: 'text',
       label: 'Идентификатор триггера',
-      required: true,
       maxLength: 80,
       admin: {
         condition: (_, siblingData) => siblingData?.trigger === 'manual',
