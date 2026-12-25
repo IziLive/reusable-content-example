@@ -12,7 +12,7 @@
 .popup-display__dialog {
   position: relative;
   display: flex;
-  width: min(100%, 38rem);
+  width: min(66vw, 54rem);
   max-height: min(90vh, 52rem);
   max-height: min(90dvh, 52rem);
   flex-direction: column;
@@ -25,7 +25,7 @@
 }
 .popup-display__dialog--image-left,
 .popup-display__dialog--image-right {
-  width: min(100%, 54rem);
+  width: min(66vw, 60rem);
   flex-direction: row;
 }
 .popup-display__x {
@@ -73,7 +73,13 @@
 .popup-display__primary { border-color: hsl(var(--primary)); background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
 @media (max-width: 40rem) {
   .popup-display { padding: 0.75rem; }
-  .popup-display__dialog { max-height: calc(100vh - 1.5rem); max-height: calc(100dvh - 1.5rem); }
+  .popup-display__dialog,
+  .popup-display__dialog--image-left,
+  .popup-display__dialog--image-right {
+    width: 100%;
+    max-height: calc(100vh - 1.5rem);
+    max-height: calc(100dvh - 1.5rem);
+  }
   .popup-display__dialog--image-left,
   .popup-display__dialog--image-right { flex-direction: column; }
   .popup-display__dialog--image-left .popup-display__image,
