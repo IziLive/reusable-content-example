@@ -61,6 +61,13 @@ export default buildConfig({
   i18n: {
     fallbackLanguage: 'ru',
     supportedLanguages: { ru },
+    translations: {
+      ru: {
+        general: {
+          creatingNewLabel: 'Создание: {{label}}',
+        },
+      },
+    },
   },
   admin: {
     components: {
