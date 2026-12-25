@@ -159,7 +159,7 @@ export const VerticalNavigationClient: React.FC<VerticalNavigationClientProps> =
 
   if (!items.length || (!linkItems.length && !faqItems.length)) return null
 
-  const hasNavigation = items.some((item) => item.type === 'link' || item.children.some((child) => child.type === 'link'))
+  const hasNavigation = linkItems.length > 0
 
   return (
     <section
