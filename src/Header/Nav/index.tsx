@@ -14,23 +14,6 @@ type MenuItem = NonNullable<NavigationMenu['items']>[number]
 
 type PopupMenuItem = MenuItem & { popup?: string | number | { id?: string | number; manualTriggerKey?: string | null } | null }
 
-const MenuItemLink: React.FC<{ item: MenuItem; className: string }> = ({ item, className }) => {
-  const popup = (item as PopupMenuItem).popup
-  const popupId = typeof popup === 'object' && popup ? popup.id : popup
-  if (item.linkType === 'popup' && popupId != null) {
-    const popupKey = typeof popup === 'object' && popup ? popup.manualTriggerKey : null
-    return (
-      <button type="button" className={className} onClick={() => window.dispatchEvent(new CustomEvent('izilive:open-popup', {
-        detail: popupKey ? { key: popupKey } : { id: String(popupId) },
-      }))}>
-        {item.label}
-      </button>
-    )
-  }
-  const href = getMenuItemHref(item)
-  return href ? <Link href={href} className={className}>{item.label}</Link> : <span className={className}>{item.label}</span>
-}
-
 const getMenuItemHref = (item: MenuItem): string | null => {
   if (item.linkType === 'custom') {
     return item.url && !isLegacyAdminHref(item.url) ? item.url : null
@@ -48,6 +31,23 @@ const getMenuItemHref = (item: MenuItem): string | null => {
 
   const href = relationTo === 'categories' ? `/category/${value.slug}` : `/${value.slug}`
   return isLegacyAdminHref(href) ? null : href
+}
+
+const MenuItemLink: React.FC<{ item: MenuItem; className: string }> = ({ item, className }) => {
+  const popup = (item as PopupMenuItem).popup
+  const popupId = typeof popup === 'object' && popup ? popup.id : popup
+  if (item.linkType === 'popup' && popupId != null) {
+    const popupKey = typeof popup === 'object' && popup ? popup.manualTriggerKey : null
+    return (
+      <button type="button" className={className} onClick={() => window.dispatchEvent(new CustomEvent('izilive:open-popup', {
+        detail: popupKey ? { key: popupKey } : { id: String(popupId) },
+      }))}>
+        {item.label}
+      </button>
+    )
+  }
+  const href = getMenuItemHref(item)
+  return href ? <Link href={href} className={className}>{item.label}</Link> : <span className={className}>{item.label}</span>
 }
 
 export const HeaderNav: React.FC<{ data: HeaderType; alignment?: 'left' | 'center' | 'right' }> = ({ data, alignment = 'left' }) => {
@@ -82,7 +82,6 @@ export const HeaderNav: React.FC<{ data: HeaderType; alignment?: 'left' | 'cente
         <div className={`flex min-w-0 items-center gap-6 pr-8 ${desktopMenuAlignment}`}>
           {menuItems.length > 0
             ? menuItems.map((item, i) => {
-                const href = getMenuItemHref(item)
                 const children = item.children || []
                 const key = item.id || `${item.label}-${i}`
 
@@ -97,7 +96,6 @@ export const HeaderNav: React.FC<{ data: HeaderType; alignment?: 'left' | 'cente
                     {children.length > 0 && (
                       <div className={`site-header__submenu absolute left-0 top-full z-50 max-w-[calc(100vw_-_2rem)] flex-col ${desktopSubmenusDismissed ? 'hidden' : 'hidden group-hover:flex group-focus-within:flex'}`}>
                         {children.map((child, childIndex) => {
-                          const childHref = getMenuItemHref(child)
 
                           return (
                             <MenuItemLink
@@ -143,7 +141,6 @@ export const HeaderNav: React.FC<{ data: HeaderType; alignment?: 'left' | 'cente
             {menuItems.length > 0
               ? menuItems.map((item, i) => {
                   const key = item.id || `${item.label}-${i}`
-                  const href = getMenuItemHref(item)
                   const children = item.children || []
                   const expanded = expandedItems.includes(key)
 
@@ -169,7 +166,6 @@ export const HeaderNav: React.FC<{ data: HeaderType; alignment?: 'left' | 'cente
                       {children.length > 0 && expanded && (
                         <div className="flex flex-col pb-2">
                           {children.map((child, childIndex) => {
-                            const childHref = getMenuItemHref(child)
 
                             return (
                               <MenuItemLink
