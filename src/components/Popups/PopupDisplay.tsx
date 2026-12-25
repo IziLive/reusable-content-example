@@ -164,7 +164,7 @@ export function PopupDisplay({ popups }: { popups: Popup[] }) {
     const onManual = (event: Event) => {
       const detail = (event as CustomEvent<{ key?: string; id?: string }>).detail
       const key = detail?.key ?? detail?.id
-      const popup = manualPopups.find((item) => item.manualTriggerKey === key || String(item.id) === key)
+      const popup = eligiblePopups.find((item) => item.manualTriggerKey === key || String(item.id) === key)
       if (popup) open(popup)
     }
     const onTriggerClick = (event: MouseEvent) => {
