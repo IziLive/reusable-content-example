@@ -35,6 +35,8 @@ export function BackToTop() {
     return () => observer.disconnect()
   }, [])
 
+  const shouldShow = isVisible && !isFooterVisible
+
   const scrollToTop = () => {
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -44,15 +46,15 @@ export function BackToTop() {
     })
   }
 
-  if (!isVisible || isFooterVisible) return null
-
   return (
     <button
       type="button"
       aria-label="Наверх"
+      aria-hidden={!shouldShow}
+      tabIndex={shouldShow ? 0 : -1}
       title="Наверх"
       onClick={scrollToTop}
-      className="fixed bottom-6 right-6 z-40 hidden size-11 items-center justify-center rounded-full border border-border bg-card text-card-foreground shadow-lg transition-colors hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary lg:inline-flex"
+      className={`fixed bottom-6 right-6 z-40 hidden size-11 items-center justify-center rounded-full border border-border bg-card text-card-foreground shadow-lg transition-[opacity,transform] duration-300 ease-in-out motion-reduce:transition-none hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary lg:inline-flex ${shouldShow ? 'scale-100 opacity-100' : 'pointer-events-none scale-90 opacity-0'}`}
     >
       <ArrowUp size={20} aria-hidden="true" />
     </button>
