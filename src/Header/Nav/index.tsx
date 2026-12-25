@@ -59,7 +59,7 @@ export const HeaderNav: React.FC<{ data: HeaderType; alignment?: 'left' | 'cente
 
   return (
     <div className="relative flex min-w-0 flex-1 items-center lg:items-end">
-      <nav aria-label="Main navigation" className="hidden w-full grid-cols-[minmax(0,1fr)_auto] items-end lg:grid">
+      <nav aria-label="Main navigation" className="hidden w-full grid-cols-[minmax(0,1fr)_auto] items-center lg:grid">
         <div className={`flex min-w-0 items-center gap-6 pr-8 ${desktopMenuAlignment}`}>
           {menuItems.length > 0
             ? menuItems.map((item, i) => {
