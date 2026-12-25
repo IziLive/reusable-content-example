@@ -66,7 +66,6 @@ export const Popups: CollectionConfig = {
     },
     { name: 'buttonLabel', type: 'text', label: 'Текст кнопки', maxLength: 60 },
     { name: 'buttonUrl', type: 'text', label: 'Адрес перехода', admin: { description: 'Внутренний путь (например, /contacts) или полный внешний URL. Оставьте пустым, если кнопка не нужна.' } },
-    { name: 'closeLabel', type: 'text', label: 'Текст кнопки закрытия', defaultValue: 'Закрыть', maxLength: 40 },
   ],
   timestamps: true,
 }
