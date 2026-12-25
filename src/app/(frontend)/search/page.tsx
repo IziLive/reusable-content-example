@@ -6,6 +6,9 @@ import { Label } from '@/components/ui/label'
 import { MAX_SEARCH_PAGE, searchPages } from '@/search/searchPages'
 import { redirect } from 'next/navigation'
 
+// Search results depend on request query parameters and must not be prerendered.
+export const dynamic = 'force-dynamic'
+
 type SearchPageProps = {
   searchParams: Promise<{
     q?: string | string[]

@@ -19,6 +19,7 @@ import { Pages } from './collections/Pages'
 import { Users } from './collections/Users'
 import { Footer } from './Footer/config'
 import { MediaSettings } from './globals/MediaSettings'
+import { SiteIdentity } from './globals/SiteIdentity'
 import { ContentProtection } from './globals/ContentProtection'
 import { Header } from './Header/config'
 import { plugins } from './plugins'
@@ -79,7 +80,7 @@ export default buildConfig({
   }),
   collections: [Pages as CollectionConfig, Comments, Polls, Quizzes, Media, WatermarkAssets, Folders, Categories, NavigationMenus, Users, Templates],
   cors: [getServerSideURL()].filter(Boolean),
-  globals: [Header, Footer, MediaSettings, ContentProtection],
+  globals: [Header, Footer, MediaSettings, ContentProtection, SiteIdentity],
   plugins: [
     ...plugins,
     cloudStoragePlugin({

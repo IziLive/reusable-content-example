@@ -4,8 +4,34 @@ import React from 'react'
 
 import type { Header } from '@/payload-types'
 
-export async function Header() {
-  const headerData: Header = await getCachedGlobal('header', 2)()
+type SiteIdentityData = {
+  header?: {
+    logo?: { url?: string } | number | null
+    width?: number | null
+    mobileWidth?: number | null
+    height?: number | null
+  }
+}
 
-  return <HeaderClient data={headerData} />
+export async function Header() {
+  const [headerData, identity] = await Promise.all([
+    getCachedGlobal('header', 2)(),
+    getCachedGlobal('site-identity', 1)() as Promise<SiteIdentityData>,
+  ])
+
+  const headerLogo = typeof identity.header?.logo === 'object' && identity.header.logo
+    ? identity.header.logo
+    : null
+
+  return (
+    <HeaderClient
+      data={headerData as Header}
+      logo={{
+        src: headerLogo?.url || undefined,
+        width: identity.header?.width ?? 150,
+        mobileWidth: identity.header?.mobileWidth ?? 110,
+        height: identity.header?.height ?? 34,
+      }}
+    />
+  )
 }

@@ -64,6 +64,7 @@ export const Media: CollectionConfig = {
     },
   ],
   upload: {
+    mimeTypes: ['image/svg+xml', 'image/png', 'image/jpeg', 'image/webp', 'image/avif', 'image/gif', 'image/x-icon', 'image/vnd.microsoft.icon'],
     // The cloud adapter owns file writes; this private root is only Payload's upload metadata path.
     staticDir: storageRoot,
     adminThumbnail: getMediaAdminThumbnail,

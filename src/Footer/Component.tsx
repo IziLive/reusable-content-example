@@ -4,6 +4,10 @@ import React from 'react'
 
 import type { Footer, NavigationMenu } from '@/payload-types'
 
+type SiteIdentityData = {
+  footer?: { logo?: { url?: string } | number | null; width?: number | null; mobileWidth?: number | null; height?: number | null }
+}
+
 import { ThemeSelector } from '@/providers/Theme/ThemeSelector'
 import { CMSLink } from '@/components/Link'
 import { Logo } from '@/components/Logo/Logo'
@@ -30,7 +34,14 @@ const getMenuItemHref = (item: MenuItem): string | null => {
 }
 
 export async function Footer() {
-  const footerData: Footer = await getCachedGlobal('footer', 2)()
+  const [footerData, identity] = await Promise.all([
+    getCachedGlobal('footer', 2)() as Promise<Footer>,
+    getCachedGlobal('site-identity', 1)() as Promise<SiteIdentityData>,
+  ])
+
+  const footerLogo = typeof identity.footer?.logo === 'object' && identity.footer.logo
+    ? identity.footer.logo
+    : null
 
   const menu = typeof footerData.menu === 'object' && footerData.menu ? footerData.menu : null
   const menuItems = menu?.items || []
@@ -40,7 +51,12 @@ export async function Footer() {
     <footer className="site-footer mt-auto border-t border-border bg-black dark:bg-card text-white">
       <div className="container py-8 gap-8 flex flex-col md:flex-row md:justify-between">
         <Link className="flex items-center" href="/">
-          <Logo />
+          <Logo
+            src={footerLogo?.url || undefined}
+            width={identity.footer?.width ?? 150}
+            mobileWidth={identity.footer?.mobileWidth ?? 120}
+            height={identity.footer?.height ?? 34}
+          />
         </Link>
 
         <div className="flex flex-col-reverse items-start md:flex-row gap-4 md:items-center">

@@ -324,6 +324,7 @@ function mimeTypeFromFilename(filename: string): string {
   const mimeTypes: Record<string, string> = {
     avif: 'image/avif',
     gif: 'image/gif',
+    ico: 'image/x-icon',
     jpeg: 'image/jpeg',
     jpg: 'image/jpeg',
     png: 'image/png',

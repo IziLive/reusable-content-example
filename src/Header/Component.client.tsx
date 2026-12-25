@@ -77,7 +77,10 @@ const appearanceVariables = (
   }
 }
 
-export const HeaderClient: React.FC<{ data: Header }> = ({ data }) => {
+export const HeaderClient: React.FC<{
+  data: Header
+  logo?: { src?: string; width?: number | null; mobileWidth?: number | null; height?: number | null }
+}> = ({ data, logo }) => {
   const settings = data as HeaderSettings
   const headerRef = useRef<HTMLElement>(null)
   const hideOnScroll = settings.hideOnScroll === true
@@ -286,7 +289,7 @@ export const HeaderClient: React.FC<{ data: Header }> = ({ data }) => {
       `}</style>
       <div className="container flex w-full items-end justify-between py-8 lg:gap-8">
         <Link href="/" className="shrink-0" aria-label="Home">
-          <Logo loading="eager" priority="high" />
+          <Logo loading="eager" priority="high" {...logo} />
         </Link>
         <HeaderNav data={data} alignment={settings.menuAlignment || 'left'} />
       </div>
