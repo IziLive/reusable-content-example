@@ -5,7 +5,12 @@ import React from 'react'
 import type { Header } from '@/payload-types'
 
 type SiteIdentityData = {
-  header?: { logo?: { url?: string } | number | null; width?: number | null; height?: number | null }
+  header?: {
+    logo?: { url?: string } | number | null
+    width?: number | null
+    mobileWidth?: number | null
+    height?: number | null
+  }
 }
 
 export async function Header() {
@@ -24,6 +29,7 @@ export async function Header() {
       logo={{
         src: headerLogo?.url || undefined,
         width: identity.header?.width ?? 150,
+        mobileWidth: identity.header?.mobileWidth ?? 110,
         height: identity.header?.height ?? 34,
       }}
     />
