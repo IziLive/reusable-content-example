@@ -7,7 +7,6 @@ import type { Header } from '@/payload-types'
 type SiteIdentityData = {
   header?: {
     logo?: { url?: string } | number | null
-    mediaLogo?: { url?: string } | number | null
     width?: number | null
     mobileWidth?: number | null
     height?: number | null
@@ -20,9 +19,8 @@ export async function Header() {
     getCachedGlobal('site-identity', 1)() as Promise<SiteIdentityData>,
   ])
 
-  const selectedHeaderLogo = identity.header?.mediaLogo ?? identity.header?.logo
-  const headerLogo = typeof selectedHeaderLogo === 'object' && selectedHeaderLogo
-    ? selectedHeaderLogo
+  const headerLogo = typeof identity.header?.logo === 'object' && identity.header.logo
+    ? identity.header.logo
     : null
 
   return (
