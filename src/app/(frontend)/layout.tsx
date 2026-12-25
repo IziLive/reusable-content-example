@@ -18,8 +18,12 @@ import '@/custom/styles/custom.css'
 import { getServerSideURL } from '@/utilities/getURL'
 import { getCachedGlobal } from '@/utilities/getGlobals'
 
+type SiteIdentityData = {
+  favicon?: { url?: string; mimeType?: string } | number | null
+}
+
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const identity = await getCachedGlobal('site-identity', 1)()
+  const identity = await getCachedGlobal('site-identity', 1)() as SiteIdentityData
   const favicon = typeof identity.favicon === 'object' && identity.favicon ? identity.favicon : null
 
   return (
