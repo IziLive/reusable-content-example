@@ -14,9 +14,9 @@ const dimensionField = (name: string, label: string, defaultValue: number) => ({
     description: 'Размер ограничивающего блока в пикселях. Изображение сохраняет пропорции.',
     step: 1,
   },
-  validate: (value: number | null | undefined) =>
+  validate: (value: unknown) =>
     value === null || value === undefined ||
-    (Number.isSafeInteger(value) && value >= 1 && value <= 1000)
+    (typeof value === 'number' && Number.isSafeInteger(value) && value >= 1 && value <= 1000)
       ? true
       : 'Укажите целое число от 1 до 1000.',
 })
