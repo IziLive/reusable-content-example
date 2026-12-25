@@ -8,6 +8,8 @@ import React from 'react'
 import { Footer } from '@/Footer/Component'
 import { BackToTop } from '@/components/BackToTop'
 import { CookieConsent } from '@/components/CookieConsent'
+import { Popups } from '@/components/Popups'
+import '@/components/Popups/styles.css'
 import '@/components/CookieConsent/styles.css'
 import { Header } from '@/Header/Component'
 import { Providers } from '@/providers'
@@ -47,6 +49,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <Footer />
           <BackToTop />
           <CookieConsent />
+          <Popups />
         </Providers>
       </body>
     </html>
