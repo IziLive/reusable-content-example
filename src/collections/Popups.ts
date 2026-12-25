@@ -44,6 +44,18 @@ export const Popups: CollectionConfig = {
       },
     },
     {
+      name: 'imageHeight',
+      type: 'number',
+      label: 'Высота изображения (%)',
+      defaultValue: 40,
+      min: 20,
+      max: 80,
+      admin: {
+        condition: (_, siblingData) => Boolean(siblingData?.image) && siblingData?.imagePosition === 'top',
+        description: 'Высота текстовой части автоматически занимает оставшуюся часть окна.',
+      },
+    },
+    {
       name: 'imageWidth',
       type: 'number',
       label: 'Ширина изображения (%)',
