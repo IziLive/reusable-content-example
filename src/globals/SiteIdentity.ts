@@ -25,19 +25,10 @@ const logoFields = (mobileWidth: number) => [
   {
     name: 'logo',
     type: 'relationship' as const,
-    relationTo: 'site-assets' as const,
-    label: 'Ранее загруженный логотип',
-    admin: {
-      description: 'Совместимость с логотипами, загруженными до перехода на общую медиатеку.',
-    },
-  },
-  {
-    name: 'mediaLogo',
-    type: 'relationship' as const,
     relationTo: 'media' as const,
-    label: 'Логотип из общей медиатеки',
+    label: 'Логотип',
     admin: {
-      description: 'Выберите SVG, PNG, JPEG или WebP из общей медиатеки. Этот файл имеет приоритет над ранее загруженным логотипом.',
+      description: 'Выберите или замените логотип в общей медиатеке.',
     },
   },
   dimensionField('width', 'Максимальная ширина на ПК (px)', 150),
@@ -72,10 +63,10 @@ export const SiteIdentity: GlobalConfig = {
     {
       name: 'favicon',
       type: 'relationship',
-      relationTo: 'site-assets',
+      relationTo: 'media',
       label: 'Фавикон',
       admin: {
-        description: 'Поддерживаются SVG, PNG и ICO. Если файл не выбран, используются текущие favicon.ico и favicon.svg.',
+        description: 'Выберите или замените SVG, PNG или ICO в общей медиатеке. Если файл не выбран, используются текущие favicon.ico и favicon.svg.',
       },
     },
   ],
