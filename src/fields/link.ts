@@ -49,6 +49,10 @@ export const link: LinkType = ({ appearances, disableLabel = false, overrides = 
                 label: 'Custom URL',
                 value: 'custom',
               },
+              {
+                label: 'Всплывающее окно',
+                value: 'popup',
+              },
             ],
           },
           {
@@ -68,6 +72,17 @@ export const link: LinkType = ({ appearances, disableLabel = false, overrides = 
   }
 
   const linkTypes: Field[] = [
+    {
+      name: 'popup',
+      type: 'relationship',
+      relationTo: 'popups',
+      label: 'Всплывающее окно',
+      required: true,
+      admin: {
+        condition: (_, siblingData) => siblingData?.type === 'popup',
+        description: 'Выберите всплывающее окно, которое нужно открыть.',
+      },
+    },
     {
       name: 'reference',
       type: 'relationship',
