@@ -16,7 +16,7 @@ type SiteIdentityData = {
 
 import { ThemeSelector } from '@/providers/Theme/ThemeSelector'
 import { CMSLink } from '@/components/Link'
-import { MenuItemLink } from '@/Header/Nav'
+import { MenuItemLink } from '@/components/MenuItemLink'
 import { Logo } from '@/components/Logo/Logo'
 import { CookieSettingsLink } from '@/components/CookieConsent'
 
