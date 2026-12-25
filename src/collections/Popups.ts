@@ -116,7 +116,7 @@ export const Popups: CollectionConfig = {
       type: 'date',
       label: 'Начать показ',
       admin: {
-        datePickerAppearance: 'dayAndTime',
+        date: { pickerAppearance: 'dayAndTime' },
         description: 'Необязательно. До этой даты и времени окно не показывается.',
       },
     },
@@ -125,7 +125,7 @@ export const Popups: CollectionConfig = {
       type: 'date',
       label: 'Завершить показ',
       admin: {
-        datePickerAppearance: 'dayAndTime',
+        date: { pickerAppearance: 'dayAndTime' },
         description: 'Необязательно. После этой даты и времени окно перестаёт показываться.',
       },
     },
