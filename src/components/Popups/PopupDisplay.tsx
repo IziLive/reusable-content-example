@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
 type PopupButton = {
@@ -32,6 +32,8 @@ type Popup = {
   priority?: number | null
   startAt?: string | null
   endAt?: string | null
+  closeOnBackdrop?: boolean | null
+  closeOnEscape?: boolean | null
 }
 
 const EVENT_NAME = 'izilive:open-popup'
@@ -101,6 +103,9 @@ function getRelationId(value: PopupButton['targetPopup']) {
 
 export function PopupDisplay({ popups }: { popups: Popup[] }) {
   const [active, setActive] = useState<Popup | null>(null)
+  const dialogRef = useRef<HTMLElement>(null)
+  const previousFocusRef = useRef<HTMLElement | null>(null)
+  const lastOpenAtRef = useRef(0)
 
   useEffect(() => {
     if (!popups.length) return
@@ -109,8 +114,9 @@ export function PopupDisplay({ popups }: { popups: Popup[] }) {
       .filter(matchesConditions)
       .sort((a, b) => (b.priority ?? 0) - (a.priority ?? 0))
     const open = (popup: Popup) => {
-      if (opened || !canShow(popup)) return
+      if (opened || !canShow(popup) || Date.now() - lastOpenAtRef.current < 300) return
       opened = true
+      lastOpenAtRef.current = Date.now()
       rememberShown(popup)
       setActive(popup)
     }
@@ -159,6 +165,56 @@ export function PopupDisplay({ popups }: { popups: Popup[] }) {
     }
   }, [popups])
 
+  useEffect(() => {
+    if (!active) return
+
+    previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+
+    const focusableSelector = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    const focusFirst = () => {
+      const first = dialogRef.current?.querySelector<HTMLElement>(focusableSelector)
+      ;(first || dialogRef.current)?.focus()
+    }
+    const focusTimer = window.setTimeout(focusFirst, 0)
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && active.closeOnEscape !== false) {
+        event.preventDefault()
+        setActive(null)
+        return
+      }
+      if (event.key !== 'Tab' || !dialogRef.current) return
+
+      const focusable = Array.from(dialogRef.current.querySelectorAll<HTMLElement>(focusableSelector))
+        .filter((element) => element.offsetWidth > 0 || element.offsetHeight > 0)
+      if (!focusable.length) {
+        event.preventDefault()
+        dialogRef.current.focus()
+        return
+      }
+
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+      if (event.shiftKey && (document.activeElement === first || !dialogRef.current.contains(document.activeElement))) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && (document.activeElement === last || !dialogRef.current.contains(document.activeElement))) {
+        event.preventDefault()
+        first.focus()
+      }
+    }
+
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      window.clearTimeout(focusTimer)
+      document.removeEventListener('keydown', onKeyDown)
+      document.body.style.overflow = previousOverflow
+      previousFocusRef.current?.focus()
+    }
+  }, [active])
+
   if (!active) return null
 
   const image = typeof active.image === 'object' && active.image ? active.image : null
@@ -181,19 +237,25 @@ export function PopupDisplay({ popups }: { popups: Popup[] }) {
     if (button.action === 'openPopup') {
       const targetId = getRelationId(button.targetPopup)
       const target = popups.find((popup) => String(popup.id) === targetId)
-      if (target && matchesConditions(target)) setActive(target)
+      if (target && matchesConditions(target) && canShow(target) && String(target.id) !== String(active.id)) {
+        rememberShown(target)
+        lastOpenAtRef.current = Date.now()
+        setActive(target)
+      }
     }
   }
 
   return createPortal(
     <div className="popup-display" role="presentation" onMouseDown={(event) => {
-      if (event.target === event.currentTarget) setActive(null)
+      if (event.target === event.currentTarget && active.closeOnBackdrop !== false) setActive(null)
     }}>
       <section
+        ref={dialogRef}
         className={`popup-display__dialog${image?.url ? ` popup-display__dialog--image-${active.imagePosition || 'top'}` : ''}`}
         role="dialog"
         aria-modal="true"
         aria-labelledby="popup-display-title"
+        tabIndex={-1}
       >
         <button type="button" className="popup-display__x" aria-label="Закрыть" onClick={() => setActive(null)}><span className="popup-display__x-icon">×</span></button>
         {image?.url && (
