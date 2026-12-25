@@ -145,6 +145,17 @@ export const Popups: CollectionConfig = {
       admin: { condition: (_, siblingData) => siblingData?.trigger === 'delay' },
     },
     {
+      name: 'manualTriggerKey',
+      type: 'text',
+      label: 'Идентификатор триггера',
+      unique: true,
+      index: true,
+      admin: {
+        condition: (_, siblingData) => siblingData?.trigger === 'manual',
+        description: 'Укажите уникальное значение латиницей, например subscribe или special-offer. Для открытия окна добавьте этот атрибут кнопке: data-popup-trigger="subscribe".',
+      },
+    },
+    {
       name: 'scrollPercent',
       type: 'number',
       label: 'Порог прокрутки (%)',
