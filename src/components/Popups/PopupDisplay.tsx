@@ -159,7 +159,7 @@ export function PopupDisplay({ popups }: { popups: Popup[] }) {
             className="popup-display__image"
             src={image.url}
             alt={image.alt || ''}
-            style={isSideImage ? { '--popup-image-width': `${imageWidth}%` } as React.CSSProperties : active.imagePosition === 'top' ? { '--popup-image-height': `${imageHeight}%` } as React.CSSProperties : undefined}
+            style={isSideImage ? { '--popup-image-width': `${imageWidth}%` } as React.CSSProperties : active.imagePosition === 'top' ? { '--popup-image-height': `${imageHeight}vh` } as React.CSSProperties : undefined}
           />
         )}
         <div
