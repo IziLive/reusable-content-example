@@ -27,6 +27,7 @@ import type { SerializedEditorState } from 'lexical'
 
 import LightboxImage from '@/components/LightboxImage'
 import HTMLCodeFrame from '@/components/HTMLCodeFrame'
+import ContentButton from '@/components/RichText/ContentButton'
 import MediaLightbox from '@/components/MediaLightbox'
 import { getMediaUrl } from '@/utilities/getMediaUrl'
 import TooltipText from './TooltipText'
@@ -161,6 +162,9 @@ const createJSXConverters = (enableMediaModal: boolean): JSXConvertersFunction<N
     <TooltipText text={node.text} tooltip={node.tooltip} />
   ),
   blocks: {
+    contentButton: ({ node }: { node: any }) => (
+      <ContentButton fields={node.fields ?? {}} />
+    ),
     htmlCode: ({ node }: { node: any }) => {
       const html = typeof node.fields?.html === 'string' ? node.fields.html : ''
       return html.trim() ? <HTMLCodeFrame html={html} /> : null
