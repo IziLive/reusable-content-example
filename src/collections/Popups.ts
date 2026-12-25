@@ -137,22 +137,11 @@ export const Popups: CollectionConfig = {
         { label: 'При намерении уйти (только ПК)', value: 'exitIntent' },
         { label: 'После прокрутки страницы', value: 'scroll' },
         { label: 'После бездействия', value: 'idle' },
-        { label: 'По специальному триггеру', value: 'manual' },
       ],
     },
     {
       name: 'delaySeconds', type: 'number', label: 'Задержка показа (секунды)', min: 1, max: 3600, defaultValue: 5,
       admin: { condition: (_, siblingData) => siblingData?.trigger === 'delay' },
-    },
-    {
-      name: 'manualTriggerKey',
-      type: 'text',
-      label: 'Идентификатор триггера',
-      index: true,
-      admin: {
-        condition: (_, siblingData) => siblingData?.trigger === 'manual',
-        description: 'Укажите уникальное значение латиницей, например subscribe или special-offer. Не используйте один идентификатор для разных окон. Для открытия окна добавьте этот атрибут кнопке: data-popup-trigger="subscribe".',
-      },
     },
     {
       name: 'scrollPercent',
