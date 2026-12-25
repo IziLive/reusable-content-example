@@ -42,7 +42,7 @@ function matchesConditions(popup: Popup) {
   const endAt = popup.endAt ? Date.parse(popup.endAt) : null
 
   if (startAt !== null && Number.isFinite(startAt) && now < startAt) return false
-  if (endAt !== null && Number.isFinite(endAt) && now > endAt) return false
+  if (endAt !== null && Number.isFinite(endAt) && now >= endAt) return false
 
   const selectedDevices = popup.devices
   if (selectedDevices?.length) {
