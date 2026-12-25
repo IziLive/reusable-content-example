@@ -1,9 +1,17 @@
+'use client'
+
 import Script from 'next/script'
 import React from 'react'
 
 import { defaultTheme, themeLocalStorageKey } from '../ThemeSelector/types'
 
 export const InitTheme: React.FC = () => {
+  // React 19 does not execute script elements rendered during client hydration.
+  // Keep the beforeInteractive script in the server HTML only.
+  if (typeof window !== 'undefined') {
+    return null
+  }
+
   return (
     // eslint-disable-next-line @next/next/no-before-interactive-script-outside-document
     <Script
