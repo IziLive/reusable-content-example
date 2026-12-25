@@ -12,6 +12,7 @@ import { Comments } from './collections/Comments'
 import { Polls } from './collections/Polls'
 import { Quizzes } from './collections/Quizzes'
 import { Media } from './collections/Media'
+import { SiteAssets } from './collections/SiteAssets'
 import { WatermarkAssets } from './collections/WatermarkAssets'
 import { NavigationMenus } from './collections/NavigationMenus'
 import { Folders } from './collections/Folders'
@@ -19,6 +20,7 @@ import { Pages } from './collections/Pages'
 import { Users } from './collections/Users'
 import { Footer } from './Footer/config'
 import { MediaSettings } from './globals/MediaSettings'
+import { SiteIdentity } from './globals/SiteIdentity'
 import { ContentProtection } from './globals/ContentProtection'
 import { Header } from './Header/config'
 import { plugins } from './plugins'
@@ -77,9 +79,9 @@ export default buildConfig({
     url: process.env.DATABASE_URI || '',
     prodMigrations: migrations,
   }),
-  collections: [Pages as CollectionConfig, Comments, Polls, Quizzes, Media, WatermarkAssets, Folders, Categories, NavigationMenus, Users, Templates],
+  collections: [Pages as CollectionConfig, Comments, Polls, Quizzes, Media, SiteAssets, WatermarkAssets, Folders, Categories, NavigationMenus, Users, Templates],
   cors: [getServerSideURL()].filter(Boolean),
-  globals: [Header, Footer, MediaSettings, ContentProtection],
+  globals: [Header, Footer, MediaSettings, ContentProtection, SiteIdentity],
   plugins: [
     ...plugins,
     cloudStoragePlugin({
@@ -91,6 +93,13 @@ export default buildConfig({
             legacyRoot: path.resolve(dirname, '../public/media'),
             useCompositePrefixes: true,
           }),
+        },
+        'site-assets': {
+          adapter: createLocalMediaStorageAdapter({
+            root: getMediaStorageRoot(),
+            useCompositePrefixes: true,
+          }),
+          prefix: 'site-assets',
         },
         'watermark-assets': {
           adapter: createLocalMediaStorageAdapter({
