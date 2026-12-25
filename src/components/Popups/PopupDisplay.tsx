@@ -12,7 +12,6 @@ type Popup = {
   frequency?: 'always' | 'session' | 'daily' | null
   buttonLabel?: string | null
   buttonUrl?: string | null
-  closeLabel?: string | null
   image?: { url?: string | null; alt?: string | null } | number | null
   imagePosition?: 'top' | 'left' | 'right' | null
 }
@@ -125,16 +124,13 @@ export function PopupDisplay({ popups }: { popups: Popup[] }) {
         <div className="popup-display__content">
           <h2 id="popup-display-title">{active.heading}</h2>
           {active.message && <p>{active.message}</p>}
-          <div className="popup-display__actions">
-            {safeUrl && (isExternal || isInternal) && active.buttonLabel && (
+          {safeUrl && (isExternal || isInternal) && active.buttonLabel && (
+            <div className="popup-display__actions">
               <a className="popup-display__primary" href={safeUrl} {...(isExternal ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
                 {active.buttonLabel}
               </a>
-            )}
-            <button type="button" className="popup-display__close" onClick={() => setActive(null)}>
-              {active.closeLabel || 'Закрыть'}
-            </button>
-          </div>
+            </div>
+          )}
         </div>
       </section>
     </div>,
