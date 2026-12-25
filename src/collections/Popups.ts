@@ -151,6 +151,19 @@ export const Popups: CollectionConfig = {
       ],
     },
     {
+      name: 'closeOnBackdrop',
+      type: 'checkbox',
+      label: 'Закрывать при нажатии вне окна',
+      defaultValue: true,
+      admin: { description: 'Если отключено, окно закрывается только кнопкой закрытия или действием кнопки.' },
+    },
+    {
+      name: 'closeOnEscape',
+      type: 'checkbox',
+      label: 'Закрывать клавишей Esc',
+      defaultValue: true,
+    },
+    {
       name: 'buttons',
       type: 'array',
       label: 'Кнопки и действия',
