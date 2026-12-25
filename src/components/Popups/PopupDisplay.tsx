@@ -17,6 +17,7 @@ type Popup = {
   heading?: string | null
   message?: string | null
   trigger?: 'load' | 'delay' | 'exitIntent' | 'scroll' | 'idle' | 'manual' | null
+  manualTriggerKey?: string | null
   delaySeconds?: number | null
   scrollPercent?: number | null
   idleSeconds?: number | null
@@ -161,16 +162,17 @@ export function PopupDisplay({ popups }: { popups: Popup[] }) {
       }
     }
     const onManual = (event: Event) => {
-      const id = (event as CustomEvent<{ id?: string }>).detail?.id
-      const popup = manualPopups.find((item) => String(item.id) === id)
+      const detail = (event as CustomEvent<{ key?: string; id?: string }>).detail
+      const key = detail?.key ?? detail?.id
+      const popup = manualPopups.find((item) => item.manualTriggerKey === key || String(item.id) === key)
       if (popup) open(popup)
     }
     const onTriggerClick = (event: MouseEvent) => {
       const target = event.target
       if (!(target instanceof Element)) return
       const trigger = target.closest<HTMLElement>('[data-popup-trigger]')
-      const id = trigger?.dataset.popupTrigger
-      const popup = manualPopups.find((item) => String(item.id) === id)
+      const key = trigger?.dataset.popupTrigger
+      const popup = manualPopups.find((item) => item.manualTriggerKey === key || String(item.id) === key)
       if (popup) {
         event.preventDefault()
         open(popup)
