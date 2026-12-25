@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 
 type Popup = {
   id: string | number
@@ -107,7 +108,9 @@ export function PopupDisplay({ popups }: { popups: Popup[] }) {
   const isExternal = Boolean(safeUrl && (safeUrl.startsWith('https://') || safeUrl.startsWith('http://')))
   const isInternal = Boolean(safeUrl && safeUrl.startsWith('/') && !safeUrl.startsWith('//'))
 
-  return (
+  if (typeof document === 'undefined') return null
+
+  return createPortal(
     <div className="popup-display" role="presentation" onMouseDown={(event) => {
       if (event.target === event.currentTarget) setActive(null)
     }}>
@@ -134,6 +137,7 @@ export function PopupDisplay({ popups }: { popups: Popup[] }) {
           </div>
         </div>
       </section>
-    </div>
+    </div>,
+    document.body,
   )
 }
