@@ -25,10 +25,10 @@ const logoFields = (mobileWidth: number) => [
   {
     name: 'logo',
     type: 'relationship' as const,
-    relationTo: 'site-assets' as const,
+    relationTo: 'media' as const,
     label: 'Файл логотипа',
     admin: {
-      description: 'SVG, PNG, JPEG или WebP. Если файл не выбран, используется текущий логотип сайта.',
+      description: 'Выберите файл из общей медиатеки. Поддерживаются SVG, PNG, JPEG и WebP. Если файл не выбран, используется текущий логотип сайта.',
     },
   },
   dimensionField('width', 'Максимальная ширина на ПК (px)', 150),
