@@ -64,7 +64,7 @@ export default buildConfig({
     translations: {
       ru: {
         general: {
-          creatingNewLabel: 'Создание: {{label}}',
+          creatingNewLabel: 'Новое {{label}}',
         },
       },
     },
