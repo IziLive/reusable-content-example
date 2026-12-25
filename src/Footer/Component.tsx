@@ -5,7 +5,7 @@ import React from 'react'
 import type { Footer, NavigationMenu } from '@/payload-types'
 
 type SiteIdentityData = {
-  footer?: { logo?: { url?: string } | number | null; width?: number | null; height?: number | null }
+  footer?: { logo?: { url?: string } | number | null; width?: number | null; mobileWidth?: number | null; height?: number | null }
 }
 
 import { ThemeSelector } from '@/providers/Theme/ThemeSelector'
@@ -54,6 +54,7 @@ export async function Footer() {
           <Logo
             src={footerLogo?.url || undefined}
             width={identity.footer?.width ?? 150}
+            mobileWidth={identity.footer?.mobileWidth ?? 120}
             height={identity.footer?.height ?? 34}
           />
         </Link>
