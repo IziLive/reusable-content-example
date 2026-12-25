@@ -230,6 +230,52 @@ const ImageText: Block = {
   ],
 }
 
+const ContentButton: Block = {
+  slug: 'contentButton',
+  labels: { singular: 'Кнопка', plural: 'Кнопки' },
+  fields: [
+    { name: 'label', type: 'text', label: 'Текст кнопки', required: true, maxLength: 80 },
+    {
+      name: 'action',
+      type: 'select',
+      label: 'Действие',
+      defaultValue: 'link',
+      required: true,
+      options: [
+        { label: 'Перейти по ссылке', value: 'link' },
+        { label: 'Открыть всплывающее окно', value: 'popup' },
+      ],
+    },
+    {
+      name: 'url',
+      type: 'text',
+      label: 'Адрес ссылки',
+      admin: {
+        condition: (_, siblingData) => siblingData?.action === 'link',
+        description: 'Внутренний путь, например /contacts, или полный внешний адрес.',
+      },
+    },
+    {
+      name: 'popup',
+      type: 'relationship',
+      relationTo: 'popups',
+      label: 'Всплывающее окно',
+      admin: { condition: (_, siblingData) => siblingData?.action === 'popup' },
+      filterOptions: () => ({ status: { equals: 'published' }, enabled: { equals: true } }),
+    },
+    {
+      name: 'appearance',
+      type: 'select',
+      label: 'Оформление',
+      defaultValue: 'primary',
+      options: [
+        { label: 'Основная', value: 'primary' },
+        { label: 'Второстепенная', value: 'secondary' },
+      ],
+    },
+  ],
+}
+
 const HTMLCode: Block = {
   slug: 'htmlCode',
   labels: {
@@ -343,7 +389,7 @@ export const Content: Block = {
             AlignFeature(),
             HeadingFeature({ enabledHeadingSizes: ['h2', 'h3', 'h4'] }),
             BlocksFeature({
-              blocks: [InfoCallout, ImageText, HTMLCode],
+              blocks: [InfoCallout, ImageText, ContentButton, HTMLCode],
             }),
             FixedToolbarFeature(),
             InlineToolbarFeature(),
