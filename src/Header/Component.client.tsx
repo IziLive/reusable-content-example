@@ -14,7 +14,6 @@ type HeaderAppearance = {
   textColor?: string | null
   hoverColor?: string | null
   iconColor?: string | null
-  logoColor?: string | null
   submenuBackgroundColor?: string | null
   submenuBackgroundOpacity?: number | null
   submenuTextColor?: string | null
@@ -71,7 +70,6 @@ const appearanceVariables = (
     [`--site-header-${prefix}-text`]: appearance?.textColor || textFallback,
     [`--site-header-${prefix}-hover`]: appearance?.hoverColor || textFallback,
     [`--site-header-${prefix}-icon`]: appearance?.iconColor || appearance?.textColor || iconFallback,
-    [`--site-header-${prefix}-logo`]: appearance?.logoColor || appearance?.iconColor || appearance?.textColor || iconFallback,
     [`--site-header-${prefix}-submenu-background`]: submenuBackground,
     [`--site-header-${prefix}-submenu-text`]: appearance?.submenuTextColor || appearance?.textColor || textFallback,
   }
@@ -79,7 +77,7 @@ const appearanceVariables = (
 
 export const HeaderClient: React.FC<{
   data: Header
-  logo?: { src?: string; width?: number | null; mobileWidth?: number | null; height?: number | null }
+  logo?: { src?: string; darkSrc?: string; width?: number | null; mobileWidth?: number | null; height?: number | null }
 }> = ({ data, logo }) => {
   const settings = data as HeaderSettings
   const headerRef = useRef<HTMLElement>(null)
@@ -87,8 +85,8 @@ export const HeaderClient: React.FC<{
   const regularAppearance = settings.appearance?.default
   // Scrolling controls visibility only. Theme colors are the fallback only while
   // the user has not configured any Header appearance values.
-  const hasCustomAppearance = Object.values(regularAppearance || {}).some(
-    (value) => value !== null && value !== undefined && value !== '',
+  const hasCustomAppearance = Object.entries(regularAppearance || {}).some(
+    ([key, value]) => key !== 'logoColor' && value !== null && value !== undefined && value !== '',
   )
   const useThemeColors = !hasCustomAppearance
   // One shared appearance configuration is used on regular pages and over every Hero.

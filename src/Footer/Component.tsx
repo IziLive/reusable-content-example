@@ -5,7 +5,13 @@ import React from 'react'
 import type { Footer, NavigationMenu } from '@/payload-types'
 
 type SiteIdentityData = {
-  footer?: { logo?: { url?: string } | number | null; width?: number | null; mobileWidth?: number | null; height?: number | null }
+  footer?: {
+    logo?: { url?: string } | number | null
+    darkLogo?: { url?: string } | number | null
+    width?: number | null
+    mobileWidth?: number | null
+    height?: number | null
+  }
 }
 
 import { ThemeSelector } from '@/providers/Theme/ThemeSelector'
@@ -42,17 +48,21 @@ export async function Footer() {
   const footerLogo = typeof identity.footer?.logo === 'object' && identity.footer.logo
     ? identity.footer.logo
     : null
+  const footerDarkLogo = typeof identity.footer?.darkLogo === 'object' && identity.footer.darkLogo
+    ? identity.footer.darkLogo
+    : null
 
   const menu = typeof footerData.menu === 'object' && footerData.menu ? footerData.menu : null
   const menuItems = menu?.items || []
   const navItems = footerData?.navItems || []
 
   return (
-    <footer className="site-footer mt-auto border-t border-border bg-black dark:bg-card text-white">
+    <footer className="site-footer mt-auto border-t border-border bg-card text-card-foreground">
       <div className="container py-8 gap-8 flex flex-col md:flex-row md:justify-between">
         <Link className="flex items-center" href="/">
           <Logo
             src={footerLogo?.url || undefined}
+            darkSrc={footerDarkLogo?.url || undefined}
             width={identity.footer?.width ?? 150}
             mobileWidth={identity.footer?.mobileWidth ?? 120}
             height={identity.footer?.height ?? 34}
@@ -71,11 +81,11 @@ export async function Footer() {
                   return (
                     <div key={item.id || `${item.label}-${i}`} className="flex flex-col gap-2">
                       {href ? (
-                        <Link href={href} className="text-white hover:underline">
+                        <Link href={href} className="text-card-foreground hover:underline">
                           {item.label}
                         </Link>
                       ) : (
-                        <span className="text-white">{item.label}</span>
+                        <span className="text-card-foreground">{item.label}</span>
                       )}
 
                       {children.length > 0 && (
@@ -87,14 +97,14 @@ export async function Footer() {
                               <Link
                                 key={child.id || `${child.label}-${childIndex}`}
                                 href={childHref}
-                                className="text-sm text-white/80 hover:underline"
+                                className="text-sm text-card-foreground/80 hover:underline"
                               >
                                 {child.label}
                               </Link>
                             ) : (
                               <span
                                 key={child.id || `${child.label}-${childIndex}`}
-                                className="text-sm text-white/80"
+                                className="text-sm text-card-foreground/80"
                               >
                                 {child.label}
                               </span>
@@ -106,7 +116,7 @@ export async function Footer() {
                   )
                 })
               : navItems.map(({ link }, i) => (
-                  <CMSLink className="text-white" key={i} {...link} />
+                  <CMSLink className="text-card-foreground" key={i} {...link} />
                 ))}
           </nav>
         </div>

@@ -26,9 +26,18 @@ const logoFields = (mobileWidth: number) => [
     name: 'logo',
     type: 'upload' as const,
     relationTo: 'media' as const,
-    label: 'Логотип',
+    label: 'Логотип для светлой темы',
     admin: {
-      description: 'Выберите или замените логотип в общей медиатеке.',
+      description: 'Основной логотип для светлой темы. Используется также, если вариант для тёмной темы не выбран.',
+    },
+  },
+  {
+    name: 'darkLogo',
+    type: 'upload' as const,
+    relationTo: 'media' as const,
+    label: 'Логотип для тёмной темы',
+    admin: {
+      description: 'Необязательный вариант для тёмной темы. Если не выбран, используется логотип светлой темы.',
     },
   },
   dimensionField('width', 'Максимальная ширина на ПК (px)', 150),
@@ -45,7 +54,7 @@ export const SiteIdentity: GlobalConfig = {
   },
   admin: {
     group: 'Settings',
-    description: 'Логотипы сайта и фавикон.',
+    description: 'Логотипы сайта для светлой и тёмной тем, а также фавикон.',
   },
   fields: [
     {
