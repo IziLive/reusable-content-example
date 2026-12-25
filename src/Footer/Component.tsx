@@ -16,28 +16,11 @@ type SiteIdentityData = {
 
 import { ThemeSelector } from '@/providers/Theme/ThemeSelector'
 import { CMSLink } from '@/components/Link'
+import { MenuItemLink } from '@/components/MenuItemLink'
 import { Logo } from '@/components/Logo/Logo'
 import { CookieSettingsLink } from '@/components/CookieConsent'
 
 type MenuItem = NonNullable<NavigationMenu['items']>[number]
-
-const getMenuItemHref = (item: MenuItem): string | null => {
-  if (item.linkType === 'custom') {
-    return item.url || null
-  }
-
-  if (item.linkType !== 'reference' || !item.reference) {
-    return null
-  }
-
-  const { relationTo, value } = item.reference
-
-  if (typeof value !== 'object' || value === null) {
-    return null
-  }
-
-  return relationTo === 'categories' ? `/category/${value.slug}` : `/${value.slug}`
-}
 
 export async function Footer() {
   const [footerData, identity] = await Promise.all([
@@ -75,39 +58,22 @@ export async function Footer() {
           <nav aria-label="Footer navigation" className="flex flex-col md:flex-row gap-4">
             {menuItems.length > 0
               ? menuItems.map((item, i) => {
-                  const href = getMenuItemHref(item)
                   const children = item.children || []
 
                   return (
                     <div key={item.id || `${item.label}-${i}`} className="flex flex-col gap-2">
-                      {href ? (
-                        <Link href={href} className="text-card-foreground hover:underline">
-                          {item.label}
-                        </Link>
-                      ) : (
-                        <span className="text-card-foreground">{item.label}</span>
-                      )}
+                      <MenuItemLink item={item} className="text-card-foreground hover:underline" />
 
                       {children.length > 0 && (
                         <div className="flex flex-col gap-2">
                           {children.map((child, childIndex) => {
-                            const childHref = getMenuItemHref(child)
 
-                            return childHref ? (
-                              <Link
+                            return (
+                              <MenuItemLink
                                 key={child.id || `${child.label}-${childIndex}`}
-                                href={childHref}
-                                className="text-sm text-card-foreground/80 hover:underline"
-                              >
-                                {child.label}
-                              </Link>
-                            ) : (
-                              <span
-                                key={child.id || `${child.label}-${childIndex}`}
-                                className="text-sm text-card-foreground/80"
-                              >
-                                {child.label}
-                              </span>
+                                item={child}
+                                className="text-left text-sm text-card-foreground/80 hover:underline"
+                              />
                             )
                           })}
                         </div>

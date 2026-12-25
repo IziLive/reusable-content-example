@@ -7,29 +7,8 @@ import { usePathname } from 'next/navigation'
 
 import type { Header as HeaderType, NavigationMenu } from '@/payload-types'
 import { CMSLink } from '@/components/Link'
+import { MenuItemLink } from '@/components/MenuItemLink'
 import { ThemeToggle } from '@/providers/Theme/ThemeToggle'
-import { isLegacyAdminHref } from '@/utilities/isLegacyAdminHref'
-
-type MenuItem = NonNullable<NavigationMenu['items']>[number]
-
-const getMenuItemHref = (item: MenuItem): string | null => {
-  if (item.linkType === 'custom') {
-    return item.url && !isLegacyAdminHref(item.url) ? item.url : null
-  }
-
-  if (item.linkType !== 'reference' || !item.reference) {
-    return null
-  }
-
-  const { relationTo, value } = item.reference
-
-  if (typeof value !== 'object' || value === null) {
-    return null
-  }
-
-  const href = relationTo === 'categories' ? `/category/${value.slug}` : `/${value.slug}`
-  return isLegacyAdminHref(href) ? null : href
-}
 
 export const HeaderNav: React.FC<{ data: HeaderType; alignment?: 'left' | 'center' | 'right' }> = ({ data, alignment = 'left' }) => {
   const menu = typeof data.menu === 'object' && data.menu ? data.menu : null
@@ -63,7 +42,6 @@ export const HeaderNav: React.FC<{ data: HeaderType; alignment?: 'left' | 'cente
         <div className={`flex min-w-0 items-center gap-6 pr-8 ${desktopMenuAlignment}`}>
           {menuItems.length > 0
             ? menuItems.map((item, i) => {
-                const href = getMenuItemHref(item)
                 const children = item.children || []
                 const key = item.id || `${item.label}-${i}`
 
@@ -73,34 +51,18 @@ export const HeaderNav: React.FC<{ data: HeaderType; alignment?: 'left' | 'cente
                     className="group relative shrink-0"
                     onMouseEnter={() => setDesktopSubmenusDismissed(false)}
                   >
-                    {href ? (
-                      <Link href={href} className="text-primary hover:underline" onClick={() => setDesktopSubmenusDismissed(true)}>
-                        {item.label}
-                      </Link>
-                    ) : (
-                      <span className="text-primary">{item.label}</span>
-                    )}
+                    <MenuItemLink item={item} className="text-primary hover:underline" />
 
                     {children.length > 0 && (
                       <div className={`site-header__submenu absolute left-0 top-full z-50 max-w-[calc(100vw_-_2rem)] flex-col ${desktopSubmenusDismissed ? 'hidden' : 'hidden group-hover:flex group-focus-within:flex'}`}>
                         {children.map((child, childIndex) => {
-                          const childHref = getMenuItemHref(child)
 
-                          return childHref ? (
-                            <Link
+                          return (
+                            <MenuItemLink
                               key={child.id || `${child.label}-${childIndex}`}
-                              href={childHref}
+                              item={child}
                               className="site-header__submenu-link text-primary hover:underline"
-                            >
-                              {child.label}
-                            </Link>
-                          ) : (
-                            <span
-                              key={child.id || `${child.label}-${childIndex}`}
-                              className="site-header__submenu-link text-primary"
-                            >
-                              {child.label}
-                            </span>
+                            />
                           )
                         })}
                       </div>
@@ -139,25 +101,13 @@ export const HeaderNav: React.FC<{ data: HeaderType; alignment?: 'left' | 'cente
             {menuItems.length > 0
               ? menuItems.map((item, i) => {
                   const key = item.id || `${item.label}-${i}`
-                  const href = getMenuItemHref(item)
                   const children = item.children || []
                   const expanded = expandedItems.includes(key)
 
                   return (
                     <div key={key} className="border-b border-border last:border-b-0">
                       <div className="flex items-center gap-2">
-                        {href ? (
-                          <Link
-                            href={href}
-                            className="min-w-0 flex-1 px-3 py-3 text-primary hover:underline active:underline focus-visible:underline"
-                          >
-                            {item.label}
-                          </Link>
-                        ) : (
-                          <span className="min-w-0 flex-1 px-3 py-3 text-primary">
-                            {item.label}
-                          </span>
-                        )}
+                        <MenuItemLink item={item} className="min-w-0 flex-1 px-3 py-3 text-left text-primary hover:underline active:underline focus-visible:underline" />
                         {children.length > 0 && (
                           <button
                             type="button"
@@ -176,23 +126,13 @@ export const HeaderNav: React.FC<{ data: HeaderType; alignment?: 'left' | 'cente
                       {children.length > 0 && expanded && (
                         <div className="flex flex-col pb-2">
                           {children.map((child, childIndex) => {
-                            const childHref = getMenuItemHref(child)
 
-                            return childHref ? (
-                              <Link
+                            return (
+                              <MenuItemLink
                                 key={child.id || `${child.label}-${childIndex}`}
-                                href={childHref}
-                                className="px-3 py-2 text-sm text-primary hover:underline"
-                              >
-                                {child.label}
-                              </Link>
-                            ) : (
-                              <span
-                                key={child.id || `${child.label}-${childIndex}`}
-                                className="px-3 py-2 text-sm text-primary"
-                              >
-                                {child.label}
-                              </span>
+                                item={child}
+                                className="px-3 py-2 text-left text-sm text-primary hover:underline"
+                              />
                             )
                           })}
                         </div>

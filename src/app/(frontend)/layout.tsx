@@ -8,6 +8,8 @@ import React from 'react'
 import { Footer } from '@/Footer/Component'
 import { BackToTop } from '@/components/BackToTop'
 import { CookieConsent } from '@/components/CookieConsent'
+import { Popups } from '@/components/Popups'
+import '@/components/Popups/styles.css'
 import '@/components/CookieConsent/styles.css'
 import { Header } from '@/Header/Component'
 import { Providers } from '@/providers'
@@ -30,7 +32,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html className={cn(GeistSans.variable, GeistMono.variable)} lang="ru" suppressHydrationWarning>
       <head>
-        <InitTheme />
         {favicon?.url ? (
           <link href={favicon.url} rel="icon" type={favicon.mimeType || undefined} />
         ) : (
@@ -41,12 +42,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         )}
       </head>
       <body>
+        <InitTheme />
         <Providers>
           <Header />
           {children}
           <Footer />
           <BackToTop />
           <CookieConsent />
+          <Popups />
         </Providers>
       </body>
     </html>

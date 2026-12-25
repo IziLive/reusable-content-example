@@ -5,11 +5,13 @@ import { migrations } from './migrations'
 
 import path from 'path'
 import { buildConfig, type CollectionConfig, type PayloadRequest } from 'payload'
+import { ru } from 'payload/i18n/ru'
 import { fileURLToPath } from 'url'
 
 import { Categories } from './collections/Categories'
 import { Comments } from './collections/Comments'
 import { Polls } from './collections/Polls'
+import { Popups } from './collections/Popups'
 import { Quizzes } from './collections/Quizzes'
 import { Media } from './collections/Media'
 import { WatermarkAssets } from './collections/WatermarkAssets'
@@ -56,6 +58,17 @@ export default buildConfig({
   routes: {
     admin: adminPath,
   },
+  i18n: {
+    fallbackLanguage: 'ru',
+    supportedLanguages: { ru },
+    translations: {
+      ru: {
+        general: {
+          creatingNewLabel: 'Новое {{label}}',
+        },
+      },
+    },
+  },
   admin: {
     components: {
       beforeLogin: ['@/components/BeforeLogin'],
@@ -78,7 +91,7 @@ export default buildConfig({
     url: process.env.DATABASE_URI || '',
     prodMigrations: migrations,
   }),
-  collections: [Pages as CollectionConfig, Comments, Polls, Quizzes, Media, WatermarkAssets, Folders, Categories, NavigationMenus, Users, Templates],
+  collections: [Pages as CollectionConfig, Comments, Polls, Popups, Quizzes, Media, WatermarkAssets, Folders, Categories, NavigationMenus, Users, Templates],
   cors: [getServerSideURL()].filter(Boolean),
   globals: [Header, Footer, MediaSettings, ContentProtection, SiteIdentity],
   plugins: [

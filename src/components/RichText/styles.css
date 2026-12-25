@@ -1,0 +1,25 @@
+.payload-content-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.7rem 1.25rem;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition: opacity 150ms ease, background-color 150ms ease;
+}
+.payload-content-button:hover { opacity: 0.88; }
+.payload-content-button--primary {
+  color: var(--theme-bg, #fff);
+  background: var(--theme-text, #171717);
+}
+.payload-content-button--secondary {
+  color: var(--theme-text, #171717);
+  background: transparent;
+  border-color: currentColor;
+}
