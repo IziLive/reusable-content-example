@@ -33,7 +33,7 @@ const getMenuItemHref = (item: MenuItem): string | null => {
   return isLegacyAdminHref(href) ? null : href
 }
 
-const MenuItemLink: React.FC<{ item: MenuItem; className: string }> = ({ item, className }) => {
+export const MenuItemLink: React.FC<{ item: MenuItem; className: string }> = ({ item, className }) => {
   const popup = (item as PopupMenuItem).popup
   const popupId = typeof popup === 'object' && popup ? popup.id : popup
   if (item.linkType === 'popup' && popupId != null) {
