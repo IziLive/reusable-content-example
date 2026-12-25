@@ -53,7 +53,7 @@ function matchesConditions(popup: Popup) {
   }
 
   if (popup.pageMode === 'include' || popup.pageMode === 'exclude') {
-    const currentPath = window.location.pathname.replace(/\\/+$/, '') || '/'
+    const currentPath = window.location.pathname.replace(/\/+$/, '') || '/'
     const selectedSlugs = (popup.pages || [])
       .map((page) => typeof page === 'object' && page ? page.slug : null)
       .filter((slug): slug is string => Boolean(slug))
