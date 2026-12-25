@@ -5,7 +5,7 @@ import React from 'react'
 import type { Footer, NavigationMenu } from '@/payload-types'
 
 type SiteIdentityData = {
-  footer?: { logo?: { url?: string } | number | null; width?: number | null; mobileWidth?: number | null; height?: number | null }
+  footer?: { logo?: { url?: string } | number | null; mediaLogo?: { url?: string } | number | null; width?: number | null; mobileWidth?: number | null; height?: number | null }
 }
 
 import { ThemeSelector } from '@/providers/Theme/ThemeSelector'
@@ -39,8 +39,9 @@ export async function Footer() {
     getCachedGlobal('site-identity', 1)() as Promise<SiteIdentityData>,
   ])
 
-  const footerLogo = typeof identity.footer?.logo === 'object' && identity.footer.logo
-    ? identity.footer.logo
+  const selectedFooterLogo = identity.footer?.mediaLogo ?? identity.footer?.logo
+  const footerLogo = typeof selectedFooterLogo === 'object' && selectedFooterLogo
+    ? selectedFooterLogo
     : null
 
   const menu = typeof footerData.menu === 'object' && footerData.menu ? footerData.menu : null
