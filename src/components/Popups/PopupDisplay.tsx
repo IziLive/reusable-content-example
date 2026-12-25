@@ -16,8 +16,10 @@ type Popup = {
   id: string | number
   heading?: string | null
   message?: string | null
-  trigger?: 'load' | 'delay' | 'exitIntent' | 'manual' | null
+  trigger?: 'load' | 'delay' | 'exitIntent' | 'scroll' | 'idle' | 'manual' | null
   delaySeconds?: number | null
+  scrollPercent?: number | null
+  idleSeconds?: number | null
   frequency?: 'always' | 'session' | 'daily' | null
   buttonLabel?: string | null
   buttonUrl?: string | null
@@ -124,12 +126,33 @@ export function PopupDisplay({ popups }: { popups: Popup[] }) {
     const loadPopup = eligiblePopups.find((popup) => popup.trigger === 'load')
     const delayedPopup = eligiblePopups.find((popup) => popup.trigger === 'delay')
     const exitPopup = eligiblePopups.find((popup) => popup.trigger === 'exitIntent')
+    const scrollPopup = eligiblePopups.find((popup) => popup.trigger === 'scroll')
+    const idlePopup = eligiblePopups.find((popup) => popup.trigger === 'idle')
     const manualPopups = eligiblePopups.filter((popup) => popup.trigger === 'manual')
     const timers: number[] = []
+    let idleTimer: number | undefined
 
     if (loadPopup) timers.push(window.setTimeout(() => open(loadPopup), 300))
     if (delayedPopup) {
       timers.push(window.setTimeout(() => open(delayedPopup), Math.max(1, delayedPopup.delaySeconds || 5) * 1000))
+    }
+
+    const getScrollProgress = () => {
+      const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight
+      if (scrollableHeight <= 0) return 0
+      return Math.min(100, Math.max(0, (window.scrollY / scrollableHeight) * 100))
+    }
+    const onScroll = () => {
+      if (!scrollPopup || getScrollProgress() < Math.min(100, Math.max(1, scrollPopup.scrollPercent ?? 50))) return
+      open(scrollPopup)
+    }
+    const resetIdleTimer = () => {
+      if (!idlePopup || opened) return
+      if (idleTimer !== undefined) window.clearTimeout(idleTimer)
+      idleTimer = window.setTimeout(
+        () => open(idlePopup),
+        Math.min(3600, Math.max(1, idlePopup.idleSeconds ?? 30)) * 1000,
+      )
     }
 
     const onMouseLeave = (event: MouseEvent) => {
@@ -154,11 +177,20 @@ export function PopupDisplay({ popups }: { popups: Popup[] }) {
       }
     }
 
+    const activityEvents: Array<keyof WindowEventMap> = ['pointerdown', 'pointermove', 'keydown', 'scroll', 'touchstart']
+    if (scrollPopup) window.addEventListener('scroll', onScroll, { passive: true })
+    if (idlePopup) {
+      resetIdleTimer()
+      activityEvents.forEach((eventName) => window.addEventListener(eventName, resetIdleTimer, { passive: true }))
+    }
     document.addEventListener('mouseout', onMouseLeave)
     document.addEventListener('click', onTriggerClick)
     window.addEventListener(EVENT_NAME, onManual)
     return () => {
       timers.forEach((timer) => window.clearTimeout(timer))
+      if (idleTimer !== undefined) window.clearTimeout(idleTimer)
+      if (scrollPopup) window.removeEventListener('scroll', onScroll)
+      if (idlePopup) activityEvents.forEach((eventName) => window.removeEventListener(eventName, resetIdleTimer))
       document.removeEventListener('mouseout', onMouseLeave)
       document.removeEventListener('click', onTriggerClick)
       window.removeEventListener(EVENT_NAME, onManual)
