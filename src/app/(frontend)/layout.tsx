@@ -6,6 +6,7 @@ import { GeistSans } from 'geist/font/sans'
 import React from 'react'
 
 import { Footer } from '@/Footer/Component'
+import { BackToTop } from '@/components/BackToTop'
 import { CookieConsent } from '@/components/CookieConsent'
 import '@/components/CookieConsent/styles.css'
 import { Header } from '@/Header/Component'
@@ -44,6 +45,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <Header />
           {children}
           <Footer />
+          <BackToTop />
           <CookieConsent />
         </Providers>
       </body>
