@@ -119,7 +119,7 @@ export function PopupDisplay({ popups }: { popups: Popup[] }) {
         aria-modal="true"
         aria-labelledby="popup-display-title"
       >
-        <button type="button" className="popup-display__x" aria-label="Закрыть" onClick={() => setActive(null)}>×</button>
+        <button type="button" className="popup-display__x" aria-label="Закрыть" onClick={() => setActive(null)}><span className="popup-display__x-icon">×</span></button>
         {image?.url && <img className="popup-display__image" src={image.url} alt={image.alt || ''} />}
         <div className="popup-display__content">
           <h2 id="popup-display-title">{active.heading}</h2>
