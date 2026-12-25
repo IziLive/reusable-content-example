@@ -91,18 +91,19 @@
   .popup-display__dialog--image-left,
   .popup-display__dialog--image-right {
     width: 100%;
-    min-height: 66vh;
-    min-height: 66dvh;
-    max-height: 90vh;
-    max-height: 90dvh;
+    min-height: 0;
+    max-height: calc(100vh - 1.5rem);
+    max-height: calc(100dvh - 1.5rem);
   }
   .popup-display__dialog--image-left,
   .popup-display__dialog--image-right { flex-direction: column; }
   .popup-display__dialog--image-left .popup-display__image,
-  .popup-display__dialog--image-right .popup-display__image {
+  .popup-display__dialog--image-right .popup-display__image,
+  .popup-display__dialog--image-top .popup-display__image {
     order: 0;
     width: 100%;
-    max-height: 11rem;
+    height: auto;
+    max-height: 30dvh;
     flex: 0 0 auto;
   }
   .popup-display__content {
