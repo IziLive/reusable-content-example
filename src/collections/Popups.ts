@@ -9,7 +9,7 @@ export const Popups: CollectionConfig = {
     useAsTitle: 'title',
     group: 'Контент',
     defaultColumns: ['title', 'status', 'trigger', 'updatedAt'],
-    description: 'Управление всплывающими окнами сайта. На первом этапе доступны показ при загрузке, с задержкой и при намерении уйти со страницы.',
+    description: 'Управление всплывающими окнами сайта.',
   },
   access: {
     create: authenticated,
@@ -44,6 +44,18 @@ export const Popups: CollectionConfig = {
       },
     },
     {
+      name: 'imageWidth',
+      type: 'number',
+      label: 'Ширина изображения (%)',
+      defaultValue: 40,
+      min: 20,
+      max: 80,
+      admin: {
+        condition: (_, siblingData) => Boolean(siblingData?.image) && ['left', 'right'].includes(siblingData?.imagePosition),
+        description: 'Ширина текста автоматически занимает оставшуюся часть. На мобильных не применяется.',
+      },
+    },
+    {
       name: 'trigger', type: 'select', label: 'Когда показывать', required: true, defaultValue: 'delay',
       options: [
         { label: 'При загрузке страницы', value: 'load' },
@@ -64,8 +76,58 @@ export const Popups: CollectionConfig = {
         { label: 'Один раз в сутки', value: 'daily' },
       ],
     },
-    { name: 'buttonLabel', type: 'text', label: 'Текст кнопки', maxLength: 60 },
-    { name: 'buttonUrl', type: 'text', label: 'Адрес перехода', admin: { description: 'Внутренний путь (например, /contacts) или полный внешний URL. Оставьте пустым, если кнопка не нужна.' } },
+    {
+      name: 'buttons',
+      type: 'array',
+      label: 'Кнопки и действия',
+      minRows: 0,
+      maxRows: 5,
+      labels: { singular: 'Кнопка', plural: 'Кнопки' },
+      fields: [
+        { name: 'label', type: 'text', label: 'Текст кнопки', required: true, maxLength: 60 },
+        {
+          name: 'action',
+          type: 'select',
+          label: 'Действие',
+          required: true,
+          defaultValue: 'link',
+          options: [
+            { label: 'Перейти по ссылке', value: 'link' },
+            { label: 'Закрыть окно', value: 'close' },
+            { label: 'Открыть другое окно', value: 'openPopup' },
+          ],
+        },
+        {
+          name: 'url',
+          type: 'text',
+          label: 'Адрес перехода',
+          admin: {
+            condition: (_, siblingData) => siblingData?.action === 'link',
+            description: 'Внутренний путь (например, /contacts) или полный внешний URL.',
+          },
+        },
+        {
+          name: 'targetPopup',
+          type: 'relationship',
+          relationTo: 'popups',
+          label: 'Какое окно открыть',
+          admin: { condition: (_, siblingData) => siblingData?.action === 'openPopup' },
+        },
+        {
+          name: 'appearance',
+          type: 'select',
+          label: 'Вид кнопки',
+          defaultValue: 'primary',
+          options: [
+            { label: 'Основная', value: 'primary' },
+            { label: 'Второстепенная', value: 'secondary' },
+          ],
+        },
+      ],
+    },
+    // Скрытые legacy-поля сохраняют совместимость со старыми записями.
+    { name: 'buttonLabel', type: 'text', admin: { hidden: true } },
+    { name: 'buttonUrl', type: 'text', admin: { hidden: true } },
   ],
   timestamps: true,
 }
