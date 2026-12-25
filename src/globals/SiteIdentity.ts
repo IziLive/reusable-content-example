@@ -24,7 +24,7 @@ const dimensionField = (name: string, label: string, defaultValue: number) => ({
 const logoFields = (mobileWidth: number) => [
   {
     name: 'logo',
-    type: 'relationship' as const,
+    type: 'upload' as const,
     relationTo: 'media' as const,
     label: 'Логотип',
     admin: {
@@ -62,7 +62,7 @@ export const SiteIdentity: GlobalConfig = {
     },
     {
       name: 'favicon',
-      type: 'relationship',
+      type: 'upload',
       relationTo: 'media',
       label: 'Фавикон',
       admin: {
