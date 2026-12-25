@@ -48,6 +48,10 @@
   text-align: center;
   cursor: pointer;
 }
+.popup-display__x-icon {
+  display: block;
+  transform: translateY(1px);
+}
 .popup-display__image {
   display: block;
   width: 100%;
