@@ -54,7 +54,35 @@ html[data-theme='light'] .payload-richtext blockquote {
 }
 
 .payload-richtext .lexical-table {
-  width: max-content;
+  width: 100%;
+  min-width: 0;
+  table-layout: auto;
+}
+
+/* Let normal text wrap inside cells without forcing the table wider.
+   Only unbroken strings (for example long URLs or identifiers) may break. */
+.payload-richtext .lexical-table th,
+.payload-richtext .lexical-table td {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: normal;
+  vertical-align: top;
+}
+
+.payload-richtext .lexical-table th p,
+.payload-richtext .lexical-table td p {
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+
+/* On phones, preserve a readable minimum table width and scroll the table
+   container instead of squeezing each column into a narrow strip. */
+@media (max-width: 40rem) {
+  .payload-richtext .lexical-table {
+    width: 100%;
+    min-width: 36rem;
+  }
 }
 
 .payload-richtext table {
