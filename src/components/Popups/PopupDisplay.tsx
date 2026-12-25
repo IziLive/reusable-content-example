@@ -3,6 +3,15 @@
 import React, { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 
+type PopupButton = {
+  id?: string | null
+  label?: string | null
+  action?: 'link' | 'close' | 'openPopup' | null
+  url?: string | null
+  targetPopup?: string | number | { id?: string | number } | null
+  appearance?: 'primary' | 'secondary' | null
+}
+
 type Popup = {
   id: string | number
   heading?: string | null
@@ -12,8 +21,10 @@ type Popup = {
   frequency?: 'always' | 'session' | 'daily' | null
   buttonLabel?: string | null
   buttonUrl?: string | null
+  buttons?: PopupButton[] | null
   image?: { url?: string | null; alt?: string | null } | number | null
   imagePosition?: 'top' | 'left' | 'right' | null
+  imageWidth?: number | null
 }
 
 const EVENT_NAME = 'izilive:open-popup'
@@ -41,6 +52,11 @@ function rememberShown(popup: Popup) {
   } catch {
     // Storage can be unavailable in private browsing; the popup still works for this visit.
   }
+}
+
+function getRelationId(value: PopupButton['targetPopup']) {
+  if (typeof value === 'string' || typeof value === 'number') return String(value)
+  return value?.id == null ? null : String(value.id)
 }
 
 export function PopupDisplay({ popups }: { popups: Popup[] }) {
@@ -103,11 +119,27 @@ export function PopupDisplay({ popups }: { popups: Popup[] }) {
   if (!active) return null
 
   const image = typeof active.image === 'object' && active.image ? active.image : null
-  const safeUrl = active.buttonUrl?.trim()
-  const isExternal = Boolean(safeUrl && (safeUrl.startsWith('https://') || safeUrl.startsWith('http://')))
-  const isInternal = Boolean(safeUrl && safeUrl.startsWith('/') && !safeUrl.startsWith('//'))
+  const imageWidth = Math.min(80, Math.max(20, active.imageWidth ?? 40))
+  const isSideImage = active.imagePosition === 'left' || active.imagePosition === 'right'
+  const buttons = active.buttons?.length
+    ? active.buttons
+    : active.buttonLabel
+      ? [{ label: active.buttonLabel, action: 'link' as const, url: active.buttonUrl, appearance: 'primary' as const }]
+      : []
 
   if (typeof document === 'undefined') return null
+
+  const handleButton = (button: PopupButton) => {
+    if (button.action === 'close') {
+      setActive(null)
+      return
+    }
+    if (button.action === 'openPopup') {
+      const targetId = getRelationId(button.targetPopup)
+      const target = popups.find((popup) => String(popup.id) === targetId)
+      if (target) setActive(target)
+    }
+  }
 
   return createPortal(
     <div className="popup-display" role="presentation" onMouseDown={(event) => {
@@ -120,15 +152,51 @@ export function PopupDisplay({ popups }: { popups: Popup[] }) {
         aria-labelledby="popup-display-title"
       >
         <button type="button" className="popup-display__x" aria-label="Закрыть" onClick={() => setActive(null)}><span className="popup-display__x-icon">×</span></button>
-        {image?.url && <img className="popup-display__image" src={image.url} alt={image.alt || ''} />}
-        <div className="popup-display__content">
+        {image?.url && (
+          <img
+            className="popup-display__image"
+            src={image.url}
+            alt={image.alt || ''}
+            style={isSideImage ? { '--popup-image-width': `${imageWidth}%` } as React.CSSProperties : undefined}
+          />
+        )}
+        <div
+          className="popup-display__content"
+          style={image?.url && isSideImage ? { '--popup-image-width': `${imageWidth}%` } as React.CSSProperties : undefined}
+        >
           <h2 id="popup-display-title">{active.heading}</h2>
           {active.message && <p>{active.message}</p>}
-          {safeUrl && (isExternal || isInternal) && active.buttonLabel && (
+          {buttons.length > 0 && (
             <div className="popup-display__actions">
-              <a className="popup-display__primary" href={safeUrl} {...(isExternal ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
-                {active.buttonLabel}
-              </a>
+              {buttons.map((button, index) => {
+                const label = button.label?.trim()
+                if (!label) return null
+                const url = button.url?.trim()
+                const validLink = Boolean(url && (
+                  (url.startsWith('http://') || url.startsWith('https://')) ||
+                  (url.startsWith('/') && !url.startsWith('//'))
+                ))
+                const className = `popup-display__button popup-display__button--${button.appearance === 'secondary' ? 'secondary' : 'primary'}`
+
+                if (button.action === 'link' && validLink && url) {
+                  const external = url.startsWith('http://') || url.startsWith('https://')
+                  return (
+                    <a key={button.id || index} className={className} href={url} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+                      {label}
+                    </a>
+                  )
+                }
+
+                if (button.action === 'close' || button.action === 'openPopup') {
+                  return (
+                    <button key={button.id || index} type="button" className={className} onClick={() => handleButton(button)}>
+                      {label}
+                    </button>
+                  )
+                }
+
+                return null
+              })}
             </div>
           )}
         </div>
