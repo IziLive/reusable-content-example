@@ -137,7 +137,19 @@ export const Popups: CollectionConfig = {
         { label: 'При намерении уйти (только ПК)', value: 'exitIntent' },
         { label: 'После прокрутки страницы', value: 'scroll' },
         { label: 'После бездействия', value: 'idle' },
+        { label: 'Ручной запуск', value: 'manual' },
       ],
+    },
+    {
+      name: 'manualTriggerKey',
+      type: 'text',
+      label: 'Идентификатор триггера',
+      required: true,
+      maxLength: 80,
+      admin: {
+        condition: (_, siblingData) => siblingData?.trigger === 'manual',
+        description: 'Уникальное значение для запуска окна через data-popup-trigger. Например: subscribe или special-offer.',
+      },
     },
     {
       name: 'delaySeconds', type: 'number', label: 'Задержка показа (секунды)', min: 1, max: 3600, defaultValue: 5,
