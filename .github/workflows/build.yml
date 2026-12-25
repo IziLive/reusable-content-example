@@ -22,8 +22,9 @@ jobs:
     runs-on: ubuntu-latest
     env:
       NEXT_PUBLIC_SERVER_URL: https://nonventra.space
-      # CI-only value to satisfy Payload's path validation during the build.
+      # CI-only values required to validate Payload during the production build.
       PAYLOAD_ADMIN_PATH: ci-only-build-validation-path-2026
+      PAYLOAD_SECRET: ci-only-build-validation-secret-not-for-production
       # Temporary writable storage root for the CI production build.
       MEDIA_STORAGE_ROOT: /tmp/payload-media-storage
     steps:
