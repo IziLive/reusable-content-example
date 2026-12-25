@@ -25,6 +25,7 @@ type Popup = {
   image?: { url?: string | null; alt?: string | null } | number | null
   imagePosition?: 'top' | 'left' | 'right' | null
   imageWidth?: number | null
+  imageHeight?: number | null
 }
 
 const EVENT_NAME = 'izilive:open-popup'
@@ -120,6 +121,7 @@ export function PopupDisplay({ popups }: { popups: Popup[] }) {
 
   const image = typeof active.image === 'object' && active.image ? active.image : null
   const imageWidth = Math.min(80, Math.max(20, active.imageWidth ?? 40))
+  const imageHeight = Math.min(80, Math.max(20, active.imageHeight ?? 40))
   const isSideImage = active.imagePosition === 'left' || active.imagePosition === 'right'
   const buttons = active.buttons?.length
     ? active.buttons
@@ -157,7 +159,7 @@ export function PopupDisplay({ popups }: { popups: Popup[] }) {
             className="popup-display__image"
             src={image.url}
             alt={image.alt || ''}
-            style={isSideImage ? { '--popup-image-width': `${imageWidth}%` } as React.CSSProperties : undefined}
+            style={isSideImage ? { '--popup-image-width': `${imageWidth}%` } as React.CSSProperties : active.imagePosition === 'top' ? { '--popup-image-height': `${imageHeight}%` } as React.CSSProperties : undefined}
           />
         )}
         <div
