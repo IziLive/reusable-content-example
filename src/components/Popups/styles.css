@@ -58,6 +58,11 @@
   max-height: 13rem;
   object-fit: cover;
 }
+.popup-display__dialog--image-top .popup-display__image {
+  height: var(--popup-image-height, 40vh);
+  max-height: 60vh;
+  flex: 0 0 auto;
+}
 .popup-display__dialog--image-left .popup-display__image,
 .popup-display__dialog--image-right .popup-display__image {
   width: var(--popup-image-width, 40%);
