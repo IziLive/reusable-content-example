@@ -5,6 +5,7 @@ import { migrations } from './migrations'
 
 import path from 'path'
 import { buildConfig, type CollectionConfig, type PayloadRequest } from 'payload'
+import { ru } from 'payload/i18n/ru'
 import { fileURLToPath } from 'url'
 
 import { Categories } from './collections/Categories'
@@ -56,6 +57,10 @@ if (
 export default buildConfig({
   routes: {
     admin: adminPath,
+  },
+  i18n: {
+    fallbackLanguage: 'ru',
+    supportedLanguages: { ru },
   },
   admin: {
     components: {
