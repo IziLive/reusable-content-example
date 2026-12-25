@@ -49,7 +49,8 @@ const createSectionFields = (): Field[] => [
       value: Parameters<NonNullable<Extract<Field, { type: 'text' }>['validate']>>[0],
       options: Parameters<NonNullable<Extract<Field, { type: 'text' }>['validate']>>[1],
     ) => {
-      if (options.siblingData?.type === 'faq') return true
+      const siblingData = options.siblingData as { type?: string | null } | undefined
+      if (siblingData?.type === 'faq') return true
       return typeof value === 'string' && value.trim().length > 0
         ? true
         : 'Укажите идентификатор ссылки.'
