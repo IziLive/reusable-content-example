@@ -38,8 +38,8 @@ export default function ContentButton({ fields }: Props) {
   }
 
   const url = typeof fields.url === 'string' ? fields.url.trim() : ''
-  if (!url || (!url.startsWith('/') && !/^https?:\\/\\//i.test(url)) || url.startsWith('//')) return null
-  const external = /^https?:\\/\\//i.test(url)
+  const external = url.startsWith('http://') || url.startsWith('https://')
+  if (!url || (!url.startsWith('/') && !external) || url.startsWith('//')) return null
 
   return (
     <span className="my-4 block">
