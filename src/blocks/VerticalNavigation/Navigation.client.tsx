@@ -31,9 +31,6 @@ const readHash = () => {
   }
 }
 
-const getFaqAnswerId = (id: string) =>
-  `vertical-navigation-answer-${id.replace(/[^a-zA-Z0-9_-]/g, '-')}`
-
 export const VerticalNavigationClient: React.FC<VerticalNavigationClientProps> = ({
   items,
   defaultActive,
@@ -41,6 +38,7 @@ export const VerticalNavigationClient: React.FC<VerticalNavigationClientProps> =
 }) => {
   const allItems = useMemo(() => flattenItems(items), [items])
   const linkItems = allItems.filter((item) => item.type === 'link')
+  const faqItems = allItems.filter((item) => item.type === 'faq')
   const firstAnchor = linkItems[0]?.anchor ?? ''
   const initialAnchor = linkItems.some((item) => item.anchor === defaultActive)
     ? defaultActive || firstAnchor
@@ -112,76 +110,46 @@ export const VerticalNavigationClient: React.FC<VerticalNavigationClientProps> =
   }
 
   const renderItems = (entries: VerticalNavigationEntry[], depth = 0): React.ReactNode => {
-    if (!entries.length) return null
+    const linkEntries = entries.filter((item) => item.type === 'link')
+    if (!linkEntries.length) return null
 
     return (
       <ul className={depth > 0 ? 'mt-1 space-y-1 border-l pl-3' : 'space-y-1'}>
-        {entries.map((item) => {
-          const isFaq = item.type === 'faq'
-          const isActive = !isFaq && item.anchor === activeAnchor
-          const hasChildren = item.children.length > 0
+        {linkEntries.map((item) => {
+          const isActive = item.anchor === activeAnchor
+          const linkChildren = item.children.filter((child) => child.type === 'link')
+          const hasChildren = linkChildren.length > 0
           const isExpanded = expanded.includes(item.anchor)
-          const isFaqOpen = isFaq && openFaqItems.includes(item.id)
-          const answerId = getFaqAnswerId(item.id)
-          const questionId = `vertical-navigation-question-${item.id.replace(/[^a-zA-Z0-9_-]/g, '-')}`
 
           return (
-            <li key={item.id} className="min-w-0">
-              {isFaq ? (
-                <>
+            <li key={item.id}>
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => selectItem(item.anchor)}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={[
+                    'min-w-0 flex-1 rounded-md px-3 py-2 text-left text-sm transition-colors',
+                    isActive
+                      ? 'bg-primary/10 font-semibold text-primary'
+                      : 'text-foreground hover:bg-muted',
+                  ].join(' ')}
+                >
+                  {item.label}
+                </button>
+                {hasChildren && (
                   <button
                     type="button"
-                    id={questionId}
-                    aria-expanded={isFaqOpen}
-                    aria-controls={answerId}
-                    onClick={() => toggleFaq(item.id)}
-                    className="flex w-full items-center justify-between gap-3 rounded-md px-3 py-2 text-left text-sm font-semibold text-foreground transition-colors hover:bg-muted hover:text-primary"
+                    onClick={() => toggleExpanded(item.anchor)}
+                    aria-label={isExpanded ? `Свернуть: ${item.label}` : `Раскрыть: ${item.label}`}
+                    aria-expanded={isExpanded}
+                    className="rounded-md px-2 py-2 text-sm text-muted-foreground hover:bg-muted"
                   >
-                    <span className="min-w-0">{item.label}</span>
-                    <span aria-hidden="true" className="shrink-0 text-lg">
-                      {isFaqOpen ? '−' : '+'}
-                    </span>
+                    <span aria-hidden="true">{isExpanded ? '−' : '+'}</span>
                   </button>
-                  {isFaqOpen && (
-                    <div
-                      id={answerId}
-                      role="region"
-                      aria-labelledby={questionId}
-                      className="vertical-navigation__faq-answer px-3 pb-4 pt-2 text-sm"
-                    >
-                      {item.answer}
-                    </div>
-                  )}
-                </>
-              ) : (
-                <div className="flex items-center gap-1">
-                  <button
-                    type="button"
-                    onClick={() => selectItem(item.anchor)}
-                    aria-current={isActive ? 'page' : undefined}
-                    className={[
-                      'min-w-0 flex-1 rounded-md px-3 py-2 text-left text-sm transition-colors',
-                      isActive
-                        ? 'bg-primary/10 font-semibold text-primary'
-                        : 'text-foreground hover:bg-muted',
-                    ].join(' ')}
-                  >
-                    {item.label}
-                  </button>
-                  {hasChildren && (
-                    <button
-                      type="button"
-                      onClick={() => toggleExpanded(item.anchor)}
-                      aria-label={isExpanded ? `Свернуть: ${item.label}` : `Раскрыть: ${item.label}`}
-                      aria-expanded={isExpanded}
-                      className="rounded-md px-2 py-2 text-sm text-muted-foreground hover:bg-muted"
-                    >
-                      <span aria-hidden="true">{isExpanded ? '−' : '+'}</span>
-                    </button>
-                  )}
-                </div>
-              )}
-              {hasChildren && isExpanded && renderItems(item.children, depth + 1)}
+                )}
+              </div>
+              {hasChildren && isExpanded && renderItems(linkChildren, depth + 1)}
             </li>
           )
         })}
@@ -189,7 +157,7 @@ export const VerticalNavigationClient: React.FC<VerticalNavigationClientProps> =
     )
   }
 
-  if (!items.length) return null
+  if (!items.length || (!linkItems.length && !faqItems.length)) return null
 
   const hasNavigation = linkItems.length > 0
 
@@ -200,17 +168,52 @@ export const VerticalNavigationClient: React.FC<VerticalNavigationClientProps> =
         hasNavigation ? 'md:grid-cols-[minmax(14rem,0.3fr)_minmax(0,1fr)] md:gap-8' : '',
       ].join(' ')}
     >
-      <nav
-        aria-label="Навигация по разделам и вопросам"
-        className={['min-w-0', hasNavigation ? 'md:border-r md:pr-6' : ''].join(' ')}
-      >
-        {renderItems(items)}
-      </nav>
       {hasNavigation && (
-        <div className="vertical-navigation__content min-w-0">
-          {activeItem?.content}
-        </div>
+        <nav aria-label="Навигация по разделам" className="min-w-0 md:border-r md:pr-6">
+          {renderItems(items)}
+        </nav>
       )}
+      <div className="vertical-navigation__content min-w-0" aria-live="polite">
+        {activeItem?.content}
+        {faqItems.length > 0 && (
+          <div className="vertical-navigation__faq space-y-3">
+            {faqItems.map((item, index) => {
+              const isOpen = openFaqItems.includes(item.id)
+              const answerId = `vertical-navigation-answer-${index}`
+
+              return (
+                <section key={item.id} className="border-b border-border">
+                  <h3 className="m-0">
+                    <button
+                      type="button"
+                      id={`vertical-navigation-question-${index}`}
+                      aria-expanded={isOpen}
+                      aria-controls={answerId}
+                      onClick={() => toggleFaq(item.id)}
+                      className="flex w-full items-center justify-between gap-4 py-4 text-left font-semibold text-foreground hover:text-primary"
+                    >
+                      <span>{item.label}</span>
+                      <span aria-hidden="true" className="shrink-0 text-xl">
+                        {isOpen ? '−' : '+'}
+                      </span>
+                    </button>
+                  </h3>
+                  {isOpen && (
+                    <div
+                      id={answerId}
+                      role="region"
+                      aria-labelledby={`vertical-navigation-question-${index}`}
+                      className="vertical-navigation__faq-answer pb-5"
+                    >
+                      {item.answer}
+                    </div>
+                  )}
+                </section>
+              )
+            })}
+          </div>
+        )}
+      </div>
     </section>
   )
 }
