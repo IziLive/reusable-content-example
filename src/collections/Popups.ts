@@ -68,6 +68,68 @@ export const Popups: CollectionConfig = {
       },
     },
     {
+      name: 'pageMode',
+      type: 'select',
+      label: 'Где показывать',
+      defaultValue: 'all',
+      options: [
+        { label: 'На всём сайте', value: 'all' },
+        { label: 'Только на выбранных страницах', value: 'include' },
+        { label: 'На всех, кроме выбранных страниц', value: 'exclude' },
+      ],
+    },
+    {
+      name: 'pages',
+      type: 'relationship',
+      relationTo: 'pages',
+      hasMany: true,
+      label: 'Выбрать страницы',
+      admin: {
+        condition: (_, siblingData) => siblingData?.pageMode === 'include' || siblingData?.pageMode === 'exclude',
+        description: 'Если режим ограничен страницами, выберите хотя бы одну страницу.',
+      },
+    },
+    {
+      name: 'devices',
+      type: 'select',
+      label: 'Устройства',
+      hasMany: true,
+      defaultValue: ['desktop', 'tablet', 'mobile'],
+      options: [
+        { label: 'Компьютеры', value: 'desktop' },
+        { label: 'Планшеты', value: 'tablet' },
+        { label: 'Телефоны', value: 'mobile' },
+      ],
+      admin: { description: 'Оставьте все варианты, чтобы показывать окно на любых устройствах.' },
+    },
+    {
+      name: 'priority',
+      type: 'number',
+      label: 'Приоритет',
+      defaultValue: 0,
+      min: -100,
+      max: 100,
+      admin: { description: 'Чем выше число, тем раньше окно выбирается среди подходящих окон.' },
+    },
+    {
+      name: 'startAt',
+      type: 'date',
+      label: 'Начать показ',
+      admin: {
+        datePickerAppearance: 'dayAndTime',
+        description: 'Необязательно. До этой даты и времени окно не показывается.',
+      },
+    },
+    {
+      name: 'endAt',
+      type: 'date',
+      label: 'Завершить показ',
+      admin: {
+        datePickerAppearance: 'dayAndTime',
+        description: 'Необязательно. После этой даты и времени окно перестаёт показываться.',
+      },
+    },
+    {
       name: 'trigger', type: 'select', label: 'Когда показывать', required: true, defaultValue: 'delay',
       options: [
         { label: 'При загрузке страницы', value: 'load' },
