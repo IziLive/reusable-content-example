@@ -16,14 +16,24 @@ import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 import './globals.css'
 import '@/custom/styles/custom.css'
 import { getServerSideURL } from '@/utilities/getURL'
+import { getCachedGlobal } from '@/utilities/getGlobals'
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const identity = await getCachedGlobal('site-identity', 1)()
+  const favicon = typeof identity.favicon === 'object' && identity.favicon ? identity.favicon : null
+
   return (
     <html className={cn(GeistSans.variable, GeistMono.variable)} lang="ru" suppressHydrationWarning>
       <head>
         <InitTheme />
-        <link href="/favicon.ico" rel="icon" sizes="32x32" />
-        <link href="/favicon.svg" rel="icon" type="image/svg+xml" />
+        {favicon?.url ? (
+          <link href={favicon.url} rel="icon" type={favicon.mimeType || undefined} />
+        ) : (
+          <>
+            <link href="/favicon.ico" rel="icon" sizes="32x32" />
+            <link href="/favicon.svg" rel="icon" type="image/svg+xml" />
+          </>
+        )}
       </head>
       <body>
         <Providers>
