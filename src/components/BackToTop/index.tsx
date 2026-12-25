@@ -7,6 +7,7 @@ const SCROLL_THRESHOLD = 400
 
 export function BackToTop() {
   const [isVisible, setIsVisible] = useState(false)
+  const [isFooterVisible, setIsFooterVisible] = useState(false)
 
   useEffect(() => {
     const updateVisibility = () => {
@@ -21,6 +22,19 @@ export function BackToTop() {
     }
   }, [])
 
+  useEffect(() => {
+    const footer = document.querySelector('.site-footer')
+    if (!footer) return
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsFooterVisible(entry.isIntersecting),
+      { threshold: 0 },
+    )
+
+    observer.observe(footer)
+    return () => observer.disconnect()
+  }, [])
+
   const scrollToTop = () => {
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -30,7 +44,7 @@ export function BackToTop() {
     })
   }
 
-  if (!isVisible) return null
+  if (!isVisible || isFooterVisible) return null
 
   return (
     <button
