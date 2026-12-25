@@ -16,8 +16,7 @@ type Popup = {
   id: string | number
   heading?: string | null
   message?: string | null
-  trigger?: 'load' | 'delay' | 'exitIntent' | 'scroll' | 'idle' | 'manual' | null
-  manualTriggerKey?: string | null
+  trigger?: 'load' | 'delay' | 'exitIntent' | 'scroll' | 'idle' | null
   delaySeconds?: number | null
   scrollPercent?: number | null
   idleSeconds?: number | null
@@ -129,7 +128,6 @@ export function PopupDisplay({ popups }: { popups: Popup[] }) {
     const exitPopup = eligiblePopups.find((popup) => popup.trigger === 'exitIntent')
     const scrollPopup = eligiblePopups.find((popup) => popup.trigger === 'scroll')
     const idlePopup = eligiblePopups.find((popup) => popup.trigger === 'idle')
-    const manualPopups = eligiblePopups.filter((popup) => popup.trigger === 'manual')
     const timers: number[] = []
     let idleTimer: number | undefined
 
@@ -161,21 +159,28 @@ export function PopupDisplay({ popups }: { popups: Popup[] }) {
         open(exitPopup)
       }
     }
+    const openFromButton = (popup: Popup | undefined) => {
+      if (!popup || !matchesConditions(popup) || !canShow(popup)) return
+      lastOpenAtRef.current = Date.now()
+      rememberShown(popup)
+      setActive(popup)
+    }
     const onManual = (event: Event) => {
-      const detail = (event as CustomEvent<{ key?: string; id?: string }>).detail
-      const key = detail?.key ?? detail?.id
-      const popup = eligiblePopups.find((item) => item.manualTriggerKey === key || String(item.id) === key)
-      if (popup) open(popup)
+      const detail = (event as CustomEvent<{ id?: string; key?: string }>).detail
+      const id = detail?.id ?? detail?.key
+      if (!id) return
+      openFromButton(popups.find((item) => String(item.id) === String(id)))
     }
     const onTriggerClick = (event: MouseEvent) => {
       const target = event.target
       if (!(target instanceof Element)) return
       const trigger = target.closest<HTMLElement>('[data-popup-trigger]')
-      const key = trigger?.dataset.popupTrigger
-      const popup = manualPopups.find((item) => item.manualTriggerKey === key || String(item.id) === key)
+      const id = trigger?.dataset.popupTrigger
+      if (!id) return
+      const popup = popups.find((item) => String(item.id) === String(id))
       if (popup) {
         event.preventDefault()
-        open(popup)
+        openFromButton(popup)
       }
     }
 
