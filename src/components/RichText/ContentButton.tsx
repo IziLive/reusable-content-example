@@ -6,11 +6,6 @@ type Props = {
   fields: Record<string, unknown>
 }
 
-type PopupRelation = {
-  id?: string | number
-  manualTriggerKey?: string | null
-}
-
 export default function ContentButton({ fields }: Props) {
   const label = typeof fields.label === 'string' ? fields.label.trim() : ''
   if (!label) return null
@@ -20,16 +15,16 @@ export default function ContentButton({ fields }: Props) {
 
   if (fields.action === 'popup') {
     const popup = fields.popup
-    const relation = popup && typeof popup === 'object' ? popup as PopupRelation : null
-    const key = relation?.manualTriggerKey || (typeof relation?.id === 'string' || typeof relation?.id === 'number' ? String(relation.id) : typeof popup === 'string' || typeof popup === 'number' ? String(popup) : '')
-    if (!key) return null
+    const relation = popup && typeof popup === 'object' ? popup as { id?: string | number } : null
+    const id = relation?.id ?? (typeof popup === 'string' || typeof popup === 'number' ? popup : null)
+    if (id == null) return null
 
     return (
       <span className="my-4 block">
         <button
           type="button"
           className={className}
-          onClick={() => window.dispatchEvent(new CustomEvent('izilive:open-popup', { detail: { key } }))}
+          onClick={() => window.dispatchEvent(new CustomEvent('izilive:open-popup', { detail: { id: String(id) } }))}
         >
           {label}
         </button>
