@@ -135,12 +135,38 @@ export const Popups: CollectionConfig = {
         { label: 'При загрузке страницы', value: 'load' },
         { label: 'Через заданное время', value: 'delay' },
         { label: 'При намерении уйти (только ПК)', value: 'exitIntent' },
+        { label: 'После прокрутки страницы', value: 'scroll' },
+        { label: 'После бездействия', value: 'idle' },
         { label: 'По специальному триггеру', value: 'manual' },
       ],
     },
     {
       name: 'delaySeconds', type: 'number', label: 'Задержка показа (секунды)', min: 1, max: 3600, defaultValue: 5,
       admin: { condition: (_, siblingData) => siblingData?.trigger === 'delay' },
+    },
+    {
+      name: 'scrollPercent',
+      type: 'number',
+      label: 'Порог прокрутки (%)',
+      min: 1,
+      max: 100,
+      defaultValue: 50,
+      admin: {
+        condition: (_, siblingData) => siblingData?.trigger === 'scroll',
+        description: 'Окно появится, когда посетитель прокрутит указанную долю страницы.',
+      },
+    },
+    {
+      name: 'idleSeconds',
+      type: 'number',
+      label: 'Время бездействия (секунды)',
+      min: 1,
+      max: 3600,
+      defaultValue: 30,
+      admin: {
+        condition: (_, siblingData) => siblingData?.trigger === 'idle',
+        description: 'Отсчёт начинается заново после действий посетителя.',
+      },
     },
     {
       name: 'frequency', type: 'select', label: 'Частота показа', required: true, defaultValue: 'session',
@@ -198,7 +224,11 @@ export const Popups: CollectionConfig = {
           type: 'relationship',
           relationTo: 'popups',
           label: 'Какое окно открыть',
-          admin: { condition: (_, siblingData) => siblingData?.action === 'openPopup' },
+          filterOptions: ({ id }) => (id ? { id: { not_equals: id } } : true),
+          admin: {
+            condition: (_, siblingData) => siblingData?.action === 'openPopup',
+            description: 'Текущее окно нельзя выбрать в качестве цели.',
+          },
         },
         {
           name: 'appearance',
