@@ -26,9 +26,48 @@ type Popup = {
   imagePosition?: 'top' | 'left' | 'right' | null
   imageWidth?: number | null
   imageHeight?: number | null
+  pageMode?: 'all' | 'include' | 'exclude' | null
+  pages?: Array<string | number | { id?: string | number; slug?: string | null }> | null
+  devices?: Array<'desktop' | 'tablet' | 'mobile'> | null
+  priority?: number | null
+  startAt?: string | null
+  endAt?: string | null
 }
 
 const EVENT_NAME = 'izilive:open-popup'
+
+function matchesConditions(popup: Popup) {
+  const now = Date.now()
+  const startAt = popup.startAt ? Date.parse(popup.startAt) : null
+  const endAt = popup.endAt ? Date.parse(popup.endAt) : null
+
+  if (startAt !== null && Number.isFinite(startAt) && now < startAt) return false
+  if (endAt !== null && Number.isFinite(endAt) && now > endAt) return false
+
+  const selectedDevices = popup.devices
+  if (selectedDevices?.length) {
+    const isMobile = window.matchMedia('(max-width: 40rem)').matches
+    const isTablet = !isMobile && window.matchMedia('(max-width: 64rem)').matches
+    const currentDevice = isMobile ? 'mobile' : isTablet ? 'tablet' : 'desktop'
+    if (!selectedDevices.includes(currentDevice)) return false
+  }
+
+  if (popup.pageMode === 'include' || popup.pageMode === 'exclude') {
+    const currentPath = window.location.pathname.replace(/\\/+$/, '') || '/'
+    const selectedSlugs = (popup.pages || [])
+      .map((page) => typeof page === 'object' && page ? page.slug : null)
+      .filter((slug): slug is string => Boolean(slug))
+    const matchesPage = selectedSlugs.some((slug) => {
+      const pagePath = slug === 'home' ? '/' : `/${slug}`
+      return currentPath === pagePath
+    })
+
+    if (popup.pageMode === 'include' && !matchesPage) return false
+    if (popup.pageMode === 'exclude' && matchesPage) return false
+  }
+
+  return true
+}
 
 function canShow(popup: Popup) {
   if (popup.frequency === 'always') return true
@@ -66,6 +105,9 @@ export function PopupDisplay({ popups }: { popups: Popup[] }) {
   useEffect(() => {
     if (!popups.length) return
     let opened = false
+    const eligiblePopups = popups
+      .filter(matchesConditions)
+      .sort((a, b) => (b.priority ?? 0) - (a.priority ?? 0))
     const open = (popup: Popup) => {
       if (opened || !canShow(popup)) return
       opened = true
@@ -73,10 +115,10 @@ export function PopupDisplay({ popups }: { popups: Popup[] }) {
       setActive(popup)
     }
 
-    const loadPopup = popups.find((popup) => popup.trigger === 'load')
-    const delayedPopup = popups.find((popup) => popup.trigger === 'delay')
-    const exitPopup = popups.find((popup) => popup.trigger === 'exitIntent')
-    const manualPopups = popups.filter((popup) => popup.trigger === 'manual')
+    const loadPopup = eligiblePopups.find((popup) => popup.trigger === 'load')
+    const delayedPopup = eligiblePopups.find((popup) => popup.trigger === 'delay')
+    const exitPopup = eligiblePopups.find((popup) => popup.trigger === 'exitIntent')
+    const manualPopups = eligiblePopups.filter((popup) => popup.trigger === 'manual')
     const timers: number[] = []
 
     if (loadPopup) timers.push(window.setTimeout(() => open(loadPopup), 300))
@@ -139,7 +181,7 @@ export function PopupDisplay({ popups }: { popups: Popup[] }) {
     if (button.action === 'openPopup') {
       const targetId = getRelationId(button.targetPopup)
       const target = popups.find((popup) => String(popup.id) === targetId)
-      if (target) setActive(target)
+      if (target && matchesConditions(target)) setActive(target)
     }
   }
 
