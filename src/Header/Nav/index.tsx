@@ -7,6 +7,7 @@ import { usePathname } from 'next/navigation'
 
 import type { Header as HeaderType, NavigationMenu } from '@/payload-types'
 import { CMSLink } from '@/components/Link'
+import { ThemeToggle } from '@/providers/Theme/ThemeToggle'
 import { isLegacyAdminHref } from '@/utilities/isLegacyAdminHref'
 
 type MenuItem = NonNullable<NavigationMenu['items']>[number]
@@ -109,9 +110,12 @@ export const HeaderNav: React.FC<{ data: HeaderType; alignment?: 'left' | 'cente
               })
             : navItems.map(({ link }, i) => <CMSLink key={i} {...link} appearance="link" />)}
         </div>
-        <Link href="/search" aria-label="Search" className="ml-2 flex shrink-0 items-center justify-self-end pl-4">
-          <SearchIcon className="site-header__search-icon w-5 text-primary" />
-        </Link>
+        <div className="ml-2 flex shrink-0 items-center justify-self-end gap-1 pl-4">
+          <Link href="/search" aria-label="Search" className="flex items-center p-2">
+            <SearchIcon className="site-header__search-icon w-5 text-primary" />
+          </Link>
+          <ThemeToggle />
+        </div>
       </nav>
 
       <button
@@ -201,13 +205,16 @@ export const HeaderNav: React.FC<{ data: HeaderType; alignment?: 'left' | 'cente
                     <CMSLink {...link} appearance="link" />
                   </div>
                 ))}
-            <Link
-              href="/search"
-              className="flex items-center gap-2 px-3 py-3 text-primary hover:bg-muted"
-            >
-              <SearchIcon className="site-header__search-icon" size={18} />
-              Search
-            </Link>
+            <div className="flex items-center justify-between border-t border-border">
+              <Link
+                href="/search"
+                className="flex items-center gap-2 px-3 py-3 text-primary hover:bg-muted"
+              >
+                <SearchIcon className="site-header__search-icon" size={18} />
+                Search
+              </Link>
+              <ThemeToggle />
+            </div>
           </div>
         </nav>
       )}
