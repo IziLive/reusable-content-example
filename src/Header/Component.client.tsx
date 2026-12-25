@@ -79,7 +79,7 @@ const appearanceVariables = (
 
 export const HeaderClient: React.FC<{
   data: Header
-  logo?: { src?: string; width?: number | null; height?: number | null }
+  logo?: { src?: string; width?: number | null; mobileWidth?: number | null; height?: number | null }
 }> = ({ data, logo }) => {
   const settings = data as HeaderSettings
   const headerRef = useRef<HTMLElement>(null)
