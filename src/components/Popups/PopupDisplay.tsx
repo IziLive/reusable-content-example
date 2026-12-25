@@ -103,7 +103,7 @@ function getRelationId(value: PopupButton['targetPopup']) {
 
 export function PopupDisplay({ popups }: { popups: Popup[] }) {
   const [active, setActive] = useState<Popup | null>(null)
-  const dialogRef = useRef<HTMLElement>(null)
+  const dialogRef = useRef<HTMLElement | null>(null)
   const previousFocusRef = useRef<HTMLElement | null>(null)
   const lastOpenAtRef = useRef(0)
 
