@@ -115,3 +115,9 @@
 .collection-list--watermark-assets .file__thumbnail img {
   object-fit: contain;
 }
+
+/* Show SVG assets completely in Payload upload fields and media thumbnails.
+   Other image formats keep Payload's default thumbnail behavior. */
+.thumbnail img[src*=".svg"] {
+  object-fit: contain;
+}
