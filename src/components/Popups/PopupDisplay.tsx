@@ -59,15 +59,11 @@ export function PopupDisplay({ popups }: { popups: Popup[] }) {
     const delayedPopup = popups.find((popup) => popup.trigger === 'delay')
     const exitPopup = popups.find((popup) => popup.trigger === 'exitIntent')
     const manualPopups = popups.filter((popup) => popup.trigger === 'manual')
+    const timers: number[] = []
 
-    if (loadPopup) {
-      const timer = window.setTimeout(() => open(loadPopup), 300)
-      return () => window.clearTimeout(timer)
-    }
-
-    let delayTimer: number | undefined
+    if (loadPopup) timers.push(window.setTimeout(() => open(loadPopup), 300))
     if (delayedPopup) {
-      delayTimer = window.setTimeout(() => open(delayedPopup), Math.max(1, delayedPopup.delaySeconds || 5) * 1000)
+      timers.push(window.setTimeout(() => open(delayedPopup), Math.max(1, delayedPopup.delaySeconds || 5) * 1000))
     }
 
     const onMouseLeave = (event: MouseEvent) => {
@@ -80,12 +76,25 @@ export function PopupDisplay({ popups }: { popups: Popup[] }) {
       const popup = manualPopups.find((item) => String(item.id) === id)
       if (popup) open(popup)
     }
+    const onTriggerClick = (event: MouseEvent) => {
+      const target = event.target
+      if (!(target instanceof Element)) return
+      const trigger = target.closest<HTMLElement>('[data-popup-trigger]')
+      const id = trigger?.dataset.popupTrigger
+      const popup = manualPopups.find((item) => String(item.id) === id)
+      if (popup) {
+        event.preventDefault()
+        open(popup)
+      }
+    }
 
     document.addEventListener('mouseout', onMouseLeave)
+    document.addEventListener('click', onTriggerClick)
     window.addEventListener(EVENT_NAME, onManual)
     return () => {
-      if (delayTimer) window.clearTimeout(delayTimer)
+      timers.forEach((timer) => window.clearTimeout(timer))
       document.removeEventListener('mouseout', onMouseLeave)
+      document.removeEventListener('click', onTriggerClick)
       window.removeEventListener(EVENT_NAME, onManual)
     }
   }, [popups])
