@@ -45,8 +45,11 @@ const createSectionFields = (): Field[] => [
       condition: (_, siblingData) => siblingData?.type !== 'faq',
       description: 'Уникальный идентификатор для ссылки, например engine-cooling.',
     },
-    validate: (value, { siblingData }) => {
-      if (siblingData?.type === 'faq') return true
+    validate: (
+      value: Parameters<NonNullable<Extract<Field, { type: 'text' }>['validate']>>[0],
+      options: Parameters<NonNullable<Extract<Field, { type: 'text' }>['validate']>>[1],
+    ) => {
+      if (options.siblingData?.type === 'faq') return true
       return typeof value === 'string' && value.trim().length > 0
         ? true
         : 'Укажите идентификатор ссылки.'
