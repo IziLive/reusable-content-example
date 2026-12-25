@@ -29,6 +29,21 @@ export const Popups: CollectionConfig = {
     { name: 'message', type: 'textarea', label: 'Текст', maxLength: 2000 },
     { name: 'image', type: 'upload', relationTo: 'media', label: 'Изображение' },
     {
+      name: 'imagePosition',
+      type: 'select',
+      label: 'Расположение изображения',
+      defaultValue: 'top',
+      options: [
+        { label: 'Сверху', value: 'top' },
+        { label: 'Слева от текста', value: 'left' },
+        { label: 'Справа от текста', value: 'right' },
+      ],
+      admin: {
+        condition: (_, siblingData) => Boolean(siblingData?.image),
+        description: 'На мобильных устройствах изображение располагается над текстом.',
+      },
+    },
+    {
       name: 'trigger', type: 'select', label: 'Когда показывать', required: true, defaultValue: 'delay',
       options: [
         { label: 'При загрузке страницы', value: 'load' },
