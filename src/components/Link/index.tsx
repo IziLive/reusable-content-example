@@ -17,7 +17,7 @@ type CMSLinkType = {
     value: Page | string | number
   } | null
   size?: ButtonProps['size'] | null
-  type?: 'custom' | 'reference' | null
+  type?: 'custom' | 'reference' | 'popup' | null
   url?: string | null
   popup?: string | number | { id?: string | number; manualTriggerKey?: string | null } | null
 }
