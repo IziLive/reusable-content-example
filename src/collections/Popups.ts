@@ -94,7 +94,7 @@ export const Popups: CollectionConfig = {
       label: 'Кнопки и действия',
       minRows: 0,
       maxRows: 5,
-      labels: { singular: 'Кнопка', plural: 'Кнопки' },
+      labels: { singular: 'кнопку', plural: 'кнопки' },
       fields: [
         { name: 'label', type: 'text', label: 'Текст кнопки', required: true, maxLength: 60 },
         {
