@@ -115,3 +115,19 @@
 .collection-list--watermark-assets .file__thumbnail img {
   object-fit: contain;
 }
+
+
+/* Show complete site identity assets in their upload-field previews.
+   Keep the default crop behavior for ordinary Media thumbnails unchanged. */
+:where(
+  [data-field-path="header.logo"],
+  [data-field-path="footer.logo"],
+  [data-field-path="favicon"]
+) .upload__thumbnail img,
+:where(
+  [data-field-path="header.logo"],
+  [data-field-path="footer.logo"],
+  [data-field-path="favicon"]
+) .file__thumbnail img {
+  object-fit: contain;
+}
