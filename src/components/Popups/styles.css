@@ -76,7 +76,7 @@
   .popup-display__dialog,
   .popup-display__dialog--image-left,
   .popup-display__dialog--image-right {
-    width: 100%;
+    width: min(66vw, 36rem);
     max-height: calc(100vh - 1.5rem);
     max-height: calc(100dvh - 1.5rem);
   }
