@@ -19,7 +19,7 @@ type CMSLinkType = {
   size?: ButtonProps['size'] | null
   type?: 'custom' | 'reference' | 'popup' | null
   url?: string | null
-  popup?: string | number | { id?: string | number; manualTriggerKey?: string | null } | null
+  popup?: string | number | { id?: string | number } | null
 }
 
 export const CMSLink: React.FC<CMSLinkType> = (props) => {
@@ -38,11 +38,10 @@ export const CMSLink: React.FC<CMSLinkType> = (props) => {
 
   if (type === 'popup') {
     const popupId = typeof popup === 'object' && popup ? popup.id : popup
-    const popupKey = typeof popup === 'object' && popup ? popup.manualTriggerKey : null
     if (popupId == null) return null
     const handlePopupClick = () => {
       window.dispatchEvent(new CustomEvent('izilive:open-popup', {
-        detail: popupKey ? { key: popupKey } : { id: String(popupId) },
+        detail: { id: String(popupId) },
       }))
     }
     const popupLabel = label || children
