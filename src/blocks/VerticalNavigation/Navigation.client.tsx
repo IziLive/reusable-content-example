@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 
 export interface VerticalNavigationEntry {
   id: string
@@ -46,6 +46,22 @@ export const VerticalNavigationClient: React.FC<VerticalNavigationClientProps> =
   const [activeAnchor, setActiveAnchor] = useState(initialAnchor)
   const [expanded, setExpanded] = useState<string[]>([])
   const [openFaqItems, setOpenFaqItems] = useState<string[]>([])
+  const pendingFaqScroll = useRef<{ element: HTMLButtonElement; top: number } | null>(null)
+
+  useLayoutEffect(() => {
+    const pending = pendingFaqScroll.current
+    if (!pending) return
+
+    pendingFaqScroll.current = null
+    if (!pending.element.isConnected) return
+
+    const topAfterUpdate = pending.element.getBoundingClientRect().top
+    const scrollDelta = topAfterUpdate - pending.top
+
+    if (Math.abs(scrollDelta) > 1) {
+      window.scrollBy({ top: scrollDelta, behavior: 'auto' })
+    }
+  }, [openFaqItems])
 
   useEffect(() => {
     const syncFromHash = () => {
@@ -99,7 +115,12 @@ export const VerticalNavigationClient: React.FC<VerticalNavigationClientProps> =
     )
   }
 
-  const toggleFaq = (id: string) => {
+  const toggleFaq = (id: string, event: React.MouseEvent<HTMLButtonElement>) => {
+    pendingFaqScroll.current = {
+      element: event.currentTarget,
+      top: event.currentTarget.getBoundingClientRect().top,
+    }
+
     setOpenFaqItems((current) => {
       if (current.includes(id)) {
         return current.filter((item) => item !== id)
@@ -189,7 +210,7 @@ export const VerticalNavigationClient: React.FC<VerticalNavigationClientProps> =
                       id={`vertical-navigation-question-${index}`}
                       aria-expanded={isOpen}
                       aria-controls={answerId}
-                      onClick={() => toggleFaq(item.id)}
+                      onClick={(event) => toggleFaq(item.id, event)}
                       className="flex w-full items-center justify-between gap-4 py-4 text-left font-semibold text-foreground hover:text-primary"
                     >
                       <span>{item.label}</span>
