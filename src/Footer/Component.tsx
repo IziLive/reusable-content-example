@@ -2,7 +2,11 @@ import { getCachedGlobal } from '@/utilities/getGlobals'
 import Link from 'next/link'
 import React from 'react'
 
-import type { NavigationMenu } from '@/payload-types'
+import type { Footer, NavigationMenu } from '@/payload-types'
+
+type SiteIdentityData = {
+  footer?: { logo?: { url?: string } | number | null; width?: number | null; height?: number | null }
+}
 
 import { ThemeSelector } from '@/providers/Theme/ThemeSelector'
 import { CMSLink } from '@/components/Link'
@@ -31,8 +35,8 @@ const getMenuItemHref = (item: MenuItem): string | null => {
 
 export async function Footer() {
   const [footerData, identity] = await Promise.all([
-    getCachedGlobal('footer', 2)(),
-    getCachedGlobal('site-identity', 1)(),
+    getCachedGlobal('footer', 2)() as Promise<Footer>,
+    getCachedGlobal('site-identity', 1)() as Promise<SiteIdentityData>,
   ])
 
   const footerLogo = typeof identity.footer?.logo === 'object' && identity.footer.logo
