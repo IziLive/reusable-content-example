@@ -604,3 +604,8 @@ html[data-theme='light'] body p.category-material-description {
 html[data-theme='light'] body .quiz-description {
   color: #171717 !important;
 }
+
+/* Slightly reduce the desktop header top padding to close the gap above Hero. */
+.site-header .py-8 {
+  padding-top: 1.9rem;
+}
