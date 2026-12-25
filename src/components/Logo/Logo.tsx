@@ -65,7 +65,6 @@ export const Logo = ({
         alt="Главная страница IziLive"
         loading={loading}
         fetchPriority={priority}
-        aria-hidden="true"
         className={`site-logo-image site-logo-image--dark site-header__logo block shrink-0 object-contain ${className}`.trim()}
         style={{
           '--site-logo-max-width': `${width ?? 150}px`,
