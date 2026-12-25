@@ -18,6 +18,7 @@ const menuItemFields: Field[] = [
       { label: 'No link (parent item)', value: 'none' },
       { label: 'Page or category', value: 'reference' },
       { label: 'Custom URL', value: 'custom' },
+      { label: 'Всплывающее окно', value: 'popup' },
     ],
     admin: {
       layout: 'horizontal' as const,
@@ -39,6 +40,16 @@ const menuItemFields: Field[] = [
       condition: (_: unknown, siblingData: { linkType?: string }) => siblingData?.linkType === 'custom',
     },
     validate: (value: unknown, { siblingData }: { siblingData: any }) => siblingData?.linkType === 'custom' && !value ? 'Enter a URL.' : true,
+  },
+  {
+    name: 'popup',
+    type: 'relationship',
+    relationTo: 'popups',
+    admin: {
+      condition: (_: unknown, siblingData: { linkType?: string }) => siblingData?.linkType === 'popup',
+      description: 'Выберите всплывающее окно для открытия при нажатии.',
+    },
+    validate: (value: unknown, { siblingData }: { siblingData: any }) => siblingData?.linkType === 'popup' && !value ? 'Выберите всплывающее окно.' : true,
   },
 ]
 
