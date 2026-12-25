@@ -13,6 +13,7 @@ type Popup = {
   buttonUrl?: string | null
   closeLabel?: string | null
   image?: { url?: string | null; alt?: string | null } | number | null
+  imagePosition?: 'top' | 'left' | 'right' | null
 }
 
 const EVENT_NAME = 'izilive:open-popup'
@@ -110,7 +111,12 @@ export function PopupDisplay({ popups }: { popups: Popup[] }) {
     <div className="popup-display" role="presentation" onMouseDown={(event) => {
       if (event.target === event.currentTarget) setActive(null)
     }}>
-      <section className="popup-display__dialog" role="dialog" aria-modal="true" aria-labelledby="popup-display-title">
+      <section
+        className={`popup-display__dialog${image?.url ? ` popup-display__dialog--image-${active.imagePosition || 'top'}` : ''}`}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="popup-display-title"
+      >
         <button type="button" className="popup-display__x" aria-label="Закрыть" onClick={() => setActive(null)}>×</button>
         {image?.url && <img className="popup-display__image" src={image.url} alt={image.alt || ''} />}
         <div className="popup-display__content">
