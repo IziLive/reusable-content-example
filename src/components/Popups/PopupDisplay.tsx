@@ -103,7 +103,7 @@ export function PopupDisplay({ popups }: { popups: Popup[] }) {
 
   const image = typeof active.image === 'object' && active.image ? active.image : null
   const safeUrl = active.buttonUrl?.trim()
-  const isExternal = Boolean(safeUrl && /^https?:\\/\\//i.test(safeUrl))
+  const isExternal = Boolean(safeUrl && (safeUrl.startsWith('https://') || safeUrl.startsWith('http://')))
   const isInternal = Boolean(safeUrl && safeUrl.startsWith('/') && !safeUrl.startsWith('//'))
 
   return (
