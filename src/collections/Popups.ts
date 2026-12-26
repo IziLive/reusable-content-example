@@ -243,7 +243,7 @@ export const Popups: CollectionConfig = {
         {
           name: 'appearance',
           type: 'select',
-          label: 'Вид buttons',
+          label: 'Button style',
           defaultValue: 'primary',
           options: [
             { label: 'Primary', value: 'primary' },
