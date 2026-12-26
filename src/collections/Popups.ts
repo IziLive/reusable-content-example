@@ -114,7 +114,7 @@ export const Popups: CollectionConfig = {
     {
       name: 'startAt',
       type: 'date',
-      label: 'Start displaying',
+      label: 'Start date and time',
       admin: {
         date: { pickerAppearance: 'dayAndTime' },
         description: 'Optional. The popup will not appear before this date and time.',
@@ -123,14 +123,14 @@ export const Popups: CollectionConfig = {
     {
       name: 'endAt',
       type: 'date',
-      label: 'Stop displaying',
+      label: 'End date and time',
       admin: {
         date: { pickerAppearance: 'dayAndTime' },
         description: 'Optional. The popup will stop appearing after this date and time.',
       },
     },
     {
-      name: 'trigger', type: 'select', label: 'Display trigger', required: true, defaultValue: 'delay',
+      name: 'trigger', type: 'select', label: 'When to display', required: true, defaultValue: 'delay',
       options: [
         { label: 'On page load', value: 'load' },
         { label: 'After a delay', value: 'delay' },
@@ -207,7 +207,7 @@ export const Popups: CollectionConfig = {
       maxRows: 5,
       labels: { singular: 'button', plural: 'buttons' },
       fields: [
-        { name: 'label', type: 'text', label: 'Text buttons', required: true, maxLength: 60 },
+        { name: 'label', type: 'text', label: 'Button label', required: true, maxLength: 60 },
         {
           name: 'action',
           type: 'select',
