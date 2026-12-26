@@ -34,7 +34,7 @@ export const Categories: CollectionConfig = {
       name: 'description',
       type: 'textarea',
       admin: {
-        description: 'Краткое описание категории для страницы категории.',
+        description: 'A short description of the category for its category page.',
       },
     },
   ],
