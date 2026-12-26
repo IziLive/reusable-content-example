@@ -9,7 +9,7 @@ export const Popups: CollectionConfig = {
     useAsTitle: 'title',
     group: 'Content',
     defaultColumns: ['title', 'status', 'trigger', 'updatedAt'],
-    description: 'Manage the site's popups.',
+    description: "Manage the site's popups.",
   },
   access: {
     create: authenticated,
