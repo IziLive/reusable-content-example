@@ -73,14 +73,14 @@ export const hero: Field = {
     {
       name: 'overlayOpacity',
       type: 'number',
-      label: 'Затемнение изображения',
+      label: 'Image overlay',
       defaultValue: 35,
       min: 0,
       max: 100,
       admin: {
         step: 1,
         condition: (_, { type } = {}) => type === 'highImpact',
-        description: 'Интенсивность чёрного затемнения поверх изображения (0 — выключено, 100 — максимальное затемнение).',
+        description: 'Black overlay intensity over the image (0 = off, 100 = maximum).',
       },
     },
   ],
