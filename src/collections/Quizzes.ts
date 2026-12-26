@@ -5,9 +5,9 @@ export const Quizzes: CollectionConfig = {
   slug: 'quizzes',
   admin: {
     useAsTitle: 'title',
-    group: 'Обратная связь',
+    group: 'Engagement',
     defaultColumns: ['title', 'status', 'updatedAt'],
-    description: 'Создавайте тесты с вопросами, вариантами ответов и решениями. Затем размещайте их на страницах блоком «Тест».',
+    description: 'Create quizzes with questions, answer options, and explanations. Then add them to pages using the Quiz block.',
   },
   access: {
     create: authenticated,
@@ -22,15 +22,15 @@ export const Quizzes: CollectionConfig = {
         for (const [index, question] of data.questions.entries()) {
           const options = Array.isArray(question.options) ? question.options : []
           const correctCount = options.filter((option: { isCorrect?: boolean }) => option.isCorrect === true).length
-          if (options.length < 2) throw new Error(`Вопрос ${index + 1}: добавьте минимум два варианта ответа.`)
+          if (options.length < 2) throw new Error(`Question ${index + 1}: add at least two answer options.`)
           if (question.answerMode === 'single' && correctCount !== 1) {
-            throw new Error(`Вопрос ${index + 1}: для одиночного выбора отметьте ровно один правильный ответ.`)
+            throw new Error(`Question ${index + 1}: for single-choice questions, mark exactly one correct answer.`)
           }
           if (question.answerMode === 'multiple' && correctCount < 1) {
-            throw new Error(`Вопрос ${index + 1}: отметьте хотя бы один правильный ответ.`)
+            throw new Error(`Question ${index + 1}: mark at least one correct answer.`)
           }
           if (!Number.isInteger(question.points) || question.points < 1 || question.points > 100) {
-            throw new Error(`Вопрос ${index + 1}: количество баллов должно быть целым числом от 1 до 100.`)
+            throw new Error(`Question ${index + 1}: the points value must be an integer between 1 and 100.`)
           }
         }
         return data
@@ -38,46 +38,46 @@ export const Quizzes: CollectionConfig = {
     ],
   },
   fields: [
-    { name: 'title', type: 'text', label: 'Название теста', required: true },
-    { name: 'description', type: 'textarea', label: 'Описание' },
+    { name: 'title', type: 'text', label: 'Quiz title', required: true },
+    { name: 'description', type: 'textarea', label: 'Description' },
     {
-      name: 'status', type: 'select', label: 'Состояние', required: true, defaultValue: 'draft', index: true,
-      options: [{ label: 'Черновик', value: 'draft' }, { label: 'Опубликован', value: 'published' }, { label: 'Закрыт', value: 'closed' }],
+      name: 'status', type: 'select', label: 'Status', required: true, defaultValue: 'draft', index: true,
+      options: [{ label: 'Draft', value: 'draft' }, { label: 'Published', value: 'published' }, { label: 'Closed', value: 'closed' }],
     },
     {
-      name: 'questions', type: 'array', label: 'Вопросы', minRows: 1, labels: { singular: 'Вопрос', plural: 'Вопросы' },
+      name: 'questions', type: 'array', label: 'Questions', minRows: 1, labels: { singular: 'Question', plural: 'Questions' },
       fields: [
-        { name: 'prompt', type: 'richText', label: 'Вопрос', required: true },
-        { name: 'image', type: 'upload', relationTo: 'media', label: 'Изображение' },
+        { name: 'prompt', type: 'richText', label: 'Question', required: true },
+        { name: 'image', type: 'upload', relationTo: 'media', label: 'Image' },
         {
-          name: 'answerMode', type: 'select', label: 'Выбор ответа', required: true, defaultValue: 'single',
-          options: [{ label: 'Один вариант', value: 'single' }, { label: 'Несколько вариантов', value: 'multiple' }],
+          name: 'answerMode', type: 'select', label: 'Answer selection', required: true, defaultValue: 'single',
+          options: [{ label: 'Single choice', value: 'single' }, { label: 'Multiple choices', value: 'multiple' }],
         },
         {
-          name: 'options', type: 'array', label: 'Варианты ответа', minRows: 2, labels: { singular: 'Вариант', plural: 'Варианты' },
+          name: 'options', type: 'array', label: 'Answer options', minRows: 2, labels: { singular: 'Option', plural: 'Options' },
           fields: [
-            { name: 'label', type: 'text', label: 'Текст варианта', required: true },
-            { name: 'isCorrect', type: 'checkbox', label: 'Правильный ответ', defaultValue: false },
+            { name: 'label', type: 'text', label: 'Option text', required: true },
+            { name: 'isCorrect', type: 'checkbox', label: 'Correct answer', defaultValue: false },
           ],
         },
-        { name: 'explanation', type: 'richText', label: 'Решение и объяснение' },
-        { name: 'points', type: 'number', label: 'Баллы за вопрос', required: true, defaultValue: 1, min: 1, max: 100 },
+        { name: 'explanation', type: 'richText', label: 'Explanation' },
+        { name: 'points', type: 'number', label: 'Points per question', required: true, defaultValue: 1, min: 1, max: 100 },
       ],
     },
     {
-      name: 'settings', type: 'group', label: 'Настройки прохождения',
+      name: 'settings', type: 'group', label: 'Quiz settings',
       fields: [
-        { name: 'passPercent', type: 'number', label: 'Проходной процент', defaultValue: 70, min: 1, max: 100 },
-        { name: 'timeLimitMinutes', type: 'number', label: 'Ограничение времени (минуты)', min: 1, max: 600, admin: { description: 'Оставьте пустым без ограничения.' } },
-        { name: 'attemptLimit', type: 'number', label: 'Максимум попыток на браузер', min: 1, max: 100, admin: { description: 'Оставьте пустым без ограничения.' } },
-        { name: 'shuffleQuestions', type: 'checkbox', label: 'Перемешивать вопросы', defaultValue: false },
-        { name: 'shuffleOptions', type: 'checkbox', label: 'Перемешивать варианты ответов', defaultValue: false },
-        { name: 'allowBack', type: 'checkbox', label: 'Разрешить возвращаться к предыдущим вопросам', defaultValue: true },
+        { name: 'passPercent', type: 'number', label: 'Passing score (%)', defaultValue: 70, min: 1, max: 100 },
+        { name: 'timeLimitMinutes', type: 'number', label: 'Time limit (minutes)', min: 1, max: 600, admin: { description: 'Leave empty for no limit.' } },
+        { name: 'attemptLimit', type: 'number', label: 'Maximum attempts per browser', min: 1, max: 100, admin: { description: 'Leave empty for no limit.' } },
+        { name: 'shuffleQuestions', type: 'checkbox', label: 'Shuffle questions', defaultValue: false },
+        { name: 'shuffleOptions', type: 'checkbox', label: 'Shuffle answer options', defaultValue: false },
+        { name: 'allowBack', type: 'checkbox', label: 'Allow returning to previous questions', defaultValue: true },
         {
-          name: 'feedbackMode', type: 'select', label: 'Когда показывать правильные ответы и решения', defaultValue: 'end', required: true,
-          options: [{ label: 'После завершения теста', value: 'end' }, { label: 'Не показывать', value: 'never' }],
+          name: 'feedbackMode', type: 'select', label: 'When to show correct answers and explanations', defaultValue: 'end', required: true,
+          options: [{ label: 'After quiz completion', value: 'end' }, { label: 'Never show', value: 'never' }],
         },
-        { name: 'allowRetake', type: 'checkbox', label: 'Разрешить повторное прохождение', defaultValue: true },
+        { name: 'allowRetake', type: 'checkbox', label: 'Allow retakes', defaultValue: true },
       ],
     },
     {

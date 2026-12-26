@@ -28,10 +28,10 @@ export default function PollResultsField() {
           cache: 'no-store',
         })
         const data = await response.json()
-        if (!response.ok) throw new Error(data.error || 'Не удалось загрузить результаты.')
+        if (!response.ok) throw new Error(data.error || 'Failed to load results.')
         if (!cancelled) setResults(data as Results)
       } catch (e) {
-        if (!cancelled) setError(e instanceof Error ? e.message : 'Ошибка загрузки результатов.')
+        if (!cancelled) setError(e instanceof Error ? e.message : 'Error loading results.')
       } finally {
         if (!cancelled) setLoading(false)
       }
@@ -40,15 +40,15 @@ export default function PollResultsField() {
     return () => { cancelled = true }
   }, [id])
 
-  if (!id) return <p>Сохраните опрос, чтобы увидеть статистику.</p>
-  if (loading && !results) return <p>Загрузка результатов…</p>
+  if (!id) return <p>Save the poll to view its statistics.</p>
+  if (loading && !results) return <p>Loading results…</p>
   if (error) return <p role="alert">{error}</p>
-  if (!results) return <p>Статистика пока недоступна.</p>
+  if (!results) return <p>Statistics are not available yet.</p>
 
   return (
     <div>
       <div style={{ marginBottom: '1rem', fontWeight: 600 }}>
-        Всего участников: {results.totalVoters}
+        Total participants: {results.totalVoters}
       </div>
       <div style={{ display: 'grid', gap: '1rem' }}>
         {results.options.map((option) => (
@@ -65,7 +65,7 @@ export default function PollResultsField() {
       </div>
       {results.selectionMode === 'multiple' ? (
         <p style={{ marginTop: '1rem', color: 'var(--theme-elevation-600)' }}>
-          При выборе нескольких вариантов сумма процентов может превышать 100%.
+          When multiple options can be selected, the percentages may add up to more than 100%.
         </p>
       ) : null}
     </div>

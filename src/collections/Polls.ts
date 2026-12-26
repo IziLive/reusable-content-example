@@ -5,7 +5,7 @@ type OptionWithID = { id?: string | null }
 
 const getVotesCollection = (req: PayloadRequest) => {
   const database = req.payload.db.connection.db
-  if (!database) throw new Error('База данных недоступна: нельзя проверить сохранённые голоса.')
+  if (!database) throw new Error('Database unavailable: saved votes cannot be checked.')
   return database.collection('poll_votes')
 }
 
@@ -13,9 +13,9 @@ export const Polls: CollectionConfig = {
   slug: 'polls',
   admin: {
     useAsTitle: 'question',
-    group: 'Обратная связь',
+    group: 'Engagement',
     defaultColumns: ['question', 'status', 'selectionMode', 'updatedAt'],
-    description: 'Создавайте опросы отдельно от страниц, затем вставляйте их в нужные места блоком «Опрос».',
+    description: 'Create polls separately from pages, then insert them where needed using the Poll block.',
   },
   access: {
     create: authenticated,
@@ -38,7 +38,7 @@ export const Polls: CollectionConfig = {
         const removed = previousOptions.filter((option) => option.id && !nextIDs.has(String(option.id)))
 
         if (removed.length) {
-          throw new Error('Нельзя удалять варианты ответа: в этом опросе уже есть голоса. Можно изменить текст варианта или закрыть опрос.')
+          throw new Error("Answer options cannot be deleted because this poll already has votes. You can edit an option's text or close the poll.")
         }
 
         return data
@@ -57,7 +57,7 @@ export const Polls: CollectionConfig = {
         const totalVotes = await votes.countDocuments({ pollID: String(id) })
 
         if (totalVotes && poll.status !== 'closed') {
-          throw new Error('Сначала закройте опрос. После закрытия его можно удалить вместе с результатами голосования.')
+          throw new Error('Close the poll first. Once closed, it can be deleted along with its voting results.')
         }
       },
     ],
@@ -69,67 +69,67 @@ export const Polls: CollectionConfig = {
     ],
   },
   fields: [
-    { name: 'question', type: 'text', label: 'Вопрос', required: true, maxLength: 300 },
+    { name: 'question', type: 'text', label: 'Question', required: true, maxLength: 300 },
     {
       name: 'options',
       type: 'array',
-      label: 'Варианты ответа',
+      label: 'Answer options',
       minRows: 2,
       maxRows: 20,
-      labels: { singular: 'Вариант', plural: 'Варианты' },
-      fields: [{ name: 'label', type: 'text', label: 'Текст варианта', required: true, maxLength: 200 }],
+      labels: { singular: 'Option', plural: 'Options' },
+      fields: [{ name: 'label', type: 'text', label: 'Option text', required: true, maxLength: 200 }],
     },
     {
       name: 'selectionMode',
       type: 'select',
-      label: 'Выбор ответа',
+      label: 'Answer selection',
       required: true,
       defaultValue: 'single',
       options: [
-        { label: 'Один вариант', value: 'single' },
-        { label: 'Несколько вариантов', value: 'multiple' },
+        { label: 'Single choice', value: 'single' },
+        { label: 'Multiple choices', value: 'multiple' },
       ],
     },
     {
       name: 'allowVoteChange',
       type: 'checkbox',
-      label: 'Разрешить изменить голос',
+      label: 'Allow vote changes',
       defaultValue: false,
     },
     {
       name: 'resultsVisibility',
       type: 'select',
-      label: 'Когда показывать результаты',
+      label: 'When to show results',
       required: true,
       defaultValue: 'afterVote',
       options: [
-        { label: 'После голосования', value: 'afterVote' },
-        { label: 'Всегда', value: 'always' },
-        { label: 'Только после закрытия', value: 'afterClose' },
+        { label: 'After voting', value: 'afterVote' },
+        { label: 'Always', value: 'always' },
+        { label: 'Only after closing', value: 'afterClose' },
       ],
     },
     {
       name: 'startsAt',
       type: 'date',
-      label: 'Дата и время начала',
-      admin: { description: 'Оставьте пустым, чтобы опрос был доступен сразу.' },
+      label: 'Start date and time',
+      admin: { description: 'Leave empty to make the poll available immediately.' },
     },
     {
       name: 'endsAt',
       type: 'date',
-      label: 'Дата и время окончания',
-      admin: { description: 'Оставьте пустым, чтобы не ограничивать срок.' },
+      label: 'End date and time',
+      admin: { description: 'Leave empty for no end date.' },
     },
     {
       name: 'status',
       type: 'select',
-      label: 'Состояние',
+      label: 'Status',
       required: true,
       defaultValue: 'draft',
       options: [
-        { label: 'Черновик', value: 'draft' },
-        { label: 'Открыт', value: 'open' },
-        { label: 'Закрыт', value: 'closed' },
+        { label: 'Draft', value: 'draft' },
+        { label: 'Open', value: 'open' },
+        { label: 'Closed', value: 'closed' },
       ],
       index: true,
     },

@@ -11,14 +11,14 @@ const dimensionField = (name: string, label: string, defaultValue: number) => ({
   min: 1,
   max: 1000,
   admin: {
-    description: 'Максимальное значение в пикселях. Изображение сохраняет исходные пропорции.',
+    description: 'Maximum value in pixels. The image retains its original aspect ratio.',
     step: 1,
   },
   validate: (value: unknown) =>
     value === null || value === undefined ||
     (typeof value === 'number' && Number.isSafeInteger(value) && value >= 1 && value <= 1000)
       ? true
-      : 'Укажите целое число от 1 до 1000.',
+      : 'Enter an integer between 1 and 1000.',
 })
 
 const logoFields = (mobileWidth: number) => [
@@ -26,56 +26,56 @@ const logoFields = (mobileWidth: number) => [
     name: 'logo',
     type: 'upload' as const,
     relationTo: 'media' as const,
-    label: 'Логотип для светлой темы',
+    label: 'Light theme logo',
     admin: {
-      description: 'Основной логотип для светлой темы. Используется также, если вариант для тёмной темы не выбран.',
+      description: 'The primary logo for the light theme. Also used when no dark theme logo is selected.',
     },
   },
   {
     name: 'darkLogo',
     type: 'upload' as const,
     relationTo: 'media' as const,
-    label: 'Логотип для тёмной темы',
+    label: 'Dark theme logo',
     admin: {
-      description: 'Необязательный вариант для тёмной темы. Если не выбран, используется логотип светлой темы.',
+      description: 'Optional logo for the dark theme. The light theme logo is used if none is selected.',
     },
   },
-  dimensionField('width', 'Максимальная ширина на ПК (px)', 150),
-  dimensionField('mobileWidth', 'Максимальная ширина на телефоне (px)', mobileWidth),
-  dimensionField('height', 'Максимальная высота (px)', 34),
+  dimensionField('width', 'Maximum desktop width (px)', 150),
+  dimensionField('mobileWidth', 'Maximum mobile width (px)', mobileWidth),
+  dimensionField('height', 'Maximum height (px)', 34),
 ]
 
 export const SiteIdentity: GlobalConfig = {
   slug: 'site-identity',
-  label: 'Идентификация сайта',
+  label: 'Site Identity',
   access: {
     read: () => true,
     update: authenticated,
   },
   admin: {
     group: 'Settings',
-    description: 'Логотипы сайта для светлой и тёмной тем, а также фавикон.',
+    description: 'Site logos for light and dark themes, plus the favicon.',
   },
   fields: [
     {
       name: 'header',
       type: 'group',
-      label: 'Логотип шапки',
+      label: 'Header logo',
       fields: logoFields(110),
     },
     {
       name: 'footer',
       type: 'group',
-      label: 'Логотип подвала',
+      label: 'Footer logo',
       fields: logoFields(120),
     },
     {
       name: 'favicon',
       type: 'upload',
       relationTo: 'media',
-      label: 'Фавикон',
+      label: 'Favicon',
       admin: {
-        description: 'Выберите или замените SVG, PNG или ICO в общей медиатеке. Если файл не выбран, используются текущие favicon.ico и favicon.svg.',
+        description: 'Select or replace an SVG, PNG, or ICO file in the media library. If no file is selected, the current favicon.ico and favicon.svg files are used.',
       },
     },
   ],

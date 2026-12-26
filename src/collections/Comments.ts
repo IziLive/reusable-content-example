@@ -8,8 +8,8 @@ export const Comments: CollectionConfig = {
     useAsTitle: 'authorName',
     defaultColumns: ['authorName', 'body', 'page', 'status', 'moderationReason', 'createdAt'],
     listSearchableFields: ['authorName', 'body'],
-    group: 'Обратная связь',
-    description: 'Очередь комментариев: используйте фильтр по статусу «На проверке», чтобы открыть сообщения для модерации. В списке видны текст, страница и причина автоматического решения. Email доступен только администраторам.',
+    group: 'Engagement',
+    description: 'Comment moderation queue. Use the Pending status filter to review submitted messages. The list shows the comment, page, and automated moderation reason. Email addresses are visible to administrators only.',
   },
   access: {
     read: ({ req }) =>
@@ -22,7 +22,7 @@ export const Comments: CollectionConfig = {
     {
       name: 'page',
       type: 'relationship',
-      label: 'Страница',
+      label: 'Page',
       relationTo: 'pages',
       required: true,
       index: true,
@@ -30,10 +30,10 @@ export const Comments: CollectionConfig = {
     {
       name: 'parent',
       type: 'relationship',
-      label: 'Ответ на комментарий',
+      label: 'Reply to comment',
       relationTo: 'comments',
       admin: {
-        description: 'Родительский комментарий, если это ответ.',
+        description: 'The parent comment, if this is a reply.',
         components: {
           Cell: '@/components/Comments/ParentCell',
         },
@@ -42,35 +42,35 @@ export const Comments: CollectionConfig = {
     {
       name: 'authorName',
       type: 'text',
-      label: 'Имя или псевдоним',
+      label: 'Name or nickname',
       required: true,
       maxLength: 60,
     },
     {
       name: 'email',
       type: 'email',
-      label: 'Email (приватный)',
+      label: 'Email (private)',
       access: {
         read: ({ req }) => Boolean(req.user),
       },
       admin: {
-        description: 'Необязателен. Не показывается посетителям сайта.',
+        description: 'Optional. Not visible to site visitors.',
       },
     },
     {
       name: 'body',
       type: 'textarea',
-      label: 'Текст комментария',
+      label: 'Comment text',
       required: true,
       maxLength: 2000,
     },
     {
       name: 'moderationReason',
       type: 'text',
-      label: 'Причина решения модерации',
+      label: 'Moderation reason',
       admin: {
         readOnly: true,
-        description: 'Заполняется автоматически при отправке комментария.',
+        description: 'Automatically populated when a comment is submitted.',
         components: {
           Cell: '@/components/Comments/ModerationReasonCell',
         },
@@ -79,14 +79,14 @@ export const Comments: CollectionConfig = {
     {
       name: 'status',
       type: 'select',
-      label: 'Статус',
+      label: 'Status',
       required: true,
       defaultValue: 'pending',
       options: [
-        { label: 'Опубликован', value: 'published' },
-        { label: 'На проверке', value: 'pending' },
-        { label: 'Отклонён', value: 'rejected' },
-        { label: 'Удалён', value: 'removed' },
+        { label: 'Published', value: 'published' },
+        { label: 'Pending', value: 'pending' },
+        { label: 'Rejected', value: 'rejected' },
+        { label: 'Removed', value: 'removed' },
       ],
       index: true,
     },

@@ -4,20 +4,20 @@ export const RelatedMaterials: Block = {
   slug: 'relatedMaterials',
   interfaceName: 'RelatedMaterialsBlock',
   labels: {
-    singular: 'Похожие материалы',
-    plural: 'Похожие материалы',
+    singular: 'Related content',
+    plural: 'Related content',
   },
   fields: [
     {
       name: 'title',
       type: 'text',
-      label: 'Заголовок блока',
+      label: 'Block heading',
       defaultValue: 'Похожие материалы',
     },
     {
       name: 'limit',
       type: 'number',
-      label: 'Количество материалов',
+      label: 'Number of items',
       min: 1,
       max: 12,
       defaultValue: 4,
@@ -40,10 +40,10 @@ export const RelatedMaterials: Block = {
       type: 'relationship',
       relationTo: 'pages',
       hasMany: true,
-      label: 'Материалы для показа в первую очередь',
+      label: 'Prioritized items',
       admin: {
         description:
-          'Выбранные материалы будут показаны первыми. Оставшиеся места автоматически заполнятся опубликованными страницами из общих категорий.',
+          'Selected items appear first. Any remaining slots are filled automatically with published pages from shared categories.',
       },
     },
   ],

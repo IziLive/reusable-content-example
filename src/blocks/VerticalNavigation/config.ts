@@ -23,27 +23,27 @@ const createSectionFields = (): Field[] => [
   {
     name: 'type',
     type: 'select',
-    label: 'Тип пункта',
+    label: 'Item type',
     defaultValue: 'link',
     options: [
-      { label: 'Ссылка / раздел', value: 'link' },
-      { label: 'Вопрос / Ответ', value: 'faq' },
+      { label: 'Link / section', value: 'link' },
+      { label: 'Question / answer', value: 'faq' },
     ],
   },
   {
     name: 'label',
     type: 'text',
-    label: 'Название пункта / вопрос',
+    label: 'Item title / question',
     required: true,
   },
   {
     name: 'anchor',
     type: 'text',
-    label: 'Идентификатор ссылки',
+    label: 'Anchor ID',
     required: false,
     admin: {
       condition: (_, siblingData) => siblingData?.type !== 'faq',
-      description: 'Уникальный идентификатор для ссылки, например engine-cooling.',
+      description: 'A unique anchor ID, for example engine-cooling.',
     },
     validate: (
       value: Parameters<NonNullable<Extract<Field, { type: 'text' }>['validate']>>[0],
@@ -53,26 +53,26 @@ const createSectionFields = (): Field[] => [
       if (siblingData?.type === 'faq') return true
       return typeof value === 'string' && value.trim().length > 0
         ? true
-        : 'Укажите идентификатор ссылки.'
+        : 'Enter an anchor ID.'
     },
   },
   {
     name: 'content',
     type: 'blocks',
-    label: 'Содержимое раздела',
+    label: 'Section content',
     blocks: sectionContentBlocks,
     admin: {
       condition: (_, siblingData) => siblingData?.type !== 'faq',
-      description: 'Содержимое, которое будет показано при выборе этого пункта.',
+      description: 'Content displayed when this item is selected.',
     },
   },
   {
     name: 'answer',
     type: 'richText',
-    label: 'Ответ',
+    label: 'Answer',
     admin: {
       condition: (_, siblingData) => siblingData?.type === 'faq',
-      description: 'Форматированный ответ. Поддерживаются изображения, ссылки, таблицы и оформление текста.',
+      description: 'Formatted answer. Images, links, tables, and text formatting are supported.',
     },
     editor: lexicalEditor({
       features: ({ defaultFeatures, rootFeatures }) => [
@@ -106,21 +106,21 @@ export const VerticalNavigation: Block = {
   slug: 'verticalNavigation',
   interfaceName: 'VerticalNavigationBlock',
   labels: {
-    singular: 'Вертикальное меню',
-    plural: 'Вертикальные меню',
+    singular: 'Vertical navigation',
+    plural: 'Vertical navigation',
   },
   fields: [
     {
       name: 'items',
       type: 'array',
-      label: 'Разделы меню',
+      label: 'Menu sections',
       minRows: 1,
       fields: [
         ...createSectionFields(),
         {
           name: 'children',
           type: 'array',
-          label: 'Вложенные пункты',
+          label: 'Nested items',
           admin: {
             initCollapsed: true,
           },
@@ -131,22 +131,22 @@ export const VerticalNavigation: Block = {
     {
       name: 'accordionMode',
       type: 'select',
-      label: 'Поведение вопросов и ответов',
+      label: 'Question and answer behavior',
       defaultValue: 'single',
       options: [
-        { label: 'Только один открытый ответ', value: 'single' },
-        { label: 'Можно открыть несколько ответов', value: 'multiple' },
+        { label: 'Only one answer open at a time', value: 'single' },
+        { label: 'Multiple answers can be open', value: 'multiple' },
       ],
       admin: {
-        description: 'Определяет, закрывается ли предыдущий ответ при открытии следующего.',
+        description: 'Determines whether the previously opened answer closes when another answer is opened.',
       },
     },
     {
       name: 'defaultActive',
       type: 'text',
-      label: 'Первоначально открытый раздел',
+      label: 'Initially open section',
       admin: {
-        description: 'Идентификатор раздела из поля «Идентификатор ссылки».',
+        description: 'The section ID from the Anchor ID field.',
       },
     },
   ],

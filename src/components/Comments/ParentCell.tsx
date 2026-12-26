@@ -6,7 +6,7 @@ type ParentCellProps = {
 
 export default function ParentCell({ cellData }: ParentCellProps) {
   if (cellData == null || cellData === '') {
-    return <span>Нет ответа</span>
+    return <span>No reply</span>
   }
 
   if (typeof cellData === 'object') {
@@ -18,5 +18,5 @@ export default function ParentCell({ cellData }: ParentCellProps) {
 
   // Payload returns relationship IDs when the relationship is not populated.
   // Never expose the raw database ID in the admin list.
-  return <span>Ответ на комментарий</span>
+  return <span>Reply to comment</span>
 }
