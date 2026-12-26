@@ -50,7 +50,7 @@ export const link: LinkType = ({ appearances, disableLabel = false, overrides = 
                 value: 'custom',
               },
               {
-                label: 'Всплывающее окно',
+                label: 'Popup',
                 value: 'popup',
               },
             ],
@@ -76,11 +76,11 @@ export const link: LinkType = ({ appearances, disableLabel = false, overrides = 
       name: 'popup',
       type: 'relationship',
       relationTo: 'popups',
-      label: 'Всплывающее окно',
+      label: 'Popup',
       required: true,
       admin: {
         condition: (_, siblingData) => siblingData?.type === 'popup',
-        description: 'Выберите всплывающее окно, которое нужно открыть.',
+        description: 'Select the popup to open.',
       },
     },
     {
