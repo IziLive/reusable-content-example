@@ -5,8 +5,7 @@ import { migrations } from './migrations'
 
 import path from 'path'
 import { buildConfig, type CollectionConfig, type PayloadRequest } from 'payload'
-import { ru } from 'payload/i18n/ru'
-import { ruAdminOverrides } from './i18n/ru-admin-overrides'
+import { en } from 'payload/i18n/en'
 import { fileURLToPath } from 'url'
 
 import { Categories } from './collections/Categories'
@@ -60,11 +59,8 @@ export default buildConfig({
     admin: adminPath,
   },
   i18n: {
-    fallbackLanguage: 'ru',
-    supportedLanguages: { ru },
-    translations: {
-      ru: ruAdminOverrides,
-    },
+    fallbackLanguage: 'en',
+    supportedLanguages: { en },
   },
   admin: {
     components: {
