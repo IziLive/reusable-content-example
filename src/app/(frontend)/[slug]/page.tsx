@@ -9,7 +9,8 @@ import { homeStatic } from '@/endpoints/seed/home-static'
 
 import { RenderBlocks } from '@/blocks/RenderBlocks'
 import { RenderHero } from '@/heros/RenderHero'
-import { generateMeta } from '@/utilities/generateMeta'
+import { generateMeta, getOpenGraphData } from '@/utilities/generateMeta'
+import { OpenGraphMetadata } from '@/components/OpenGraphMetadata'
 import PageClient from './page.client'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
 import { getServerSideURL } from '@/utilities/getURL'
@@ -39,6 +40,7 @@ export default async function Page({ params: paramsPromise }: Args) {
   if (!page) return <PayloadRedirects url={url} />
 
   const { hero, layout, topArea, sidebar, bottomArea } = page
+  const openGraph = getOpenGraphData(page)
   const currentPageId = page.id
   const payload = await getPayload({ config: configPromise })
   const globalProtection = await payload.findGlobal({
@@ -106,6 +108,7 @@ export default async function Page({ params: paramsPromise }: Args) {
   return (
     <article className="pt-16 pb-24">
       <PageClient />
+      <OpenGraphMetadata {...openGraph} />
       {draft && <LivePreviewListener />}
       <RenderHero {...hero} />
 
