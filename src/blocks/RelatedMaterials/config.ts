@@ -11,7 +11,7 @@ export const RelatedMaterials: Block = {
     {
       name: 'title',
       type: 'text',
-      label: 'Heading блока',
+      label: 'Block heading',
       defaultValue: 'Похожие материалы',
     },
     {
