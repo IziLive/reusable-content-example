@@ -14,7 +14,6 @@ import '@/components/CookieConsent/styles.css'
 import { Header } from '@/Header/Component'
 import { Providers } from '@/providers'
 import { InitTheme } from '@/providers/Theme/InitTheme'
-import { mergeOpenGraph } from '@/utilities/mergeOpenGraph'
 
 import './globals.css'
 import '@/custom/styles/custom.css'
@@ -58,6 +57,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
 export const metadata: Metadata = {
   metadataBase: new URL(getServerSideURL()),
-  openGraph: mergeOpenGraph(),
+  openGraph: null,
   twitter: null,
 }
