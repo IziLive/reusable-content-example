@@ -12,8 +12,8 @@ const StatisticsField: React.FC = () => {
       .then((r) => r.ok ? r.json() : null).then((data) => { if (data) setStats(data) }).catch(() => {})
   }, [quizID])
   return <div className="field-type">
-    <label className="field-label">Статистика прохождений</label>
-    {stats ? <p>Завершённых попыток: {stats.attempts}. Средний результат: {stats.averagePercent}%. Успешно пройдено: {stats.passed}.</p> : <p>Статистика появится после первых завершённых тестов.</p>}
+    <label className="field-label">Quiz statistics</label>
+    {stats ? <p>Completed attempts: {stats.attempts}. Average score: {stats.averagePercent}%. Passed: {stats.passed}.</p> : <p>Statistics will appear after the first quizzes are completed.</p>}
   </div>
 }
 export default StatisticsField
