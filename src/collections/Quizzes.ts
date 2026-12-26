@@ -45,7 +45,7 @@ export const Quizzes: CollectionConfig = {
       options: [{ label: 'Draft', value: 'draft' }, { label: 'Published', value: 'published' }, { label: 'Closed', value: 'closed' }],
     },
     {
-      name: 'questions', type: 'array', label: 'Questionы', minRows: 1, labels: { singular: 'Question', plural: 'Questionы' },
+      name: 'questions', type: 'array', label: 'Questions', minRows: 1, labels: { singular: 'Question', plural: 'Questions' },
       fields: [
         { name: 'prompt', type: 'richText', label: 'Question', required: true },
         { name: 'image', type: 'upload', relationTo: 'media', label: 'Image' },
@@ -54,7 +54,7 @@ export const Quizzes: CollectionConfig = {
           options: [{ label: 'Single choice', value: 'single' }, { label: 'Multiple choices', value: 'multiple' }],
         },
         {
-          name: 'options', type: 'array', label: 'Answer options', minRows: 2, labels: { singular: 'Option', plural: 'Optionы' },
+          name: 'options', type: 'array', label: 'Answer options', minRows: 2, labels: { singular: 'Option', plural: 'Options' },
           fields: [
             { name: 'label', type: 'text', label: 'Option text', required: true },
             { name: 'isCorrect', type: 'checkbox', label: 'Correct answer', defaultValue: false },
