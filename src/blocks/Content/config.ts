@@ -19,49 +19,49 @@ import {
 const InfoCallout: Block = {
   slug: 'infoCallout',
   labels: {
-    singular: 'Информационный блок',
-    plural: 'Информационные блоки',
+    singular: 'Info callout',
+    plural: 'Info callouts',
   },
   fields: [
     {
       name: 'preset',
       type: 'select',
-      label: 'Готовое оформление',
+      label: 'Preset style',
       defaultValue: 'blue',
       options: [
-        { label: 'Голубое', value: 'blue' },
-        { label: 'Жёлтое', value: 'amber' },
-        { label: 'Зелёное', value: 'green' },
-        { label: 'Красное', value: 'rose' },
-        { label: 'Нейтральное', value: 'neutral' },
-        { label: 'Своё оформление', value: 'custom' },
+        { label: 'Blue', value: 'blue' },
+        { label: 'Yellow', value: 'amber' },
+        { label: 'Green', value: 'green' },
+        { label: 'Red', value: 'rose' },
+        { label: 'Neutral', value: 'neutral' },
+        { label: 'Custom style', value: 'custom' },
       ],
     },
     {
       name: 'icon',
       type: 'select',
-      label: 'Иконка',
+      label: 'Icon',
       defaultValue: 'lightbulb',
       options: [
-        { label: 'Лампочка', value: 'lightbulb' },
-        { label: 'Информация', value: 'info' },
-        { label: 'Предупреждение', value: 'alert' },
-        { label: 'Галочка', value: 'check' },
-        { label: 'Крестик', value: 'x' },
-        { label: 'Звезда', value: 'star' },
-        { label: 'Колокольчик', value: 'bell' },
-        { label: 'Книга', value: 'book' },
-        { label: 'Защита', value: 'shield' },
-        { label: 'Молния', value: 'zap' },
-        { label: 'Сердце', value: 'heart' },
-        { label: 'Вопрос', value: 'help' },
-        { label: 'Без иконки', value: 'none' },
+        { label: 'Light bulb', value: 'lightbulb' },
+        { label: 'Information', value: 'info' },
+        { label: 'Warning', value: 'alert' },
+        { label: 'Check mark', value: 'check' },
+        { label: 'Cross', value: 'x' },
+        { label: 'Star', value: 'star' },
+        { label: 'Bell', value: 'bell' },
+        { label: 'Book', value: 'book' },
+        { label: 'Shield', value: 'shield' },
+        { label: 'Lightning', value: 'zap' },
+        { label: 'Heart', value: 'heart' },
+        { label: 'Question', value: 'help' },
+        { label: 'No icon', value: 'none' },
       ],
     },
     {
       name: 'iconColor',
       type: 'text',
-      label: 'Цвет иконки',
+      label: 'Icon color',
       admin: {
         placeholder: '#2563eb',
         description: 'Необязательно. HEX-код, например #2563eb.',
@@ -70,19 +70,19 @@ const InfoCallout: Block = {
     {
       name: 'iconSize',
       type: 'select',
-      label: 'Размер иконки',
+      label: 'Icon size',
       defaultValue: '24',
       options: [
-        { label: 'Маленькая', value: '18' },
-        { label: 'Обычная', value: '24' },
-        { label: 'Большая', value: '30' },
-        { label: 'Крупная', value: '36' },
+        { label: 'Small', value: '18' },
+        { label: 'Regular', value: '24' },
+        { label: 'Large', value: '30' },
+        { label: 'Extra large', value: '36' },
       ],
     },
     {
       name: 'backgroundColor',
       type: 'text',
-      label: 'Цвет фона',
+      label: 'Background color',
       admin: {
         placeholder: '#eff6ff',
         description: 'Необязательно. HEX-код, например #eff6ff.',
@@ -91,7 +91,7 @@ const InfoCallout: Block = {
     {
       name: 'borderColor',
       type: 'text',
-      label: 'Цвет рамки',
+      label: 'Border color',
       admin: {
         placeholder: '#bfdbfe',
         description: 'Необязательно. HEX-код, например #bfdbfe.',
@@ -100,7 +100,7 @@ const InfoCallout: Block = {
     {
       name: 'accentColor',
       type: 'text',
-      label: 'Цвет боковой полосы',
+      label: 'Accent bar color',
       admin: {
         placeholder: '#2563eb',
         description: 'Необязательно. HEX-код, например #2563eb.',
@@ -109,67 +109,67 @@ const InfoCallout: Block = {
     {
       name: 'borderWidth',
       type: 'number',
-      label: 'Толщина рамки',
+      label: 'Border width',
       min: 0,
       max: 8,
       defaultValue: 1,
       admin: {
-        description: 'В пикселях. Значение 0 отключает внешнюю рамку, боковая полоса остаётся.',
+        description: 'In pixels. A value of 0 disables the outer border; the accent bar remains.',
       },
     },
     {
       name: 'accentWidth',
       type: 'number',
-      label: 'Толщина боковой полосы',
+      label: 'Accent bar width',
       min: 2,
       max: 12,
       defaultValue: 4,
       admin: {
-        description: 'В пикселях. Не зависит от толщины внешней рамки.',
+        description: 'In pixels. Independent of the outer border width.',
       },
     },
     {
       name: 'borderStyle',
       type: 'select',
-      label: 'Стиль рамки',
+      label: 'Border style',
       defaultValue: 'solid',
       options: [
-        { label: 'Сплошная', value: 'solid' },
-        { label: 'Пунктирная', value: 'dashed' },
-        { label: 'Точечная', value: 'dotted' },
+        { label: 'Solid', value: 'solid' },
+        { label: 'Dashed', value: 'dashed' },
+        { label: 'Dotted', value: 'dotted' },
       ],
     },
     {
       name: 'accentStyle',
       type: 'select',
-      label: 'Стиль боковой полосы',
+      label: 'Accent bar style',
       defaultValue: 'solid',
       options: [
-        { label: 'Сплошная', value: 'solid' },
-        { label: 'Градиент', value: 'gradient' },
-        { label: 'Полосатая', value: 'striped' },
+        { label: 'Solid', value: 'solid' },
+        { label: 'Gradient', value: 'gradient' },
+        { label: 'Striped', value: 'striped' },
       ],
     },
     {
       name: 'radius',
       type: 'number',
-      label: 'Скругление углов',
+      label: 'Corner radius',
       min: 0,
       max: 32,
       defaultValue: 8,
       admin: {
-        description: 'В пикселях.',
+        description: 'In pixels.',
       },
     },
     {
       name: 'title',
       type: 'text',
-      label: 'Заголовок',
+      label: 'Heading',
     },
     {
       name: 'content',
       type: 'textarea',
-      label: 'Текст сообщения',
+      label: 'Message text',
       required: true,
       admin: {
         rows: 4,
@@ -181,8 +181,8 @@ const InfoCallout: Block = {
 const ImageText: Block = {
   slug: 'imageText',
   labels: {
-    singular: 'Изображение и текст',
-    plural: 'Изображения и текст',
+    singular: 'Image and text',
+    plural: 'Images and text',
   },
   fields: [
     {
@@ -190,33 +190,33 @@ const ImageText: Block = {
       type: 'upload',
       relationTo: 'media',
       required: true,
-      label: 'Изображение',
+      label: 'Image',
     },
     {
       name: 'position',
       type: 'select',
-      label: 'Расположение изображения',
+      label: 'Image position',
       defaultValue: 'left',
       options: [
-        { label: 'Слева', value: 'left' },
-        { label: 'Справа', value: 'right' },
+        { label: 'Left', value: 'left' },
+        { label: 'Right', value: 'right' },
       ],
     },
     {
       name: 'imageWidth',
       type: 'select',
-      label: 'Ширина изображения',
+      label: 'Image width',
       defaultValue: '40',
       options: [
-        { label: 'Одна треть', value: '33' },
+        { label: 'One third', value: '33' },
         { label: '40%', value: '40' },
-        { label: 'Половина', value: '50' },
+        { label: 'Half', value: '50' },
       ],
     },
     {
       name: 'text',
       type: 'richText',
-      label: 'Текст рядом с изображением',
+      label: 'Text beside image',
       required: true,
       editor: lexicalEditor({
         features: ({ defaultFeatures, rootFeatures }) => [
@@ -232,45 +232,45 @@ const ImageText: Block = {
 
 const ContentButton: Block = {
   slug: 'contentButton',
-  labels: { singular: 'Кнопка', plural: 'Кнопки' },
+  labels: { singular: 'Button', plural: 'Buttons' },
   fields: [
-    { name: 'label', type: 'text', label: 'Текст кнопки', required: true, maxLength: 80 },
+    { name: 'label', type: 'text', label: 'Button label', required: true, maxLength: 80 },
     {
       name: 'action',
       type: 'select',
-      label: 'Действие',
+      label: 'Action',
       defaultValue: 'link',
       required: true,
       options: [
-        { label: 'Перейти по ссылке', value: 'link' },
-        { label: 'Открыть всплывающее окно', value: 'popup' },
+        { label: 'Follow link', value: 'link' },
+        { label: 'Open popup', value: 'popup' },
       ],
     },
     {
       name: 'url',
       type: 'text',
-      label: 'Адрес ссылки',
+      label: 'Link URL',
       admin: {
         condition: (_, siblingData) => siblingData?.action === 'link',
-        description: 'Внутренний путь, например /contacts, или полный внешний адрес.',
+        description: 'An internal path, for example /contacts, or a full external URL.',
       },
     },
     {
       name: 'popup',
       type: 'relationship',
       relationTo: 'popups',
-      label: 'Всплывающее окно',
+      label: 'Popup',
       admin: { condition: (_, siblingData) => siblingData?.action === 'popup' },
       filterOptions: () => ({ status: { equals: 'published' }, enabled: { equals: true } }),
     },
     {
       name: 'appearance',
       type: 'select',
-      label: 'Оформление',
+      label: 'Appearance',
       defaultValue: 'primary',
       options: [
-        { label: 'Основная', value: 'primary' },
-        { label: 'Второстепенная', value: 'secondary' },
+        { label: 'Primary', value: 'primary' },
+        { label: 'Secondary', value: 'secondary' },
       ],
     },
   ],
@@ -279,19 +279,19 @@ const ContentButton: Block = {
 const HTMLCode: Block = {
   slug: 'htmlCode',
   labels: {
-    singular: 'HTML-код',
-    plural: 'HTML-код',
+    singular: 'HTML code',
+    plural: 'HTML code',
   },
   fields: [
     {
       name: 'html',
       type: 'textarea',
-      label: 'HTML-код',
+      label: 'HTML code',
       required: true,
       admin: {
         rows: 16,
         description:
-          'HTML отображается в изолированном адаптивном окне. Высота подстраивается автоматически. Скрипты пользовательского HTML не выполняются; цвета и шрифты по умолчанию наследуются от темы сайта. Явно заданные стили сохраняются.',
+          'HTML is displayed in an isolated, responsive frame. Its height adjusts automatically. Scripts in custom HTML are not executed. Colors and fonts inherit from the site theme by default; explicitly defined styles are preserved.',
       },
     },
   ],
@@ -304,59 +304,59 @@ export const Content: Block = {
     {
       name: 'protection',
       type: 'group',
-      label: 'Защита этого блока',
+      label: 'Shield этого блока',
       admin: {
-        description: 'Наследует настройки материала или задаёт исключение для этого блока.',
+        description: 'Inherits the page settings or defines an exception for this block.',
       },
       fields: [
         {
           name: 'mode',
           type: 'select',
-          label: 'Режим',
+          label: 'Mode',
           defaultValue: 'inherit',
           options: [
-            { label: 'Наследовать настройки материала', value: 'inherit' },
-            { label: 'Индивидуальные настройки', value: 'custom' },
-            { label: 'Отключить защиту для блока', value: 'disabled' },
+            { label: 'Inherit page settings', value: 'inherit' },
+            { label: 'Custom settings', value: 'custom' },
+            { label: 'Disable protection for this block', value: 'disabled' },
           ],
         },
         {
           name: 'textMode',
           type: 'select',
-          label: 'Копирование текста',
+          label: 'Text copying',
           defaultValue: 'allow',
           options: [
-            { label: 'Разрешить копирование', value: 'allow' },
-            { label: 'Запретить обычное копирование', value: 'block' },
-            { label: 'Копировать со ссылкой на источник', value: 'append-source' },
+            { label: 'Allow copying', value: 'allow' },
+            { label: 'Prevent standard copying', value: 'block' },
+            { label: 'Copy with source link', value: 'append-source' },
           ],
           admin: { condition: (_, siblingData) => siblingData?.mode === 'custom' },
         },
         {
           name: 'disableTextSelection',
           type: 'checkbox',
-          label: 'Запретить выделение текста',
+          label: 'Disable text selection',
           defaultValue: false,
           admin: { condition: (_, siblingData) => siblingData?.mode === 'custom' },
         },
         {
           name: 'blockContextMenu',
           type: 'checkbox',
-          label: 'Блокировать контекстное меню',
+          label: 'Disable the context menu',
           defaultValue: false,
           admin: { condition: (_, siblingData) => siblingData?.mode === 'custom' },
         },
         {
           name: 'protectImages',
           type: 'checkbox',
-          label: 'Защищать изображения в этом блоке',
+          label: 'Protect images in this block',
           defaultValue: false,
           admin: { condition: (_, siblingData) => siblingData?.mode === 'custom' },
         },
         {
           name: 'preventImageDrag',
           type: 'checkbox',
-          label: 'Запретить перетаскивание изображений',
+          label: 'Prevent image dragging',
           defaultValue: true,
           admin: {
             condition: (_, siblingData) =>
@@ -366,7 +366,7 @@ export const Content: Block = {
         {
           name: 'blockImageContextMenu',
           type: 'checkbox',
-          label: 'Блокировать меню изображений',
+          label: 'Disable the image context menu',
           defaultValue: true,
           admin: {
             condition: (_, siblingData) =>
