@@ -6,6 +6,7 @@ import { migrations } from './migrations'
 import path from 'path'
 import { buildConfig, type CollectionConfig, type PayloadRequest } from 'payload'
 import { ru } from 'payload/i18n/ru'
+import { ruAdminOverrides } from './i18n/ru-admin-overrides'
 import { fileURLToPath } from 'url'
 
 import { Categories } from './collections/Categories'
@@ -62,11 +63,7 @@ export default buildConfig({
     fallbackLanguage: 'ru',
     supportedLanguages: { ru },
     translations: {
-      ru: {
-        general: {
-          creatingNewLabel: 'Новое {{label}}',
-        },
-      },
+      ru: ruAdminOverrides,
     },
   },
   admin: {
