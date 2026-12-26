@@ -5,5 +5,5 @@ type ModerationReasonCellProps = {
 }
 
 export default function ModerationReasonCell({ cellData }: ModerationReasonCellProps) {
-  return <span>{cellData == null || cellData === '' ? 'Нет решения' : String(cellData)}</span>
+  return <span>{cellData == null || cellData === '' ? 'No decision' : String(cellData)}</span>
 }
