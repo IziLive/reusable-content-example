@@ -64,7 +64,7 @@ const InfoCallout: Block = {
       label: 'Icon color',
       admin: {
         placeholder: '#2563eb',
-        description: 'Необязательно. HEX-код, например #2563eb.',
+        description: 'Optional. HEX color, for example #2563eb.',
       },
     },
     {
@@ -85,7 +85,7 @@ const InfoCallout: Block = {
       label: 'Background color',
       admin: {
         placeholder: '#eff6ff',
-        description: 'Необязательно. HEX-код, например #eff6ff.',
+        description: 'Optional. HEX color, for example #eff6ff.',
       },
     },
     {
@@ -94,7 +94,7 @@ const InfoCallout: Block = {
       label: 'Border color',
       admin: {
         placeholder: '#bfdbfe',
-        description: 'Необязательно. HEX-код, например #bfdbfe.',
+        description: 'Optional. HEX color, for example #bfdbfe.',
       },
     },
     {
@@ -103,7 +103,7 @@ const InfoCallout: Block = {
       label: 'Accent bar color',
       admin: {
         placeholder: '#2563eb',
-        description: 'Необязательно. HEX-код, например #2563eb.',
+        description: 'Optional. HEX color, for example #2563eb.',
       },
     },
     {
@@ -304,7 +304,7 @@ export const Content: Block = {
     {
       name: 'protection',
       type: 'group',
-      label: 'Shield этого блока',
+      label: 'Block protection',
       admin: {
         description: 'Inherits the page settings or defines an exception for this block.',
       },
