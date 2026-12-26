@@ -44,5 +44,6 @@ export const generateMeta = async (args: { doc: Partial<Page> | null }): Promise
       url: Array.isArray(doc?.slug) ? doc?.slug.join('/') : '/',
     }),
     title,
+    twitter: null,
   }
 }
