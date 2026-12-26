@@ -12,7 +12,7 @@ export const CommentsBlock: Block = {
       name: 'title',
       type: 'text',
       label: 'Heading',
-      defaultValue: 'Comments',
+      defaultValue: 'Комментарии',
     },
   ],
 }
