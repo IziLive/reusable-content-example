@@ -38,7 +38,7 @@ export const Polls: CollectionConfig = {
         const removed = previousOptions.filter((option) => option.id && !nextIDs.has(String(option.id)))
 
         if (removed.length) {
-          throw new Error('Answer options cannot be deleted because this poll already has votes. You can edit an option's text or close the poll.')
+          throw new Error("Answer options cannot be deleted because this poll already has votes. You can edit an option's text or close the poll.")
         }
 
         return data
