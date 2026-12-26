@@ -4,15 +4,15 @@ export const CommentsBlock: Block = {
   slug: 'comments',
   interfaceName: 'CommentsBlock',
   labels: {
-    singular: 'Комментарии',
-    plural: 'Комментарии',
+    singular: 'Comments',
+    plural: 'Comments',
   },
   fields: [
     {
       name: 'title',
       type: 'text',
-      label: 'Заголовок',
-      defaultValue: 'Комментарии',
+      label: 'Heading',
+      defaultValue: 'Comments',
     },
   ],
 }
