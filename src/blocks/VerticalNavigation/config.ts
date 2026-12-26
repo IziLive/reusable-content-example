@@ -146,7 +146,7 @@ export const VerticalNavigation: Block = {
       type: 'text',
       label: 'Initially open section',
       admin: {
-        description: 'Идентификатор раздела из поля «Anchor ID».',
+        description: 'The section ID from the Anchor ID field.',
       },
     },
   ],
