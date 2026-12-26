@@ -11,7 +11,7 @@ const dimensionField = (name: string, label: string, defaultValue: number) => ({
   min: 1,
   max: 1000,
   admin: {
-    description: 'Максимальное значение в пикселях. Image сохраняет исходные пропорции.',
+    description: 'Maximum value in pixels. The image retains its original aspect ratio.',
     step: 1,
   },
   validate: (value: unknown) =>
