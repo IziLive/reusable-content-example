@@ -23,7 +23,7 @@ export const ThemeToggle: React.FC = () => {
       onClick={() => {
         if (mounted) setTheme(isDark ? 'light' : 'dark')
       }}
-      className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-primary hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+      className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-primary"
     >
       {mounted && isDark ? <Sun size={20} aria-hidden="true" /> : <Moon size={20} aria-hidden="true" />}
     </button>
