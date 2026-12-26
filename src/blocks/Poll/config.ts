@@ -3,7 +3,7 @@ import type { Block } from 'payload'
 export const PollBlock: Block = {
   slug: 'poll',
   interfaceName: 'PollBlock',
-  labels: { singular: 'Poll', plural: 'Pollы' },
+  labels: { singular: 'Poll', plural: 'Polls' },
   fields: [
     {
       name: 'poll',
