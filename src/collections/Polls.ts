@@ -76,8 +76,8 @@ export const Polls: CollectionConfig = {
       label: 'Answer options',
       minRows: 2,
       maxRows: 20,
-      labels: { singular: 'Option', plural: 'Optionы' },
-      fields: [{ name: 'label', type: 'text', label: 'Text варианта', required: true, maxLength: 200 }],
+      labels: { singular: 'Option', plural: 'Options' },
+      fields: [{ name: 'label', type: 'text', label: 'Option text', required: true, maxLength: 200 }],
     },
     {
       name: 'selectionMode',
@@ -99,7 +99,7 @@ export const Polls: CollectionConfig = {
     {
       name: 'resultsVisibility',
       type: 'select',
-      label: 'Display trigger результаты',
+      label: 'When to show results',
       required: true,
       defaultValue: 'afterVote',
       options: [
