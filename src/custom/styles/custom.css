@@ -168,13 +168,36 @@ html[data-theme='light'] .payload-richtext blockquote {
   width: var(--callout-accent-width);
   border-radius: var(--callout-radius) 0 0 var(--callout-radius);
   content: '';
+  z-index: 1;
+}
+
+.payload-richtext .payload-callout--accent-gradient::after,
+.payload-richtext .payload-callout--accent-striped::after {
+  position: absolute;
+  top: calc(-0.25 * var(--callout-border-width));
+  bottom: calc(-0.25 * var(--callout-border-width));
+  left: calc(-1 * var(--callout-accent-width));
+  width: calc(var(--callout-accent-width) + var(--callout-border-width));
+  border-radius: var(--callout-radius) 0 0 var(--callout-radius);
+  background: var(--callout-background);
+  content: '';
+  z-index: 0;
 }
 
 .payload-richtext .payload-callout--accent-gradient::before {
-  background: linear-gradient(180deg, var(--callout-accent), transparent 95%);
+  top: calc(-1 * var(--callout-border-width));
+  bottom: calc(-1 * var(--callout-border-width));
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--callout-accent) 72%, transparent) 0%,
+    color-mix(in srgb, var(--callout-accent) 42%, transparent) 55%,
+    color-mix(in srgb, var(--callout-accent) 18%, transparent) 100%
+  );
 }
 
 .payload-richtext .payload-callout--accent-striped::before {
+  top: calc(-1 * var(--callout-border-width));
+  bottom: calc(-1 * var(--callout-border-width));
   background: repeating-linear-gradient(
     135deg,
     var(--callout-accent) 0,
@@ -185,6 +208,8 @@ html[data-theme='light'] .payload-richtext blockquote {
 }
 
 .payload-richtext .payload-callout__icon {
+  position: relative;
+  z-index: 2;
   display: inline-flex;
   flex: 0 0 auto;
   align-items: center;
@@ -195,6 +220,8 @@ html[data-theme='light'] .payload-richtext blockquote {
 }
 
 .payload-richtext .payload-callout__body {
+  position: relative;
+  z-index: 2;
   min-width: 0;
 }
 
