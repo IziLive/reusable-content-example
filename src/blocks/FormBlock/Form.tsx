@@ -30,6 +30,45 @@ const getErrorMessage = (data: unknown): string | undefined => {
   return undefined
 }
 
+const getUploadValidationError = (
+  fields: FormField[],
+  formData: FormData,
+): string | undefined => {
+  for (const field of fields) {
+    if (field.blockType !== 'upload') continue
+
+    const files = formData.getAll(field.name).filter(
+      (value): value is File => value instanceof File && value.size > 0,
+    )
+
+    const maxFileSize = field.maxFileSize ?? undefined
+    const allowedTypes = field.mimeTypes
+      ?.map((item) => item.mimeType)
+      .filter(Boolean) ?? []
+
+    for (const file of files) {
+      if (maxFileSize && file.size > maxFileSize) {
+        const maxSizeMB = maxFileSize / (1024 * 1024)
+        const formattedSize = Number.isInteger(maxSizeMB)
+          ? String(maxSizeMB)
+          : maxSizeMB.toFixed(2)
+
+        return `Файл «${file.name}» слишком большой. Максимальный размер: ${formattedSize} МБ.`
+      }
+
+      if (
+        allowedTypes.length > 0 &&
+        file.type &&
+        !allowedTypes.includes(file.type)
+      ) {
+        return `Формат файла «${file.name}» не поддерживается. Разрешены: ${allowedTypes.join(', ')}.`
+      }
+    }
+  }
+
+  return undefined
+}
+
 const FormFieldInput: React.FC<{ field: FormField; messageContent?: ReactNode }> = ({
   field,
   messageContent,
@@ -155,6 +194,12 @@ export const FormComponent: React.FC<{
       return [{ field: field.name, value }]
     })
 
+    const uploadValidationError = getUploadValidationError(fields, formData)
+    if (uploadValidationError) {
+      setErrorMessage(uploadValidationError)
+      return
+    }
+
     setIsSubmitting(true)
 
     try {
@@ -203,8 +248,19 @@ export const FormComponent: React.FC<{
 
       setIsSubmitted(true)
     } catch (error) {
+      const rawMessage =
+        error instanceof Error ? error.message : ''
+
+      const uploadField = fields.find(
+        (field) =>
+          field.blockType === 'upload' &&
+          rawMessage.includes(field.name),
+      )
+
       setErrorMessage(
-        error instanceof Error ? error.message : 'The form could not be submitted. Please try again.',
+        uploadField
+          ? 'Файл не прошёл проверку. Проверьте его размер и формат и попробуйте ещё раз.'
+          : rawMessage || 'Не удалось отправить форму. Попробуйте ещё раз.',
       )
     } finally {
       setIsSubmitting(false)
