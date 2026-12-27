@@ -112,7 +112,11 @@ export const plugins: Plugin[] = [
       enforceFormEmailRecipient(emails, process.env.FORM_BUILDER_DEFAULT_TO_EMAIL),
     fields: {
       payment: false,
+      radio: true,
+      date: true,
+      upload: true,
     },
+    uploadCollections: ['media'],
     formOverrides: {
       fields: ({ defaultFields }) => {
         return defaultFields.map((field) => {

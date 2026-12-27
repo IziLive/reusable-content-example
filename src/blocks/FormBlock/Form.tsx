@@ -40,6 +40,23 @@ const FormFieldInput: React.FC<{ field: FormField; messageContent?: ReactNode }>
 
   const label = field.label || field.name
 
+  if (field.blockType === 'upload') {
+    const accept = field.mimeTypes?.map((item) => item.mimeType).join(',')
+
+    return (
+      <label className="flex flex-col gap-2">
+        <span>{label}</span>
+        <Input
+          accept={accept || undefined}
+          multiple={field.multiple ?? false}
+          name={field.name}
+          required={field.required ?? false}
+          type="file"
+        />
+      </label>
+    )
+  }
+
   if (field.blockType === 'checkbox') {
     return (
       <label className="flex items-center gap-2">
@@ -127,7 +144,7 @@ export const FormComponent: React.FC<{
 
     const formData = new FormData(event.currentTarget)
     const submissionData = fields.flatMap((field) => {
-      if (field.blockType === 'message') return []
+      if (field.blockType === 'message' || field.blockType === 'upload') return []
 
       if (field.blockType === 'checkbox') {
         return [{ field: field.name, value: String(formData.get(field.name) === 'on') }]
@@ -141,15 +158,22 @@ export const FormComponent: React.FC<{
     setIsSubmitting(true)
 
     try {
+      const requestData = new FormData()
+      requestData.append('_payload', JSON.stringify({ form: form.id, submissionData }))
+
+      for (const field of fields) {
+        if (field.blockType !== 'upload') continue
+
+        for (const selectedFile of formData.getAll(field.name)) {
+          if (selectedFile instanceof File && selectedFile.size > 0) {
+            requestData.append(field.name, selectedFile)
+          }
+        }
+      }
+
       const response = await fetch('/api/form-submissions', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          form: form.id,
-          submissionData,
-        }),
+        body: requestData,
       })
 
       const responseText = await response.text()

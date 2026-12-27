@@ -42,6 +42,26 @@ const validSubmission = [
 ]
 
 describe('Form Builder submission validation', () => {
+  it('accepts an optional upload field without a text answer', () => {
+    const uploadForm = {
+      fields: [
+        { blockType: 'upload', name: 'attachment', required: false },
+      ],
+    }
+
+    expect(validateFormSubmission(uploadForm, [])).toBeUndefined()
+  })
+
+  it('does not expect required upload fields in submissionData', () => {
+    const uploadForm = {
+      fields: [
+        { blockType: 'upload', name: 'attachment', required: true },
+      ],
+    }
+
+    // File presence and required upload validation are handled by the plugin.
+    expect(validateFormSubmission(uploadForm, [])).toBeUndefined()
+  })
   it('accepts a valid submission', () => {
     expect(validateFormSubmission(form, validSubmission)).toBeUndefined()
   })

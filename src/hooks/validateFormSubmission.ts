@@ -10,6 +10,7 @@ const supportedFieldTypes = new Set([
   'email',
   'message',
   'number',
+  'upload',
   'radio',
   'select',
   'state',
@@ -55,7 +56,7 @@ export const validateFormSubmission = (
       return `The selected form contains an unsupported field type: ${String(blockType)}.`
     }
 
-    if (blockType === 'message') continue
+    if (blockType === 'message' || blockType === 'upload') continue
 
     const name = configuredField.name
     if (typeof name !== 'string' || name.length === 0) {
