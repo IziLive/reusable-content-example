@@ -139,21 +139,22 @@ export type SupportedTimezones =
   | 'Pacific/Fiji';
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LexicalNodes_FC1867CD".
+ * via the `definition` "LexicalNodes_5CCD1FA5".
  */
-export type LexicalNodes_FC1867CD =
+export type LexicalNodes_5CCD1FA5 =
   | SerializedTextNode
   | SerializedTabNode
   | SerializedLineBreakNode
-  | SerializedParagraphNode<LexicalNodes_FC1867CD>
-  | SerializedHeadingNode<LexicalNodes_FC1867CD, 'h1' | 'h2' | 'h3' | 'h4'>
-  | SerializedAutoLinkNode<LexicalNodes_FC1867CD, LexicalLinkFields>
-  | SerializedLinkNode<LexicalNodes_FC1867CD, LexicalLinkFields>
+  | SerializedParagraphNode<LexicalNodes_5CCD1FA5>
+  | SerializedHeadingNode<LexicalNodes_5CCD1FA5, 'h1' | 'h2' | 'h3' | 'h4'>
+  | SerializedAutoLinkNode<LexicalNodes_5CCD1FA5, LexicalLinkFields>
+  | SerializedLinkNode<LexicalNodes_5CCD1FA5, LexicalLinkFields>
   | SerializedUploadNode<'media', LexicalUploadFields_277D1FDE>
   | SerializedRelationshipNode<
       | 'pages'
       | 'comments'
       | 'polls'
+      | 'popups'
       | 'quizzes'
       | 'categories'
       | 'payload-kv'
@@ -164,20 +165,21 @@ export type LexicalNodes_FC1867CD =
     >;
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LexicalNodes_1C076BE5".
+ * via the `definition` "LexicalNodes_F3558FF4".
  */
-export type LexicalNodes_1C076BE5 =
+export type LexicalNodes_F3558FF4 =
   | SerializedTextNode
   | SerializedTabNode
   | SerializedLineBreakNode
-  | SerializedParagraphNode<LexicalNodes_1C076BE5>
-  | SerializedAutoLinkNode<LexicalNodes_1C076BE5, LexicalLinkFields>
-  | SerializedLinkNode<LexicalNodes_1C076BE5, LexicalLinkFields>
+  | SerializedParagraphNode<LexicalNodes_F3558FF4>
+  | SerializedAutoLinkNode<LexicalNodes_F3558FF4, LexicalLinkFields>
+  | SerializedLinkNode<LexicalNodes_F3558FF4, LexicalLinkFields>
   | SerializedUploadNode<'media', LexicalUploadFields_277D1FDE>
   | SerializedRelationshipNode<
       | 'pages'
       | 'comments'
       | 'polls'
+      | 'popups'
       | 'quizzes'
       | 'categories'
       | 'payload-kv'
@@ -187,25 +189,25 @@ export type LexicalNodes_1C076BE5 =
       | 'payload-migrations'
     >
   | SerializedHorizontalRuleNode
-  | SerializedQuoteNode<LexicalNodes_1C076BE5>
-  | SerializedListNode<LexicalNodes_1C076BE5>
-  | SerializedListItemNode<LexicalNodes_1C076BE5>
-  | SerializedHeadingNode<LexicalNodes_1C076BE5>;
+  | SerializedQuoteNode<LexicalNodes_F3558FF4>
+  | SerializedListNode<LexicalNodes_F3558FF4>
+  | SerializedListItemNode<LexicalNodes_F3558FF4>
+  | SerializedHeadingNode<LexicalNodes_F3558FF4>;
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LexicalNodes_0811978A".
+ * via the `definition` "LexicalNodes_57D73A21".
  */
-export type LexicalNodes_0811978A =
+export type LexicalNodes_57D73A21 =
   | SerializedTextNode
   | SerializedTabNode
   | SerializedLineBreakNode
-  | SerializedParagraphNode<LexicalNodes_0811978A>
+  | SerializedParagraphNode<LexicalNodes_57D73A21>
   | SerializedUploadNode<'media', LexicalUploadFields_277D1FDE>
-  | SerializedTableNode<LexicalNodes_0811978A>
-  | SerializedTableCellNode<LexicalNodes_0811978A>
-  | SerializedTableRowNode<LexicalNodes_0811978A>
-  | SerializedBlockNode<InfoCallout | ImageText>
-  | SerializedHeadingNode<LexicalNodes_0811978A, 'h2' | 'h3' | 'h4'>
+  | SerializedTableNode<LexicalNodes_57D73A21>
+  | SerializedTableCellNode<LexicalNodes_57D73A21>
+  | SerializedTableRowNode<LexicalNodes_57D73A21>
+  | SerializedBlockNode<InfoCallout | ImageText | ContentButton | HtmlCode>
+  | SerializedHeadingNode<LexicalNodes_57D73A21, 'h2' | 'h3' | 'h4'>
   | {
       type: 'tooltipText';
       version: number;
@@ -221,6 +223,7 @@ export type LexicalNodes_0811978A =
       | 'pages'
       | 'comments'
       | 'polls'
+      | 'popups'
       | 'quizzes'
       | 'categories'
       | 'payload-kv'
@@ -229,29 +232,30 @@ export type LexicalNodes_0811978A =
       | 'payload-preferences'
       | 'payload-migrations'
     >
-  | SerializedAutoLinkNode<LexicalNodes_0811978A, LexicalLinkFields>
-  | SerializedLinkNode<LexicalNodes_0811978A, LexicalLinkFields>
+  | SerializedAutoLinkNode<LexicalNodes_57D73A21, LexicalLinkFields>
+  | SerializedLinkNode<LexicalNodes_57D73A21, LexicalLinkFields>
   | SerializedHorizontalRuleNode
-  | SerializedQuoteNode<LexicalNodes_0811978A>
-  | SerializedListNode<LexicalNodes_0811978A>
-  | SerializedListItemNode<LexicalNodes_0811978A>;
+  | SerializedQuoteNode<LexicalNodes_57D73A21>
+  | SerializedListNode<LexicalNodes_57D73A21>
+  | SerializedListItemNode<LexicalNodes_57D73A21>;
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LexicalNodes_AA631968".
+ * via the `definition` "LexicalNodes_FD1A6C2B".
  */
-export type LexicalNodes_AA631968 =
+export type LexicalNodes_FD1A6C2B =
   | SerializedTextNode
   | SerializedTabNode
   | SerializedLineBreakNode
-  | SerializedParagraphNode<LexicalNodes_AA631968>
-  | SerializedHeadingNode<LexicalNodes_AA631968, 'h2' | 'h3' | 'h4'>
-  | SerializedAutoLinkNode<LexicalNodes_AA631968, LexicalLinkFields>
-  | SerializedLinkNode<LexicalNodes_AA631968, LexicalLinkFields>
+  | SerializedParagraphNode<LexicalNodes_FD1A6C2B>
+  | SerializedHeadingNode<LexicalNodes_FD1A6C2B, 'h2' | 'h3' | 'h4'>
+  | SerializedAutoLinkNode<LexicalNodes_FD1A6C2B, LexicalLinkFields>
+  | SerializedLinkNode<LexicalNodes_FD1A6C2B, LexicalLinkFields>
   | SerializedUploadNode<'media', LexicalUploadFields_277D1FDE>
   | SerializedRelationshipNode<
       | 'pages'
       | 'comments'
       | 'polls'
+      | 'popups'
       | 'quizzes'
       | 'categories'
       | 'payload-kv'
@@ -262,20 +266,65 @@ export type LexicalNodes_AA631968 =
     >;
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LexicalNodes_CA4406A2".
+ * via the `definition` "LexicalNodes_EA3E95D5".
  */
-export type LexicalNodes_CA4406A2 =
+export type LexicalNodes_EA3E95D5 =
   | SerializedTextNode
   | SerializedTabNode
   | SerializedLineBreakNode
-  | SerializedParagraphNode<LexicalNodes_CA4406A2>
-  | SerializedAutoLinkNode<LexicalNodes_CA4406A2, LexicalLinkFields>
-  | SerializedLinkNode<LexicalNodes_CA4406A2, LexicalLinkFields>
+  | SerializedParagraphNode<LexicalNodes_EA3E95D5>
+  | SerializedUploadNode<'media', LexicalUploadFields_277D1FDE>
+  | SerializedTableNode<LexicalNodes_EA3E95D5>
+  | SerializedTableCellNode<LexicalNodes_EA3E95D5>
+  | SerializedTableRowNode<LexicalNodes_EA3E95D5>
+  | SerializedHeadingNode<LexicalNodes_EA3E95D5, 'h2' | 'h3' | 'h4'>
+  | {
+      type: 'tooltipText';
+      version: number;
+      text: string;
+      format?: number;
+      detail?: number;
+      mode?: 'normal' | 'token' | 'segmented';
+      style?: string;
+      tooltip: string;
+      [k: string]: unknown;
+    }
+  | SerializedRelationshipNode<
+      | 'pages'
+      | 'comments'
+      | 'polls'
+      | 'popups'
+      | 'quizzes'
+      | 'categories'
+      | 'payload-kv'
+      | 'payload-jobs'
+      | 'payload-locked-documents'
+      | 'payload-preferences'
+      | 'payload-migrations'
+    >
+  | SerializedAutoLinkNode<LexicalNodes_EA3E95D5, LexicalLinkFields>
+  | SerializedLinkNode<LexicalNodes_EA3E95D5, LexicalLinkFields>
+  | SerializedHorizontalRuleNode
+  | SerializedQuoteNode<LexicalNodes_EA3E95D5>
+  | SerializedListNode<LexicalNodes_EA3E95D5>
+  | SerializedListItemNode<LexicalNodes_EA3E95D5>;
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LexicalNodes_7D3D601D".
+ */
+export type LexicalNodes_7D3D601D =
+  | SerializedTextNode
+  | SerializedTabNode
+  | SerializedLineBreakNode
+  | SerializedParagraphNode<LexicalNodes_7D3D601D>
+  | SerializedAutoLinkNode<LexicalNodes_7D3D601D, LexicalLinkFields>
+  | SerializedLinkNode<LexicalNodes_7D3D601D, LexicalLinkFields>
   | SerializedUploadNode<'media', LexicalUploadFields_277D1FDE>
   | SerializedRelationshipNode<
       | 'pages'
       | 'comments'
       | 'polls'
+      | 'popups'
       | 'quizzes'
       | 'categories'
       | 'payload-kv'
@@ -306,6 +355,7 @@ export interface Config {
     pages: Page;
     comments: Comment;
     polls: Poll;
+    popups: Popup;
     quizzes: Quiz;
     media: Media;
     'watermark-assets': WatermarkAsset;
@@ -330,6 +380,7 @@ export interface Config {
     pages: PagesSelect<false> | PagesSelect<true>;
     comments: CommentsSelect<false> | CommentsSelect<true>;
     polls: PollsSelect<false> | PollsSelect<true>;
+    popups: PopupsSelect<false> | PopupsSelect<true>;
     quizzes: QuizzesSelect<false> | QuizzesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     'watermark-assets': WatermarkAssetsSelect<false> | WatermarkAssetsSelect<true>;
@@ -357,12 +408,16 @@ export interface Config {
     header: Header;
     footer: Footer;
     'media-settings': MediaSetting;
+    'content-protection': ContentProtection;
+    'site-identity': SiteIdentity;
     'payload-jobs-stats': PayloadJobsStat;
   };
   globalsSelect: {
     header: HeaderSelect<false> | HeaderSelect<true>;
     footer: FooterSelect<false> | FooterSelect<true>;
     'media-settings': MediaSettingsSelect<false> | MediaSettingsSelect<true>;
+    'content-protection': ContentProtectionSelect<false> | ContentProtectionSelect<true>;
+    'site-identity': SiteIdentitySelect<false> | SiteIdentitySelect<true>;
     'payload-jobs-stats': PayloadJobsStatsSelect<false> | PayloadJobsStatsSelect<true>;
   };
   locale: null;
@@ -412,12 +467,16 @@ export interface Page {
   title: string;
   hero: {
     type: 'none' | 'highImpact' | 'mediumImpact' | 'lowImpact';
-    richText?: LexicalRichText<LexicalNodes_FC1867CD> | null;
+    richText?: LexicalRichText<LexicalNodes_5CCD1FA5> | null;
     links?:
       | {
           link: {
-            type?: ('reference' | 'custom') | null;
+            type?: ('reference' | 'custom' | 'popup') | null;
             newTab?: boolean | null;
+            /**
+             * Select the popup to open.
+             */
+            popup?: (string | null) | Popup;
             reference?: {
               relationTo: 'pages';
               value: string | Page;
@@ -434,12 +493,12 @@ export interface Page {
       | null;
     media?: (string | null) | Media;
     /**
-     * Интенсивность чёрного затемнения поверх изображения (0 — выключено, 100 — максимальное затемнение).
+     * Black overlay intensity over the image (0 = off, 100 = maximum).
      */
     overlayOpacity?: number | null;
   };
   /**
-   * Если блок «Комментарии» не добавлен вручную, они отображаются в самом конце содержимого страницы.
+   * If the Comments block is not added manually, comments appear at the end of the page content.
    */
   commentsEnabled?: boolean | null;
   topArea?:
@@ -466,7 +525,7 @@ export interface Page {
   )[];
   sidebar?: {
     /**
-     * Включите, чтобы блоки из Sidebar Content отображались на странице.
+     * Enable this to display blocks from Sidebar Content on the page.
      */
     enabled?: boolean | null;
     width?: ('oneQuarter' | 'oneThird' | 'oneHalf') | null;
@@ -517,6 +576,18 @@ export interface Page {
     image?: (string | null) | Media;
     description?: string | null;
   };
+  /**
+   * Inherits the site-wide settings or defines custom settings for this page.
+   */
+  contentProtection?: {
+    mode?: ('inherit' | 'custom' | 'disabled') | null;
+    textMode?: ('allow' | 'block' | 'append-source') | null;
+    disableTextSelection?: boolean | null;
+    blockContextMenu?: boolean | null;
+    protectImages?: boolean | null;
+    preventImageDrag?: boolean | null;
+    blockImageContextMenu?: boolean | null;
+  };
   publishedAt?: string | null;
   slug: string;
   createdBy?: {
@@ -530,6 +601,102 @@ export interface Page {
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
+}
+/**
+ * Manage the site's popups.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "popups".
+ */
+export interface Popup {
+  id: string;
+  title: string;
+  enabled?: boolean | null;
+  status: 'draft' | 'published';
+  heading: string;
+  message?: string | null;
+  image?: (string | null) | Media;
+  /**
+   * On mobile devices, the image is displayed above the text.
+   */
+  imagePosition?: ('top' | 'left' | 'right') | null;
+  /**
+   * The text area automatically fills the remaining popup space.
+   */
+  imageHeight?: number | null;
+  /**
+   * The text area automatically fills the remaining width. This setting does not apply on mobile devices.
+   */
+  imageWidth?: number | null;
+  pageMode?: ('all' | 'include' | 'exclude') | null;
+  /**
+   * Select at least one page when using a page-specific display mode.
+   */
+  pages?: (string | Page)[] | null;
+  /**
+   * Select all options to display the popup on every device.
+   */
+  devices?: ('desktop' | 'tablet' | 'mobile')[] | null;
+  /**
+   * Higher values give this popup priority over other eligible popups.
+   */
+  priority?: number | null;
+  /**
+   * Optional. The popup will not appear before this date and time.
+   */
+  startAt?: string | null;
+  /**
+   * Optional. The popup will stop appearing after this date and time.
+   */
+  endAt?: string | null;
+  trigger: 'load' | 'delay' | 'exitIntent' | 'scroll' | 'idle' | 'manual';
+  /**
+   * A unique value used to open the popup with data-popup-trigger, for example: subscribe or special-offer.
+   */
+  manualTriggerKey?: string | null;
+  delaySeconds?: number | null;
+  /**
+   * The popup appears when a visitor scrolls through the specified percentage of the page.
+   */
+  scrollPercent?: number | null;
+  /**
+   * The timer resets whenever the visitor interacts with the page.
+   */
+  idleSeconds?: number | null;
+  frequency: 'always' | 'session' | 'daily';
+  /**
+   * When disabled, the popup can only be closed using its close button or a button action.
+   */
+  closeOnBackdrop?: boolean | null;
+  closeOnEscape?: boolean | null;
+  buttons?:
+    | {
+        label: string;
+        action: 'link' | 'close' | 'openPopup';
+        /**
+         * An internal path (for example, /contacts) or a full external URL.
+         */
+        url?: string | null;
+        /**
+         * The current popup cannot be selected as the target.
+         */
+        targetPopup?: (string | null) | Popup;
+        appearance?: ('primary' | 'secondary') | null;
+        id?: string | null;
+      }[]
+    | null;
+  buttonLabel?: string | null;
+  buttonUrl?: string | null;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -732,7 +899,19 @@ export interface User {
  * via the `definition` "ContentBlock".
  */
 export interface ContentBlock {
-  richText?: LexicalRichText<LexicalNodes_0811978A> | null;
+  /**
+   * Inherits the page settings or defines an exception for this block.
+   */
+  protection?: {
+    mode?: ('inherit' | 'custom' | 'disabled') | null;
+    textMode?: ('allow' | 'block' | 'append-source') | null;
+    disableTextSelection?: boolean | null;
+    blockContextMenu?: boolean | null;
+    protectImages?: boolean | null;
+    preventImageDrag?: boolean | null;
+    blockImageContextMenu?: boolean | null;
+  };
+  richText?: LexicalRichText<LexicalNodes_57D73A21> | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'content';
@@ -744,7 +923,7 @@ export interface ContentBlock {
 export interface FormBlock {
   form: string | Form;
   enableIntro?: boolean | null;
-  introContent?: LexicalRichText<LexicalNodes_AA631968> | null;
+  introContent?: LexicalRichText<LexicalNodes_FD1A6C2B> | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'formBlock';
@@ -759,7 +938,7 @@ export interface Form {
   fields?: (Checkbox | Country | Email | Message | Number | Select | State | Text | Textarea)[] | null;
   submitButtonLabel?: string | null;
   confirmationType?: ('message' | 'redirect') | null;
-  confirmationMessage?: LexicalRichText<LexicalNodes_FC1867CD>;
+  confirmationMessage?: LexicalRichText<LexicalNodes_5CCD1FA5>;
   redirect?: {
     url: string;
   };
@@ -771,7 +950,7 @@ export interface Form {
         replyTo?: string | null;
         emailFrom?: string | null;
         subject: string;
-        message?: LexicalRichText<LexicalNodes_CA4406A2> | null;
+        message?: LexicalRichText<LexicalNodes_7D3D601D> | null;
         id?: string | null;
       }[]
     | null;
@@ -831,7 +1010,7 @@ export interface Email {
  * via the `definition` "Message".
  */
 export interface Message {
-  message?: LexicalRichText<LexicalNodes_CA4406A2> | null;
+  message?: LexicalRichText<LexicalNodes_7D3D601D> | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'message';
@@ -951,26 +1130,36 @@ export interface Template {
 export interface VerticalNavigationBlock {
   items?:
     | {
+        type?: ('link' | 'faq') | null;
         label: string;
         /**
-         * Уникальный идентификатор для ссылки, например engine-cooling.
+         * A unique anchor ID, for example engine-cooling.
          */
-        anchor: string;
+        anchor?: string | null;
         /**
-         * Содержимое, которое будет показано при выборе этого пункта.
+         * Content displayed when this item is selected.
          */
         content?: (ContentBlock | FormBlock | ReusableContentBlock)[] | null;
+        /**
+         * Formatted answer. Images, links, tables, and text formatting are supported.
+         */
+        answer?: LexicalRichText<LexicalNodes_EA3E95D5> | null;
         children?:
           | {
+              type?: ('link' | 'faq') | null;
               label: string;
               /**
-               * Уникальный идентификатор для ссылки, например engine-cooling.
+               * A unique anchor ID, for example engine-cooling.
                */
-              anchor: string;
+              anchor?: string | null;
               /**
-               * Содержимое, которое будет показано при выборе этого пункта.
+               * Content displayed when this item is selected.
                */
               content?: (ContentBlock | FormBlock | ReusableContentBlock)[] | null;
+              /**
+               * Formatted answer. Images, links, tables, and text formatting are supported.
+               */
+              answer?: LexicalRichText<LexicalNodes_EA3E95D5> | null;
               id?: string | null;
             }[]
           | null;
@@ -978,7 +1167,11 @@ export interface VerticalNavigationBlock {
       }[]
     | null;
   /**
-   * Идентификатор раздела из поля «Идентификатор ссылки».
+   * Determines whether the previously opened answer closes when another answer is opened.
+   */
+  accordionMode?: ('single' | 'multiple') | null;
+  /**
+   * The section ID from the Anchor ID field.
    */
   defaultActive?: string | null;
   id?: string | null;
@@ -995,7 +1188,7 @@ export interface RelatedMaterialsBlock {
   showImage?: boolean | null;
   showDescription?: boolean | null;
   /**
-   * Выбранные материалы будут показаны первыми. Оставшиеся места автоматически заполнятся опубликованными страницами из общих категорий.
+   * Selected items appear first. Any remaining slots are filled automatically with published pages from shared categories.
    */
   manualPages?: (string | Page)[] | null;
   id?: string | null;
@@ -1023,7 +1216,7 @@ export interface PollBlock {
   blockType: 'poll';
 }
 /**
- * Создавайте опросы отдельно от страниц, затем вставляйте их в нужные места блоком «Опрос».
+ * Create polls separately from pages, then insert them where needed using the Poll block.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "polls".
@@ -1041,11 +1234,11 @@ export interface Poll {
   allowVoteChange?: boolean | null;
   resultsVisibility: 'afterVote' | 'always' | 'afterClose';
   /**
-   * Оставьте пустым, чтобы опрос был доступен сразу.
+   * Leave empty to make the poll available immediately.
    */
   startsAt?: string | null;
   /**
-   * Оставьте пустым, чтобы не ограничивать срок.
+   * Leave empty for no end date.
    */
   endsAt?: string | null;
   status: 'draft' | 'open' | 'closed';
@@ -1071,7 +1264,7 @@ export interface QuizBlock {
   blockType: 'quiz';
 }
 /**
- * Создавайте тесты с вопросами, вариантами ответов и решениями. Затем размещайте их на страницах блоком «Тест».
+ * Create quizzes with questions, answer options, and explanations. Then add them to pages using the Quiz block.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "quizzes".
@@ -1083,7 +1276,7 @@ export interface Quiz {
   status: 'draft' | 'published' | 'closed';
   questions?:
     | {
-        prompt: LexicalRichText<LexicalNodes_CA4406A2>;
+        prompt: LexicalRichText<LexicalNodes_7D3D601D>;
         image?: (string | null) | Media;
         answerMode: 'single' | 'multiple';
         options?:
@@ -1093,7 +1286,7 @@ export interface Quiz {
               id?: string | null;
             }[]
           | null;
-        explanation?: LexicalRichText<LexicalNodes_CA4406A2> | null;
+        explanation?: LexicalRichText<LexicalNodes_7D3D601D> | null;
         points: number;
         id?: string | null;
       }[]
@@ -1101,11 +1294,11 @@ export interface Quiz {
   settings: {
     passPercent?: number | null;
     /**
-     * Оставьте пустым без ограничения.
+     * Leave empty for no limit.
      */
     timeLimitMinutes?: number | null;
     /**
-     * Оставьте пустым без ограничения.
+     * Leave empty for no limit.
      */
     attemptLimit?: number | null;
     shuffleQuestions?: boolean | null;
@@ -1134,7 +1327,7 @@ export interface Category {
   title: string;
   slug: string;
   /**
-   * Краткое описание категории для страницы категории.
+   * A short description of the category for its category page.
    */
   description?: string | null;
   parent?: (string | null) | Category;
@@ -1158,7 +1351,7 @@ export interface Category {
   createdAt: string;
 }
 /**
- * Очередь комментариев: используйте фильтр по статусу «На проверке», чтобы открыть сообщения для модерации. В списке видны текст, страница и причина автоматического решения. Email доступен только администраторам.
+ * Comment moderation queue. Use the Pending status filter to review submitted messages. The list shows the comment, page, and automated moderation reason. Email addresses are visible to administrators only.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "comments".
@@ -1167,17 +1360,17 @@ export interface Comment {
   id: string;
   page: string | Page;
   /**
-   * Родительский комментарий, если это ответ.
+   * The parent comment, if this is a reply.
    */
   parent?: (string | null) | Comment;
   authorName: string;
   /**
-   * Необязателен. Не показывается посетителям сайта.
+   * Optional. Not visible to site visitors.
    */
   email?: string | null;
   body: string;
   /**
-   * Заполняется автоматически при отправке комментария.
+   * Automatically populated when a comment is submitted.
    */
   moderationReason?: string | null;
   status: 'published' | 'pending' | 'rejected' | 'removed';
@@ -1246,7 +1439,7 @@ export interface NavigationMenu {
   items?:
     | {
         label: string;
-        linkType?: ('none' | 'reference' | 'custom') | null;
+        linkType?: ('none' | 'reference' | 'custom' | 'popup') | null;
         reference?:
           | ({
               relationTo: 'pages';
@@ -1258,12 +1451,16 @@ export interface NavigationMenu {
             } | null);
         url?: string | null;
         /**
+         * Select the popup to open when clicked.
+         */
+        popup?: (string | null) | Popup;
+        /**
          * Optional second-level items.
          */
         children?:
           | {
               label: string;
-              linkType?: ('none' | 'reference' | 'custom') | null;
+              linkType?: ('none' | 'reference' | 'custom' | 'popup') | null;
               reference?:
                 | ({
                     relationTo: 'pages';
@@ -1274,6 +1471,10 @@ export interface NavigationMenu {
                     value: string | Category;
                   } | null);
               url?: string | null;
+              /**
+               * Select the popup to open when clicked.
+               */
+              popup?: (string | null) | Popup;
               id?: string | null;
             }[]
           | null;
@@ -1521,6 +1722,10 @@ export interface PayloadLockedDocument {
         value: string | Poll;
       } | null)
     | ({
+        relationTo: 'popups';
+        value: string | Popup;
+      } | null)
+    | ({
         relationTo: 'quizzes';
         value: string | Quiz;
       } | null)
@@ -1651,6 +1856,7 @@ export interface PagesSelect<T extends boolean = true> {
                 | {
                     type?: T;
                     newTab?: T;
+                    popup?: T;
                     reference?: T;
                     url?: T;
                     label?: T;
@@ -1730,6 +1936,17 @@ export interface PagesSelect<T extends boolean = true> {
         image?: T;
         description?: T;
       };
+  contentProtection?:
+    | T
+    | {
+        mode?: T;
+        textMode?: T;
+        disableTextSelection?: T;
+        blockContextMenu?: T;
+        protectImages?: T;
+        preventImageDrag?: T;
+        blockImageContextMenu?: T;
+      };
   publishedAt?: T;
   slug?: T;
   createdBy?: T;
@@ -1743,6 +1960,17 @@ export interface PagesSelect<T extends boolean = true> {
  * via the `definition` "ContentBlock_select".
  */
 export interface ContentBlockSelect<T extends boolean = true> {
+  protection?:
+    | T
+    | {
+        mode?: T;
+        textMode?: T;
+        disableTextSelection?: T;
+        blockContextMenu?: T;
+        protectImages?: T;
+        preventImageDrag?: T;
+        blockImageContextMenu?: T;
+      };
   richText?: T;
   id?: T;
   blockName?: T;
@@ -1781,6 +2009,7 @@ export interface VerticalNavigationBlockSelect<T extends boolean = true> {
   items?:
     | T
     | {
+        type?: T;
         label?: T;
         anchor?: T;
         content?:
@@ -1790,9 +2019,11 @@ export interface VerticalNavigationBlockSelect<T extends boolean = true> {
               formBlock?: T | FormBlockSelect<T>;
               reusableContent?: T | ReusableContentBlockSelect<T>;
             };
+        answer?: T;
         children?:
           | T
           | {
+              type?: T;
               label?: T;
               anchor?: T;
               content?:
@@ -1802,10 +2033,12 @@ export interface VerticalNavigationBlockSelect<T extends boolean = true> {
                     formBlock?: T | FormBlockSelect<T>;
                     reusableContent?: T | ReusableContentBlockSelect<T>;
                   };
+              answer?: T;
               id?: T;
             };
         id?: T;
       };
+  accordionMode?: T;
   defaultActive?: T;
   id?: T;
   blockName?: T;
@@ -1885,6 +2118,51 @@ export interface PollsSelect<T extends boolean = true> {
   startsAt?: T;
   endsAt?: T;
   status?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "popups_select".
+ */
+export interface PopupsSelect<T extends boolean = true> {
+  title?: T;
+  enabled?: T;
+  status?: T;
+  heading?: T;
+  message?: T;
+  image?: T;
+  imagePosition?: T;
+  imageHeight?: T;
+  imageWidth?: T;
+  pageMode?: T;
+  pages?: T;
+  devices?: T;
+  priority?: T;
+  startAt?: T;
+  endAt?: T;
+  trigger?: T;
+  manualTriggerKey?: T;
+  delaySeconds?: T;
+  scrollPercent?: T;
+  idleSeconds?: T;
+  frequency?: T;
+  closeOnBackdrop?: T;
+  closeOnEscape?: T;
+  buttons?:
+    | T
+    | {
+        label?: T;
+        action?: T;
+        url?: T;
+        targetPopup?: T;
+        appearance?: T;
+        id?: T;
+      };
+  buttonLabel?: T;
+  buttonUrl?: T;
   createdBy?: T;
   updatedBy?: T;
   updatedAt?: T;
@@ -2151,6 +2429,7 @@ export interface NavigationMenusSelect<T extends boolean = true> {
         linkType?: T;
         reference?: T;
         url?: T;
+        popup?: T;
         children?:
           | T
           | {
@@ -2158,6 +2437,7 @@ export interface NavigationMenusSelect<T extends boolean = true> {
               linkType?: T;
               reference?: T;
               url?: T;
+              popup?: T;
               id?: T;
             };
         id?: T;
@@ -2522,8 +2802,12 @@ export interface Header {
   navItems?:
     | {
         link: {
-          type?: ('reference' | 'custom') | null;
+          type?: ('reference' | 'custom' | 'popup') | null;
           newTab?: boolean | null;
+          /**
+           * Select the popup to open.
+           */
+          popup?: (string | null) | Popup;
           reference?: {
             relationTo: 'pages';
             value: string | Page;
@@ -2548,7 +2832,6 @@ export interface Header {
       textColor?: string | null;
       hoverColor?: string | null;
       iconColor?: string | null;
-      logoColor?: string | null;
       submenuBackgroundColor?: string | null;
       submenuBackgroundOpacity?: number | null;
       submenuTextColor?: string | null;
@@ -2582,8 +2865,12 @@ export interface Footer {
   navItems?:
     | {
         link: {
-          type?: ('reference' | 'custom') | null;
+          type?: ('reference' | 'custom' | 'popup') | null;
           newTab?: boolean | null;
+          /**
+           * Select the popup to open.
+           */
+          popup?: (string | null) | Popup;
           reference?: {
             relationTo: 'pages';
             value: string | Page;
@@ -2654,6 +2941,105 @@ export interface MediaSetting {
   createdAt?: string | null;
 }
 /**
+ * Default protection behavior for public content. Per-page and per-block settings can override these defaults.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "content-protection".
+ */
+export interface ContentProtection {
+  id: string;
+  /**
+   * These browser-side controls are deterrents only. Text remains in the server-rendered HTML.
+   */
+  textMode?: ('allow' | 'block' | 'append-source') | null;
+  disableTextSelection?: boolean | null;
+  blockContextMenu?: boolean | null;
+  protectImages?: boolean | null;
+  preventImageDrag?: boolean | null;
+  blockImageContextMenu?: boolean | null;
+  /**
+   * Text added before the canonical URL when a visitor copies content.
+   */
+  sourceLinkLabel?: string | null;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Site logos for light and dark themes, plus the favicon.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-identity".
+ */
+export interface SiteIdentity {
+  id: string;
+  header?: {
+    /**
+     * The primary logo for the light theme. Also used when no dark theme logo is selected.
+     */
+    logo?: (string | null) | Media;
+    /**
+     * Optional logo for the dark theme. The light theme logo is used if none is selected.
+     */
+    darkLogo?: (string | null) | Media;
+    /**
+     * Maximum value in pixels. The image retains its original aspect ratio.
+     */
+    width?: number | null;
+    /**
+     * Maximum value in pixels. The image retains its original aspect ratio.
+     */
+    mobileWidth?: number | null;
+    /**
+     * Maximum value in pixels. The image retains its original aspect ratio.
+     */
+    height?: number | null;
+  };
+  footer?: {
+    /**
+     * The primary logo for the light theme. Also used when no dark theme logo is selected.
+     */
+    logo?: (string | null) | Media;
+    /**
+     * Optional logo for the dark theme. The light theme logo is used if none is selected.
+     */
+    darkLogo?: (string | null) | Media;
+    /**
+     * Maximum value in pixels. The image retains its original aspect ratio.
+     */
+    width?: number | null;
+    /**
+     * Maximum value in pixels. The image retains its original aspect ratio.
+     */
+    mobileWidth?: number | null;
+    /**
+     * Maximum value in pixels. The image retains its original aspect ratio.
+     */
+    height?: number | null;
+  };
+  /**
+   * Select or replace an SVG, PNG, or ICO file in the media library. If no file is selected, the current favicon.ico and favicon.svg files are used.
+   */
+  favicon?: (string | null) | Media;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-jobs-stats".
  */
@@ -2685,6 +3071,7 @@ export interface HeaderSelect<T extends boolean = true> {
           | {
               type?: T;
               newTab?: T;
+              popup?: T;
               reference?: T;
               url?: T;
               label?: T;
@@ -2703,7 +3090,6 @@ export interface HeaderSelect<T extends boolean = true> {
               textColor?: T;
               hoverColor?: T;
               iconColor?: T;
-              logoColor?: T;
               submenuBackgroundColor?: T;
               submenuBackgroundOpacity?: T;
               submenuTextColor?: T;
@@ -2730,6 +3116,7 @@ export interface FooterSelect<T extends boolean = true> {
           | {
               type?: T;
               newTab?: T;
+              popup?: T;
               reference?: T;
               url?: T;
               label?: T;
@@ -2762,6 +3149,54 @@ export interface MediaSettingsSelect<T extends boolean = true> {
         image?: T;
         imageWidthPercent?: T;
       };
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "content-protection_select".
+ */
+export interface ContentProtectionSelect<T extends boolean = true> {
+  textMode?: T;
+  disableTextSelection?: T;
+  blockContextMenu?: T;
+  protectImages?: T;
+  preventImageDrag?: T;
+  blockImageContextMenu?: T;
+  sourceLinkLabel?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-identity_select".
+ */
+export interface SiteIdentitySelect<T extends boolean = true> {
+  header?:
+    | T
+    | {
+        logo?: T;
+        darkLogo?: T;
+        width?: T;
+        mobileWidth?: T;
+        height?: T;
+      };
+  footer?:
+    | T
+    | {
+        logo?: T;
+        darkLogo?: T;
+        width?: T;
+        mobileWidth?: T;
+        height?: T;
+      };
+  favicon?: T;
   createdBy?: T;
   updatedBy?: T;
   updatedAt?: T;
@@ -2809,6 +3244,7 @@ export interface CollectionQueryWidget {
       | 'pages'
       | 'comments'
       | 'polls'
+      | 'popups'
       | 'quizzes'
       | 'media'
       | 'watermark-assets'
@@ -2847,6 +3283,7 @@ export interface ActivityWidget {
           | 'pages'
           | 'comments'
           | 'polls'
+          | 'popups'
           | 'quizzes'
           | 'media'
           | 'watermark-assets'
@@ -2928,34 +3365,34 @@ export interface InfoCallout {
       )
     | null;
   /**
-   * Необязательно. HEX-код, например #2563eb.
+   * Optional. HEX color, for example #2563eb.
    */
   iconColor?: string | null;
   iconSize?: ('18' | '24' | '30' | '36') | null;
   /**
-   * Необязательно. HEX-код, например #eff6ff.
+   * Optional. HEX color, for example #eff6ff.
    */
   backgroundColor?: string | null;
   /**
-   * Необязательно. HEX-код, например #bfdbfe.
+   * Optional. HEX color, for example #bfdbfe.
    */
   borderColor?: string | null;
   /**
-   * Необязательно. HEX-код, например #2563eb.
+   * Optional. HEX color, for example #2563eb.
    */
   accentColor?: string | null;
   /**
-   * В пикселях. Значение 0 отключает внешнюю рамку, боковая полоса остаётся.
+   * In pixels. A value of 0 disables the outer border; the accent bar remains.
    */
   borderWidth?: number | null;
   /**
-   * В пикселях. Не зависит от толщины внешней рамки.
+   * In pixels. Independent of the outer border width.
    */
   accentWidth?: number | null;
   borderStyle?: ('solid' | 'dashed' | 'dotted') | null;
   accentStyle?: ('solid' | 'gradient' | 'striped') | null;
   /**
-   * В пикселях.
+   * In pixels.
    */
   radius?: number | null;
   title?: string | null;
@@ -2972,7 +3409,37 @@ export interface ImageText {
   image: string | Media;
   position?: ('left' | 'right') | null;
   imageWidth?: ('33' | '40' | '50') | null;
-  text: LexicalRichText<LexicalNodes_1C076BE5>;
+  text: LexicalRichText<LexicalNodes_F3558FF4>;
+  blockName?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ContentButton".
+ */
+export interface ContentButton {
+  id: string;
+  blockType: 'contentButton';
+  label: string;
+  action: 'link' | 'popup';
+  /**
+   * An internal path, for example /contacts, or a full external URL.
+   */
+  url?: string | null;
+  popup?: (string | null) | Popup;
+  appearance?: ('primary' | 'secondary') | null;
+  blockName?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "HtmlCode".
+ */
+export interface HtmlCode {
+  id: string;
+  blockType: 'htmlCode';
+  /**
+   * HTML is displayed in an isolated, responsive frame. Its height adjusts automatically. Scripts in custom HTML are not executed. Colors and fonts inherit from the site theme by default; explicitly defined styles are preserved.
+   */
+  html: string;
   blockName?: string | null;
 }
 /**

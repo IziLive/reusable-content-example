@@ -9,6 +9,10 @@ import { homeStatic } from '@/endpoints/seed/home-static'
 
 import { RenderBlocks } from '@/blocks/RenderBlocks'
 import { RenderHero } from '@/heros/RenderHero'
+import {
+  MediumImpactHeroContent,
+  MediumImpactHeroImage,
+} from '@/heros/MediumImpact'
 import { generateMeta, getOpenGraphData } from '@/utilities/generateMeta'
 import { OpenGraphMetadata } from '@/components/OpenGraphMetadata'
 import PageClient from './page.client'
@@ -105,16 +109,20 @@ export default async function Page({ params: paramsPromise }: Args) {
   const hasManualCommentsBlock = allPageBlocks.some((block) => block.blockType === 'comments')
   const autoComments = commentsEnabled && !hasManualCommentsBlock
 
+  const isMediumImpact = hero?.type === 'mediumImpact'
+
   return (
-    <article className="pt-16 pb-24">
+    <article className={isMediumImpact ? 'pt-0 pb-24' : 'pt-16 pb-24'}>
       <PageClient />
       <OpenGraphMetadata {...openGraph} />
       {draft && <LivePreviewListener />}
-      <RenderHero {...hero} />
+
+      {!isMediumImpact && <RenderHero {...hero} />}
 
       {topArea && topArea.length > 0 && (
         <RenderBlocks
           blocks={topArea}
+          reduceTopSpacing
           currentPageId={currentPageId}
           currentPageCategories={currentPageCategories}
           commentsEnabled={commentsEnabled}
@@ -122,7 +130,53 @@ export default async function Page({ params: paramsPromise }: Args) {
         />
       )}
 
-      {hasSidebar ? (
+      {isMediumImpact && <MediumImpactHeroContent {...hero} />}
+
+      {isMediumImpact ? (
+        hasSidebar ? (
+          <div className={`container grid grid-cols-1 gap-8 ${sidebarGridClass}`}>
+            <div className="min-w-0 space-y-16">
+              <div className={!hero.richText && !(Array.isArray(hero.links) && hero.links.length > 0) ? 'mt-10' : undefined}>
+                <MediumImpactHeroImage {...hero} />
+              </div>
+              <RenderBlocks
+                blocks={layout}
+                disableInnerContainer
+                currentPageId={currentPageId}
+                currentPageCategories={currentPageCategories}
+                commentsEnabled={commentsEnabled}
+                pageProtection={pageProtection}
+                autoCommentsAfterContent={autoComments}
+              />
+            </div>
+            <aside className="min-w-0 space-y-16">
+              <RenderBlocks
+                blocks={sidebar?.blocks ?? []}
+                disableInnerContainer
+                alignFirstBlockToRelatedMaterials
+                currentPageId={currentPageId}
+                currentPageCategories={currentPageCategories}
+                commentsEnabled={commentsEnabled}
+                pageProtection={pageProtection}
+              />
+            </aside>
+          </div>
+        ) : (
+          <>
+            <div className="container">
+              <MediumImpactHeroImage {...hero} />
+            </div>
+            <RenderBlocks
+              blocks={layout}
+              currentPageId={currentPageId}
+              currentPageCategories={currentPageCategories}
+              commentsEnabled={commentsEnabled}
+              pageProtection={pageProtection}
+              autoCommentsAfterContent={autoComments}
+            />
+          </>
+        )
+      ) : hasSidebar ? (
         <div className={`container grid grid-cols-1 gap-8 ${sidebarGridClass}`}>
           <div className="min-w-0 space-y-16">
             <RenderBlocks
@@ -165,7 +219,8 @@ export default async function Page({ params: paramsPromise }: Args) {
           commentsEnabled={commentsEnabled}
           pageProtection={pageProtection}
         />
-      )}</article>
+      )}
+    </article>
   )
 }
 

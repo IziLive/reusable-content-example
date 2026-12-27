@@ -17,6 +17,7 @@ export interface ResolvedContentProtection {
 
 interface ContentBlockComponentProps extends ContentBlockProps {
   disableInnerContainer?: boolean
+  compactSpacing?: boolean
   pageProtection?: ResolvedContentProtection
 }
 
@@ -36,6 +37,7 @@ export const ContentBlock: React.FC<ContentBlockComponentProps> = ({
   protection,
   pageProtection = noProtection,
   disableInnerContainer = false,
+  compactSpacing = false,
 }) => {
   let effectiveProtection = pageProtection
 
@@ -54,7 +56,7 @@ export const ContentBlock: React.FC<ContentBlockComponentProps> = ({
   }
 
   return (
-    <div className={disableInnerContainer ? undefined : 'container my-16'}>
+    <div className={disableInnerContainer ? undefined : (compactSpacing ? 'container my-8' : 'container my-16')}>
       <ContentProtectionClient settings={effectiveProtection}>
         {richText && <RichText data={richText} enableGutter={false} enableMediaModal />}
       </ContentProtectionClient>

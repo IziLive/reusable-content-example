@@ -26,9 +26,11 @@ const blockComponents = {
 interface RenderBlocksProps {
   blocks: Page['layout'][0][]
   disableInnerContainer?: boolean
+  reduceTopSpacing?: boolean
   currentPageId?: string | number
   currentPageCategories?: Array<string | number | { id?: string | number | null } | null>
   relatedMaterialsMaxColumns?: 2
+  alignFirstBlockToRelatedMaterials?: boolean
   commentsEnabled?: boolean
   autoCommentsAfterContent?: boolean
   pageProtection?: ResolvedContentProtection
@@ -37,9 +39,11 @@ interface RenderBlocksProps {
 export const RenderBlocks: React.FC<RenderBlocksProps> = ({
   blocks,
   disableInnerContainer = false,
+  reduceTopSpacing = false,
   currentPageId,
   currentPageCategories,
   relatedMaterialsMaxColumns,
+  alignFirstBlockToRelatedMaterials = false,
   commentsEnabled = true,
   autoCommentsAfterContent = false,
   pageProtection,
@@ -61,11 +65,12 @@ export const RenderBlocks: React.FC<RenderBlocksProps> = ({
           const Block = blockComponents[blockType] as React.ComponentType<any>
           return (
             <Fragment key={index}>
-              <div className={disableInnerContainer ? undefined : 'my-16'}>
+              <div className={disableInnerContainer ? (alignFirstBlockToRelatedMaterials && index === 0 && blockType !== 'relatedMaterials' ? 'mt-10' : undefined) : (reduceTopSpacing && index === 0 ? 'mt-8 mb-4' : 'my-16')}>
                 <Block
                   {...block}
                   pageID={currentPageId}
                   disableInnerContainer={disableInnerContainer}
+                  compactSpacing={reduceTopSpacing && index === 0}
                   currentPageId={currentPageId}
                   currentPageCategories={currentPageCategories}
                   relatedMaterialsMaxColumns={relatedMaterialsMaxColumns}

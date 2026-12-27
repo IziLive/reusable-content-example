@@ -6,41 +6,64 @@ import { CMSLink } from '@/components/Link'
 import { Media } from '@/components/Media'
 import RichText from '@/components/RichText'
 
-export const MediumImpactHero: React.FC<Page['hero']> = ({ links, media, richText }) => {
+export const MediumImpactHeroContent: React.FC<Page['hero']> = ({
+  links,
+  richText,
+}) => {
   return (
-    <div className="">
-      <div className="container mb-8">
-        {richText && <RichText className="mb-6" data={richText} enableGutter={false} />}
+    <div className="container mb-8">
+      {richText && (
+        <RichText
+          className="mb-6"
+          data={richText}
+          enableGutter={false}
+        />
+      )}
 
-        {Array.isArray(links) && links.length > 0 && (
-          <ul className="flex gap-4">
-            {links.map(({ link }, i) => {
-              return (
-                <li key={i}>
-                  <CMSLink {...link} />
-                </li>
-              )
-            })}
-          </ul>
-        )}
-      </div>
-      <div className="container ">
-        {media && typeof media === 'object' && (
-          <div>
-            <Media
-              className="-mx-4 md:-mx-8 2xl:-mx-16"
-              imgClassName=""
-              priority
-              resource={media}
-            />
-            {media?.caption && (
-              <div className="mt-3">
-                <p>{media.caption}</p>
-              </div>
-            )}
-          </div>
-        )}
-      </div>
+      {Array.isArray(links) && links.length > 0 && (
+        <ul className="flex gap-4">
+          {links.map(({ link }, i) => (
+            <li key={i}>
+              <CMSLink {...link} />
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
+  )
+}
+
+export const MediumImpactHeroImage: React.FC<Page['hero']> = ({
+  media,
+}) => {
+  if (!media || typeof media !== 'object') return null
+
+  return (
+    <div className="w-full">
+      <Media
+        className="w-full overflow-hidden rounded-xl"
+        imgClassName="block h-auto w-full rounded-xl"
+        videoClassName="block h-auto w-full rounded-xl"
+        priority
+        resource={media}
+      />
+
+      {media.caption && (
+        <div className="mt-3">
+          <p>{media.caption}</p>
+        </div>
+      )}
+    </div>
+  )
+}
+
+export const MediumImpactHero: React.FC<Page['hero']> = (props) => {
+  return (
+    <>
+      <MediumImpactHeroContent {...props} />
+      <div className="container">
+        <MediumImpactHeroImage {...props} />
+      </div>
+    </>
   )
 }
