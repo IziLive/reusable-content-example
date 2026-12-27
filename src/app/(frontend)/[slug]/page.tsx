@@ -136,7 +136,7 @@ export default async function Page({ params: paramsPromise }: Args) {
         hasSidebar ? (
           <div className={`container grid grid-cols-1 gap-8 ${sidebarGridClass}`}>
             <div className="min-w-0 space-y-16">
-              <div className={!hero.richText && !(Array.isArray(hero.links) && hero.links.length > 0) ? 'mt-10' : undefined}>
+              <div className={!hero.richText && !(Array.isArray(hero.links) && hero.links.length > 0) ? 'mt-10' : 'lg:mt-10'}>
                 <MediumImpactHeroImage {...hero} />
               </div>
               <RenderBlocks
