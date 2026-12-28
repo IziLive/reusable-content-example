@@ -12,6 +12,7 @@ import {
 import { enforceFormEmailRecipient } from '@/hooks/enforceFormEmailRecipient'
 import { rateLimitFormSubmissionBeforeChange } from '@/hooks/rateLimitFormSubmission'
 import { validateFormSubmissionBeforeChange } from '@/hooks/validateFormSubmission'
+import { assignFormUploadsToFolder } from '@/hooks/assignFormUploadsToFolder'
 import { GenerateTitle, GenerateURL } from '@payloadcms/plugin-seo/types'
 import { FixedToolbarFeature, HeadingFeature, lexicalEditor } from '@payloadcms/richtext-lexical'
 import { searchFields } from '@/search/fieldOverrides'
@@ -141,6 +142,7 @@ export const plugins: Plugin[] = [
     formSubmissionOverrides: {
       hooks: {
         beforeChange: [rateLimitFormSubmissionBeforeChange, validateFormSubmissionBeforeChange],
+          afterChange: [assignFormUploadsToFolder],
       },
     },
   }),
