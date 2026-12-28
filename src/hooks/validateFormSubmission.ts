@@ -187,7 +187,34 @@ export const validateFormSubmissionBeforeChange: CollectionBeforeChangeHook<Form
       where: {
         and: [
           { _status: { equals: 'published' } },
-          { 'layout.form': { equals: formID } },
+          {
+            or: [
+              {
+                and: [
+                  { 'topArea.blockType': { equals: 'formBlock' } },
+                  { 'topArea.form': { equals: formID } },
+                ],
+              },
+              {
+                and: [
+                  { 'layout.blockType': { equals: 'formBlock' } },
+                  { 'layout.form': { equals: formID } },
+                ],
+              },
+              {
+                and: [
+                  { 'sidebar.blocks.blockType': { equals: 'formBlock' } },
+                  { 'sidebar.blocks.form': { equals: formID } },
+                ],
+              },
+              {
+                and: [
+                  { 'bottomArea.blockType': { equals: 'formBlock' } },
+                  { 'bottomArea.form': { equals: formID } },
+                ],
+              },
+            ],
+          },
         ],
       },
     })
