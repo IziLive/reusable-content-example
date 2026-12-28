@@ -37,7 +37,7 @@ export function createPayloadMediaWatermarkResolver(
     const global = await req.payload.findGlobal({
       slug: 'media-settings',
       depth: 0,
-      overrideAccess: false,
+      overrideAccess: true,
       req,
     })
     return (global as { watermark?: PayloadWatermarkSettings }).watermark ?? {}
