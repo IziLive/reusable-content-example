@@ -1422,6 +1422,10 @@ export interface Comment {
    * The parent comment, if this is a reply.
    */
   parent?: (string | null) | Comment;
+  /**
+   * Internal identifier of the app installation.
+   */
+  installationId?: string | null;
   authorName: string;
   /**
    * Optional. Not visible to site visitors.
@@ -2159,6 +2163,7 @@ export interface QuizBlockSelect<T extends boolean = true> {
 export interface CommentsSelect<T extends boolean = true> {
   page?: T;
   parent?: T;
+  installationId?: T;
   authorName?: T;
   email?: T;
   body?: T;

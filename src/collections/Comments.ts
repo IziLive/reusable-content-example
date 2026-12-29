@@ -40,6 +40,19 @@ export const Comments: CollectionConfig = {
       },
     },
     {
+      name: 'installationId',
+      type: 'text',
+      label: 'App installation ID',
+      index: true,
+      access: {
+        read: ({ req }) => Boolean(req.user),
+      },
+      admin: {
+        hidden: true,
+        description: 'Internal identifier of the app installation.',
+      },
+    },
+    {
       name: 'authorName',
       type: 'text',
       label: 'Name or nickname',
