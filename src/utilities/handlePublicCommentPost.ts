@@ -8,6 +8,7 @@ import { getCommentsCaptchaMode } from '@/utilities/getCommentsCaptchaMode'
 import { assessCommentRisk } from '@/utilities/assessCommentRisk'
 import { getAndroidCommentsCaptchaSettings } from '@/utilities/getAndroidCommentsCaptchaSettings'
 import { verifyAndroidCommentAltcha } from '@/utilities/verifyAndroidCommentAltcha'
+import { activateAndroidCommentIdentity, getAndroidCommentIdentity, claimAndroidCommentIdentity, releaseAndroidCommentIdentity, type AndroidCommentIdentity } from '@/utilities/androidCommentIdentity'
 
 const MAX_BODY_LENGTH = 2000
 const MAX_NAME_LENGTH = 60
@@ -190,6 +191,24 @@ export async function handlePublicCommentPost(request: NextRequest, client: 'web
     }
   }
 
+  let effectiveAuthorName = authorName
+  let existingAndroidIdentity: AndroidCommentIdentity | null = null
+
+  if (client === 'android' && installationId) {
+    const identityResult = await getAndroidCommentIdentity(payload, installationId)
+
+    if (identityResult.status === 'unavailable') {
+      return NextResponse.json(
+        { error: 'Не удалось проверить закреплённое имя. Попробуйте позже.' },
+        { status: 503 },
+      )
+    }
+
+    existingAndroidIdentity = identityResult.identity
+    if (existingAndroidIdentity) {
+      effectiveAuthorName = existingAndroidIdentity.displayName
+    }
+  }
   const recentDuplicate = await payload.find({
     collection: 'comments',
     depth: 0,
@@ -204,7 +223,7 @@ export async function handlePublicCommentPost(request: NextRequest, client: 'web
     },
   })
 
-  const moderation = assessCommentRisk(authorName, body, recentDuplicate.docs.length > 0)
+  let moderation = assessCommentRisk(effectiveAuthorName, body, recentDuplicate.docs.length > 0)
 
   if (client === 'android' && androidCaptchaSettings && androidCaptchaSettings.mode !== 'off') {
     const captchaRequired =
@@ -235,20 +254,83 @@ export async function handlePublicCommentPost(request: NextRequest, client: 'web
     }
   }
 
-  const created = await payload.create({
+  let identityClaimToken: string | null = null
+
+  if (
+    client === 'android' &&
+    installationId &&
+    (!existingAndroidIdentity || existingAndroidIdentity.state === 'pending')
+  ) {
+    const claimResult = await claimAndroidCommentIdentity(
+      payload,
+      installationId,
+      effectiveAuthorName,
+    )
+
+    if (claimResult.status === 'name-taken') {
+      return NextResponse.json(
+        {
+          code: 'AUTHOR_NAME_TAKEN',
+          error: 'Это имя уже занято. Выберите другое имя.',
+        },
+        { status: 409 },
+      )
+    }
+
+    if (claimResult.status === 'unavailable') {
+      return NextResponse.json(
+        { error: 'Не удалось закрепить имя. Попробуйте позже.' },
+        { status: 503 },
+      )
+    }
+
+    effectiveAuthorName = claimResult.identity.displayName
+    identityClaimToken = claimResult.claimToken
+
+    if (effectiveAuthorName !== authorName) {
+      moderation = assessCommentRisk(
+        effectiveAuthorName,
+        body,
+        recentDuplicate.docs.length > 0,
+      )
+    }
+  }
+  let created
+  try {
+    created = await payload.create({
     collection: 'comments',
     overrideAccess: true,
     data: {
       page: pageID,
       parent: parentID,
       ...(installationId ? { installationId } : {}),
-      authorName,
+      authorName: effectiveAuthorName,
       ...(email ? { email } : {}),
       body,
       status: moderation.status,
       moderationReason: moderation.reason,
     },
-  })
+    })
+  } catch (error) {
+    if (identityClaimToken && client === 'android' && installationId) {
+      await releaseAndroidCommentIdentity(
+        payload,
+        installationId,
+        identityClaimToken,
+      )
+    }
+    throw error
+  }
+
+  if (identityClaimToken && client === 'android' && installationId) {
+    // Комментарий уже сохранён. Подтверждаем привязку только своим токеном.
+    // При временной ошибке запись останется pending до истечения TTL.
+    await activateAndroidCommentIdentity(
+      payload,
+      installationId,
+      identityClaimToken,
+    )
+  }
 
   const message = moderation.status === 'published'
     ? 'Комментарий опубликован.'
@@ -260,5 +342,6 @@ export async function handlePublicCommentPost(request: NextRequest, client: 'web
     id: String(created.id),
     status: moderation.status,
     message,
+    ...(client === 'android' ? { authorName: effectiveAuthorName } : {}),
   }, { status: 201 })
 }
