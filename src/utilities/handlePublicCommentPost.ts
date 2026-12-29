@@ -77,7 +77,7 @@ export async function handlePublicCommentPost(request: NextRequest, client: 'web
     return NextResponse.json({ error: 'Настройки защиты Android некорректны.' }, { status: 503 })
   }
 
-  const expectedHostname = new URL(PUBLIC_SITE_ORIGIN).hostname
+  const expectedHostname = process.env.NODE_ENV !== 'production' && ['localhost', '127.0.0.1'].includes(originURL.hostname) ? originURL.hostname : new URL(PUBLIC_SITE_ORIGIN).hostname
 
   const contentLength = Number(request.headers.get('content-length') || 0)
   if (contentLength > MAX_REQUEST_BYTES) {
@@ -108,6 +108,7 @@ export async function handlePublicCommentPost(request: NextRequest, client: 'web
   const captchaToken = typeof input.captchaToken === 'string' ? input.captchaToken : ''
   const honeypot = typeof input.website === 'string' ? input.website : ''
   const formElapsedMs = typeof input.formElapsedMs === 'number' ? input.formElapsedMs : 0
+  const identityConsent = input.identityConsent === true
   const installationId = typeof input.installationId === 'string'
     ? input.installationId.trim()
     : ''
@@ -116,6 +117,13 @@ export async function handlePublicCommentPost(request: NextRequest, client: 'web
     return NextResponse.json({ error: 'Некорректный идентификатор установки.' }, { status: 400 })
   }
 
+  // Для сайта используем только уже сохранённую техническую cookie.
+  // Если браузер её не принимает, комментарий всё равно можно отправить,
+  // но постоянная привязка имени для этого запроса не создаётся.
+  const browserCookie = request.cookies.get('izilive_comment_browser_id')?.value || ''
+  const identityId = client === 'android'
+    ? installationId
+    : (INSTALLATION_ID_PATTERN.test(browserCookie) ? browserCookie : '')
   if (honeypot) {
     return NextResponse.json({ error: 'Не удалось отправить комментарий.' }, { status: 400 })
   }
@@ -156,7 +164,7 @@ export async function handlePublicCommentPost(request: NextRequest, client: 'web
       return NextResponse.json({ error: 'Нельзя ответить на этот комментарий.' }, { status: 400 })
     }
 
-    if (installationId && parent.installationId === installationId) {
+    if (identityId && parent.installationId === identityId) {
       return NextResponse.json({
         error: 'Нельзя отвечать на собственный комментарий с этой установки.',
       }, { status: 400 })
@@ -194,8 +202,8 @@ export async function handlePublicCommentPost(request: NextRequest, client: 'web
   let effectiveAuthorName = authorName
   let existingAndroidIdentity: AndroidCommentIdentity | null = null
 
-  if (client === 'android' && installationId) {
-    const identityResult = await getAndroidCommentIdentity(payload, installationId)
+  if (identityId) {
+    const identityResult = await getAndroidCommentIdentity(payload, identityId)
 
     if (identityResult.status === 'unavailable') {
       return NextResponse.json(
@@ -209,6 +217,24 @@ export async function handlePublicCommentPost(request: NextRequest, client: 'web
       effectiveAuthorName = existingAndroidIdentity.displayName
     }
   }
+
+  // Новая привязка имени на сайте допускается только после явного подтверждения.
+  // Android использует собственный интерфейс подтверждения и этим условием не затрагивается.
+  if (
+    client === 'website' &&
+    identityId &&
+    !existingAndroidIdentity &&
+    !identityConsent
+  ) {
+    return NextResponse.json(
+      {
+        code: 'IDENTITY_CONSENT_REQUIRED',
+        error: 'Подтвердите привязку имени к этому браузеру.',
+      },
+      { status: 428, headers: { 'Cache-Control': 'no-store' } },
+    )
+  }
+
   const recentDuplicate = await payload.find({
     collection: 'comments',
     depth: 0,
@@ -257,13 +283,12 @@ export async function handlePublicCommentPost(request: NextRequest, client: 'web
   let identityClaimToken: string | null = null
 
   if (
-    client === 'android' &&
-    installationId &&
+    identityId &&
     (!existingAndroidIdentity || existingAndroidIdentity.state === 'pending')
   ) {
     const claimResult = await claimAndroidCommentIdentity(
       payload,
-      installationId,
+      identityId,
       effectiveAuthorName,
     )
 
@@ -303,7 +328,7 @@ export async function handlePublicCommentPost(request: NextRequest, client: 'web
     data: {
       page: pageID,
       parent: parentID,
-      ...(installationId ? { installationId } : {}),
+      ...(identityId ? { installationId: identityId } : {}),
       authorName: effectiveAuthorName,
       ...(email ? { email } : {}),
       body,
@@ -312,22 +337,21 @@ export async function handlePublicCommentPost(request: NextRequest, client: 'web
     },
     })
   } catch (error) {
-    if (identityClaimToken && client === 'android' && installationId) {
+    if (identityClaimToken && identityId) {
       await releaseAndroidCommentIdentity(
         payload,
-        installationId,
+        identityId,
         identityClaimToken,
       )
     }
     throw error
   }
 
-  if (identityClaimToken && client === 'android' && installationId) {
+  if (identityClaimToken && identityId) {
     // Комментарий уже сохранён. Подтверждаем привязку только своим токеном.
-    // При временной ошибке запись останется pending до истечения TTL.
     await activateAndroidCommentIdentity(
       payload,
-      installationId,
+      identityId,
       identityClaimToken,
     )
   }
@@ -338,10 +362,12 @@ export async function handlePublicCommentPost(request: NextRequest, client: 'web
       ? 'Комментарий отправлен на проверку.'
       : 'Комментарий не прошёл автоматическую проверку.'
 
-  return NextResponse.json({
+  const response = NextResponse.json({
     id: String(created.id),
     status: moderation.status,
     message,
-    ...(client === 'android' ? { authorName: effectiveAuthorName } : {}),
+    ...(identityId ? { authorName: effectiveAuthorName } : {}),
   }, { status: 201 })
+
+  return response
 }

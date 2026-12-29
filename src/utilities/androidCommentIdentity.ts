@@ -266,3 +266,39 @@ export const releaseAndroidCommentIdentity = async (
     // Ошибка очистки не должна подменять исходную ошибку создания комментария.
   }
 }
+export const releaseActiveAndroidCommentIdentity = async (
+  payload: Payload,
+  installationId: string,
+): Promise<
+  | { status: 'released'; displayName: string }
+  | { status: 'not-found' }
+  | { status: 'unavailable' }
+> => {
+  try {
+    const collection = await getCollection(payload)
+    const identity = await collection.findOne({ installationId })
+
+    if (!identity || !isActive(identity)) {
+      return { status: 'not-found' }
+    }
+
+    // Удаляем именно найденную запись. Временные pending-резервации
+    // не затрагиваются; старые записи без state считаются активными.
+    const result = await collection.deleteOne({
+      _id: identity._id,
+      installationId,
+      state: { $ne: 'pending' },
+    })
+
+    if (result.deletedCount !== 1) {
+      return { status: 'not-found' }
+    }
+
+    return {
+      status: 'released',
+      displayName: identity.displayName,
+    }
+  } catch {
+    return { status: 'unavailable' }
+  }
+}

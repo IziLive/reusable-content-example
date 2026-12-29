@@ -103,6 +103,16 @@ export const Comments: CollectionConfig = {
       ],
       index: true,
     },
+    {
+      name: 'androidIdentityAction',
+      type: 'ui',
+      label: 'Привязка имени автора',
+      admin: {
+        components: {
+          Field: '@/components/Comments/ReleaseAndroidIdentityField',
+        },
+      },
+    },
   ],
   timestamps: true,
 }

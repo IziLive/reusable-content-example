@@ -43,6 +43,10 @@ export const CommentsClient: React.FC<{ pageID: string; captchaMode: 'turnstile'
 }) => {
   const [comments, setComments] = useState<CommentItem[]>([])
   const [name, setName] = useState('')
+  const [nameLocked, setNameLocked] = useState(false)
+  const [identityCookieReady, setIdentityCookieReady] = useState(false)
+  const [identityConfirmationOpen, setIdentityConfirmationOpen] = useState(false)
+  const [identityCheckComplete, setIdentityCheckComplete] = useState(false)
   const [email, setEmail] = useState('')
   const [body, setBody] = useState('')
   const [replyTo, setReplyTo] = useState<CommentItem | null>(null)
@@ -60,6 +64,7 @@ export const CommentsClient: React.FC<{ pageID: string; captchaMode: 'turnstile'
   const altchaWidget = useRef<HTMLElement & { reset?: () => void; verify?: () => Promise<void> | void }>(null)
   const altchaLocaleLoading = useRef(false)
   const formStartedAt = useRef<number | null>(null)
+  const pendingAltchaToken = useRef<string | null>(null)
   const useTurnstile = captchaMode === 'turnstile' && Boolean(TURNSTILE_SITE_KEY)
   const useAltcha = captchaMode === 'altcha'
   const turnstileMisconfigured = captchaMode === 'turnstile' && !TURNSTILE_SITE_KEY
@@ -124,38 +129,61 @@ export const CommentsClient: React.FC<{ pageID: string; captchaMode: 'turnstile'
     void loadComments()
   }, [loadComments])
 
-  const submit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    setError('')
-    setNotice('')
-    if (!name.trim() || !body.trim()) {
-      setError('Укажите имя и текст комментария.')
-      return
+  useEffect(() => {
+    let active = true
+
+    const checkIdentityCookie = async () => {
+      try {
+        // Первый запрос устанавливает cookie, если её ещё нет.
+        await fetch('/api/public-comments/identity', {
+          headers: { Accept: 'application/json' },
+          cache: 'no-store',
+          credentials: 'same-origin',
+        })
+
+        // Второй запрос проверяет, сохранил ли её браузер.
+        const response = await fetch('/api/public-comments/identity', {
+          headers: { Accept: 'application/json' },
+          cache: 'no-store',
+          credentials: 'same-origin',
+        })
+
+        if (!response.ok) return
+
+        const result = await response.json() as {
+          cookieReady?: boolean
+          authorName?: string | null
+        }
+
+        if (!active) return
+
+        setIdentityCookieReady(result.cookieReady === true)
+
+        if (result.cookieReady && result.authorName) {
+          setName(result.authorName)
+          setNameLocked(true)
+        }
+      } catch {
+        // Комментарии остаются доступными даже без cookie.
+      } finally {
+        if (active) setIdentityCheckComplete(true)
+      }
     }
 
-    if (captchaMode === 'invalid') {
-      setError('Настройки проверки защиты комментариев некорректны. Сообщите администратору сайта.')
-      return
-    }
-    if (turnstileMisconfigured) {
-      setError('Проверка Cloudflare не настроена. Сообщите администратору сайта.')
-      return
-    }
-    if (useAltcha && !altchaReady) {
-      setError('Проверка ALTCHA ещё загружается. Попробуйте через несколько секунд.')
-      return
-    }
-    const altchaToken = useAltcha ? new FormData(event.currentTarget).get('altcha') : null
-    if (useAltcha && (typeof altchaToken !== 'string' || !altchaToken)) {
-      setError('Пройдите проверку ALTCHA перед отправкой комментария.')
-      return
-    }
-    if (useTurnstile && !turnstileToken) {
-      setError('Пройдите проверку Cloudflare перед отправкой комментария.')
-      return
-    }
+    void checkIdentityCookie()
 
+    return () => {
+      active = false
+    }
+  }, [])
+
+  const sendComment = async (
+    identityConsent: boolean,
+    altchaToken: string | null,
+  ) => {
     setSending(true)
+    setIdentityConfirmationOpen(false)
+
     try {
       const response = await fetch('/api/public-comments', {
         method: 'POST',
@@ -168,11 +196,29 @@ export const CommentsClient: React.FC<{ pageID: string; captchaMode: 'turnstile'
           parentID: replyTo?.id,
           captchaToken: useAltcha ? altchaToken : turnstileToken,
           website,
+          identityConsent,
           formElapsedMs: formStartedAt.current === null ? 0 : performance.now() - formStartedAt.current,
         }),
       })
       const result = await response.json()
+
+      if (
+        response.status === 409 &&
+        result.code === 'AUTHOR_NAME_TAKEN'
+      ) {
+        setName('')
+        setNameLocked(false)
+        window.alert('Это имя уже занято. Пожалуйста, выберите другое имя.')
+        return
+      }
+
       if (!response.ok) throw new Error(result.error || 'Не удалось отправить комментарий.')
+
+      if (typeof result.authorName === 'string' && result.authorName) {
+        setName(result.authorName)
+        setNameLocked(true)
+      }
+
       setBody('')
       setReplyTo(null)
       setNotice(result.message || 'Комментарий отправлен.')
@@ -181,15 +227,72 @@ export const CommentsClient: React.FC<{ pageID: string; captchaMode: 'turnstile'
       setError(submitError instanceof Error ? submitError.message : 'Произошла ошибка.')
     } finally {
       setSending(false)
+      pendingAltchaToken.current = null
       setTurnstileToken('')
+
       if (useTurnstile && turnstileWidgetID.current && window.turnstile) {
         window.turnstile.reset(turnstileWidgetID.current)
       }
+
       if (useAltcha && altchaWidget.current) {
         altchaWidget.current.reset?.()
         void altchaWidget.current.verify?.()
       }
     }
+  }
+
+  const confirmIdentityAndSend = async () => {
+    const token = pendingAltchaToken.current
+    pendingAltchaToken.current = null
+    await sendComment(true, token)
+  }
+
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    setError('')
+    setNotice('')
+
+    if (!name.trim() || !body.trim()) {
+      setError('Укажите имя и текст комментария.')
+      return
+    }
+
+    if (captchaMode === 'invalid') {
+      setError('Настройки проверки защиты комментариев некорректны. Сообщите администратору сайта.')
+      return
+    }
+
+    if (turnstileMisconfigured) {
+      setError('Проверка Cloudflare не настроена. Сообщите администратору сайта.')
+      return
+    }
+
+    if (useAltcha && !altchaReady) {
+      setError('Проверка ALTCHA ещё загружается. Попробуйте через несколько секунд.')
+      return
+    }
+
+    const formData = new FormData(event.currentTarget)
+    const rawAltchaToken = useAltcha ? formData.get('altcha') : null
+    const altchaToken = typeof rawAltchaToken === 'string' ? rawAltchaToken : null
+
+    if (useAltcha && !altchaToken) {
+      setError('Пройдите проверку ALTCHA перед отправкой комментария.')
+      return
+    }
+
+    if (useTurnstile && !turnstileToken) {
+      setError('Пройдите проверку Cloudflare перед отправкой комментария.')
+      return
+    }
+
+    if (!nameLocked && identityCookieReady) {
+      pendingAltchaToken.current = altchaToken
+      setIdentityConfirmationOpen(true)
+      return
+    }
+
+    await sendComment(false, altchaToken)
   }
 
   const roots = comments.filter((comment) => !comment.parent)
@@ -236,7 +339,7 @@ export const CommentsClient: React.FC<{ pageID: string; captchaMode: 'turnstile'
         </div>
         <label>
           Имя или псевдоним
-          <input value={name} onChange={(event) => setName(event.target.value)} maxLength={60} required />
+          <input value={name} onChange={(event) => setName(event.target.value)} maxLength={60} required readOnly={nameLocked} />
         </label>
         <label>
           Email <span>(необязательно, не публикуется)</span>
@@ -264,12 +367,53 @@ export const CommentsClient: React.FC<{ pageID: string; captchaMode: 'turnstile'
           <p className="comments__error" role="alert">Проверка защиты комментариев не настроена.</p>
         ) : null}
         <div className="comments__form-footer">
-          <button type="submit" disabled={sending || (useTurnstile && !turnstileToken) || (useAltcha && !altchaReady) || captchaMode === 'invalid' || turnstileMisconfigured}>{sending ? 'Отправка…' : 'Отправить'}</button>
+          <button type="submit" disabled={sending || !identityCheckComplete || (useTurnstile && !turnstileToken) || (useAltcha && !altchaReady) || captchaMode === 'invalid' || turnstileMisconfigured}>{sending ? 'Отправка…' : 'Отправить'}</button>
           <span>{body.length} / {MAX_LENGTH}</span>
         </div>
         {error ? <p className="comments__error" role="alert">{error}</p> : null}
         {notice ? <p className="comments__notice" role="status">{notice}</p> : null}
+        {identityCheckComplete && !identityCookieReady ? (
+          <p className="comments__hint">
+            Браузер не подтвердил сохранение технических cookies. Комментарии можно отправлять, но имя не будет закреплено за браузером и не сохранится между посещениями.
+          </p>
+        ) : null}
         <p className="comments__hint">Не добавляйте ссылки и личные данные. Комментарии могут проверяться модератором.</p>
+        {identityConfirmationOpen ? (
+          <div className="comments__modal-backdrop">
+            <section
+              className="comments__identity-modal"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="comments-identity-title"
+              aria-describedby="comments-identity-description"
+            >
+              <h3 id="comments-identity-title">Подтверждение имени</h3>
+              <p id="comments-identity-description">
+                Данное имя и комментарии будут закреплены за этим браузером после отправки первого комментария. В другом браузере данное имя использовать не получится. Будьте внимательны в выборе имени.
+              </p>
+              <div className="comments__identity-actions">
+                <button
+                  type="button"
+                  disabled={sending}
+                  onClick={() => void confirmIdentityAndSend()}
+                >
+                  Отправить
+                </button>
+                <button
+                  type="button"
+                  className="comments__identity-cancel"
+                  disabled={sending}
+                  onClick={() => {
+                    pendingAltchaToken.current = null
+                    setIdentityConfirmationOpen(false)
+                  }}
+                >
+                  Отмена
+                </button>
+              </div>
+            </section>
+          </div>
+        ) : null}
       </form>
     </div>
   )

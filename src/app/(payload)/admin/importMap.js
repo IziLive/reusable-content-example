@@ -35,6 +35,7 @@ import { PreviewComponent as PreviewComponent_a8a977ebc872c5d5ea7ee689724c0860 }
 import { LLMInstructionsMenuItem as LLMInstructionsMenuItem_3817bf644402e67bfe6577f60ef982de } from '@payloadcms/ui'
 import { default as default_a0ad5eac109dbcbea67c4b93c5304778 } from '@/components/Comments/ParentCell'
 import { default as default_30add2bcda921c8eedbefc9a8ec02cee } from '@/components/Comments/ModerationReasonCell'
+import { default as default_6ca28a784ea5919e994f645a778db7a7 } from '@/components/Comments/ReleaseAndroidIdentityField'
 import { default as default_1232633e8fda5030f93881457eea1adc } from '@/components/Polls/ResultsField'
 import { default as default_3f61464c065421c725e2c64b4e618036 } from '@/components/Quizzes/StatisticsField'
 import { NullField as NullField_3817bf644402e67bfe6577f60ef982de } from '@payloadcms/ui'
@@ -99,6 +100,7 @@ export const importMap = {
   "@payloadcms/ui#LLMInstructionsMenuItem": LLMInstructionsMenuItem_3817bf644402e67bfe6577f60ef982de,
   "@/components/Comments/ParentCell#default": default_a0ad5eac109dbcbea67c4b93c5304778,
   "@/components/Comments/ModerationReasonCell#default": default_30add2bcda921c8eedbefc9a8ec02cee,
+  "@/components/Comments/ReleaseAndroidIdentityField#default": default_6ca28a784ea5919e994f645a778db7a7,
   "@/components/Polls/ResultsField#default": default_1232633e8fda5030f93881457eea1adc,
   "@/components/Quizzes/StatisticsField#default": default_3f61464c065421c725e2c64b4e618036,
   "@payloadcms/ui#NullField": NullField_3817bf644402e67bfe6577f60ef982de,

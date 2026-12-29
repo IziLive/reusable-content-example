@@ -8,6 +8,7 @@ import {
   claimAndroidCommentIdentity,
   getAndroidCommentIdentity,
   releaseAndroidCommentIdentity,
+  releaseActiveAndroidCommentIdentity,
   isValidAndroidInstallationId,
   normalizeAndroidAuthorName,
 } from '@/utilities/androidCommentIdentity'
@@ -24,6 +25,7 @@ const INSTALLATION_ID = '123e4567-e89b-42d3-a456-426614174000'
 const OTHER_INSTALLATION_ID = '223e4567-e89b-42d3-a456-426614174000'
 
 type IdentityDocument = {
+  _id?: string,
   installationId: string
   displayName: string
   normalizedName: string
@@ -66,9 +68,22 @@ function setupDatabase() {
 
       if (
         existing &&
-        Object.entries(query).every(([key, value]) =>
-          existing[key as keyof IdentityDocument] === value,
-        )
+        Object.entries(query).every(([key, value]) => {
+          if (key === '_id') {
+            return existing._id === value
+          }
+
+          if (
+            key === 'state' &&
+            value !== null &&
+            typeof value === 'object' &&
+            '$ne' in value
+          ) {
+            return existing.state !== (value as { $ne: unknown }).$ne
+          }
+
+          return existing[key as keyof IdentityDocument] === value
+        })
       ) {
         records.delete(existing.installationId)
         return { deletedCount: 1 }
@@ -403,6 +418,156 @@ describe('Android comment identity', () => {
     } as unknown as Payload
 
     const result = await getAndroidCommentIdentity(payload, INSTALLATION_ID)
+
+    expect(result).toEqual({ status: 'unavailable' })
+  })
+  it('releases an active Android identity', async () => {
+    const { payload, records, collection } = setupDatabase()
+
+    records.set(INSTALLATION_ID, {
+      _id: 'identity-1',
+      installationId: INSTALLATION_ID,
+      displayName: 'Имя для освобождения',
+      normalizedName: 'имя для освобождения',
+      state: 'active',
+    })
+
+    const result = await releaseActiveAndroidCommentIdentity(
+      payload,
+      INSTALLATION_ID,
+    )
+
+    expect(result).toEqual({
+      status: 'released',
+      displayName: 'Имя для освобождения',
+    })
+    expect(records.has(INSTALLATION_ID)).toBe(false)
+    expect(collection.deleteOne).toHaveBeenCalledWith({
+      _id: 'identity-1',
+      installationId: INSTALLATION_ID,
+      state: { $ne: 'pending' },
+    })
+  })
+
+  it('makes the released name available to another installation', async () => {
+    const { payload, records } = setupDatabase()
+
+    records.set(INSTALLATION_ID, {
+      _id: 'identity-2',
+      installationId: INSTALLATION_ID,
+      displayName: 'Свободное имя',
+      normalizedName: 'свободное имя',
+      state: 'active',
+    })
+
+    const released = await releaseActiveAndroidCommentIdentity(
+      payload,
+      INSTALLATION_ID,
+    )
+
+    expect(released.status).toBe('released')
+
+    const claim = await claimAndroidCommentIdentity(
+      payload,
+      OTHER_INSTALLATION_ID,
+      'Свободное имя',
+    )
+
+    expect(claim).toMatchObject({
+      status: 'ok',
+      identity: {
+        installationId: OTHER_INSTALLATION_ID,
+        displayName: 'Свободное имя',
+      },
+    })
+  })
+
+  it('releases legacy identities without an explicit state', async () => {
+    const { payload, records } = setupDatabase()
+
+    records.set(INSTALLATION_ID, {
+      _id: 'identity-3',
+      installationId: INSTALLATION_ID,
+      displayName: 'Старое имя',
+      normalizedName: 'старое имя',
+    })
+
+    const result = await releaseActiveAndroidCommentIdentity(
+      payload,
+      INSTALLATION_ID,
+    )
+
+    expect(result).toEqual({
+      status: 'released',
+      displayName: 'Старое имя',
+    })
+    expect(records.has(INSTALLATION_ID)).toBe(false)
+  })
+
+  it('does not release a pending identity reservation', async () => {
+    const { payload, records, collection } = setupDatabase()
+
+    records.set(INSTALLATION_ID, {
+      _id: 'identity-4',
+      installationId: INSTALLATION_ID,
+      displayName: 'Временное имя',
+      normalizedName: 'временное имя',
+      state: 'pending',
+      claimToken: 'pending-token',
+      expiresAt: new Date(Date.now() + 60_000),
+    })
+
+    const result = await releaseActiveAndroidCommentIdentity(
+      payload,
+      INSTALLATION_ID,
+    )
+
+    expect(result).toEqual({ status: 'not-found' })
+    expect(records.get(INSTALLATION_ID)).toMatchObject({
+      state: 'pending',
+      claimToken: 'pending-token',
+    })
+    expect(collection.deleteOne).not.toHaveBeenCalled()
+  })
+
+  it('returns not-found when the same identity is released twice', async () => {
+    const { payload, records } = setupDatabase()
+
+    records.set(INSTALLATION_ID, {
+      _id: 'identity-5',
+      installationId: INSTALLATION_ID,
+      displayName: 'Однократное освобождение',
+      normalizedName: 'однократное освобождение',
+      state: 'active',
+    })
+
+    const first = await releaseActiveAndroidCommentIdentity(
+      payload,
+      INSTALLATION_ID,
+    )
+    const second = await releaseActiveAndroidCommentIdentity(
+      payload,
+      INSTALLATION_ID,
+    )
+
+    expect(first).toMatchObject({ status: 'released' })
+    expect(second).toEqual({ status: 'not-found' })
+    expect(records.has(INSTALLATION_ID)).toBe(false)
+  })
+
+  it('returns unavailable when the identity database is disconnected', async () => {
+    const payload = {
+      db: {
+        connection: {
+          db: null,
+        },
+      },
+    } as unknown as Payload
+
+    const result = await releaseActiveAndroidCommentIdentity(
+      payload,
+      INSTALLATION_ID,
+    )
 
     expect(result).toEqual({ status: 'unavailable' })
   })

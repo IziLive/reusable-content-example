@@ -7,7 +7,12 @@ import { enforceCommentRateLimit } from '@/utilities/enforceCommentRateLimit'
 import { verifyCommentTurnstile } from '@/utilities/verifyCommentTurnstile'
 import { getCommentsCaptchaMode } from '@/utilities/getCommentsCaptchaMode'
 import { assessCommentRisk } from '@/utilities/assessCommentRisk'
-
+import {
+  getAndroidCommentIdentity,
+  claimAndroidCommentIdentity,
+  activateAndroidCommentIdentity,
+  releaseAndroidCommentIdentity,
+} from '@/utilities/androidCommentIdentity'
 vi.mock('@payload-config', () => ({
   default: Promise.resolve({}),
 }))
@@ -34,6 +39,16 @@ vi.mock('@/utilities/getCommentsCaptchaMode', () => ({
 
 vi.mock('@/utilities/assessCommentRisk', () => ({
   assessCommentRisk: vi.fn(),
+}))
+
+vi.mock('@/utilities/androidCommentIdentity', () => ({
+  getAndroidCommentIdentity: vi.fn(),
+  claimAndroidCommentIdentity: vi.fn(),
+  activateAndroidCommentIdentity: vi.fn(),
+  releaseAndroidCommentIdentity: vi.fn(),
+  isValidAndroidInstallationId: (value: string) =>
+    /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value),
+  normalizeAndroidAuthorName: (value: string) => value,
 }))
 
 const INSTALLATION_ID = '123e4567-e89b-42d3-a456-426614174000'
@@ -67,12 +82,15 @@ function setupPayload() {
   return payload
 }
 
-function postRequest(input: Record<string, unknown>) {
+function postRequest(input: Record<string, unknown>, browserCookie?: string) {
   return new NextRequest('https://payload.nonventra.space/api/public-comments', {
     method: 'POST',
     headers: {
       origin: 'https://payload.nonventra.space',
       'content-type': 'application/json',
+      ...(browserCookie
+        ? { cookie: `izilive_comment_browser_id=${browserCookie}` }
+        : {}),
     },
     body: JSON.stringify({
       pageID: 'page-1',
@@ -98,6 +116,27 @@ describe('Public comments installation ID', () => {
       status: 'published',
       reason: 'low-risk',
     } as ReturnType<typeof assessCommentRisk>)
+
+    vi.mocked(getAndroidCommentIdentity).mockResolvedValue({
+      status: 'ok',
+      identity: null,
+    })
+
+    vi.mocked(claimAndroidCommentIdentity).mockResolvedValue({
+      status: 'ok',
+      created: true,
+      claimToken: 'claim-token-1',
+      identity: {
+        installationId: INSTALLATION_ID,
+        displayName: 'Тестовый автор',
+        normalizedName: 'тестовый автор',
+        state: 'pending',
+        claimToken: 'claim-token-1',
+      },
+    })
+
+    vi.mocked(activateAndroidCommentIdentity).mockResolvedValue('ok')
+    vi.mocked(releaseAndroidCommentIdentity).mockResolvedValue(undefined)
   })
 
   it('returns isOwn without exposing installation IDs in GET', async () => {
@@ -200,12 +239,22 @@ describe('Public comments installation ID', () => {
     expect(createdData).not.toHaveProperty('installationId')
   })
 
-  it('stores a valid installation ID when submitting a comment', async () => {
+  it('requires explicit consent before creating a website identity', async () => {
     const payload = setupPayload()
 
-    const response = await POST(postRequest({
-      installationId: INSTALLATION_ID,
-    }))
+    const response = await POST(postRequest({}, INSTALLATION_ID))
+
+    expect(response.status).toBe(428)
+    await expect(response.json()).resolves.toMatchObject({
+      code: 'IDENTITY_CONSENT_REQUIRED',
+    })
+    expect(claimAndroidCommentIdentity).not.toHaveBeenCalled()
+    expect(payload.create).not.toHaveBeenCalled()
+  })
+  it('stores the browser cookie ID when submitting a website comment', async () => {
+    const payload = setupPayload()
+
+    const response = await POST(postRequest({ identityConsent: true }, INSTALLATION_ID))
 
     expect(response.status).toBe(201)
 
@@ -217,7 +266,7 @@ describe('Public comments installation ID', () => {
     })
   })
 
-  it('rejects a reply to a comment from the same installation', async () => {
+  it('rejects a reply to own comment from the same browser cookie', async () => {
     const payload = setupPayload()
 
     payload.findByID.mockImplementation(async ({ collection }) => {
@@ -231,10 +280,7 @@ describe('Public comments installation ID', () => {
       }
     })
 
-    const response = await POST(postRequest({
-      installationId: INSTALLATION_ID,
-      parentID: 'parent-comment',
-    }))
+    const response = await POST(postRequest({ parentID: 'parent-comment' }, INSTALLATION_ID))
 
     expect(response.status).toBe(400)
     await expect(response.json()).resolves.toMatchObject({
@@ -244,7 +290,7 @@ describe('Public comments installation ID', () => {
     expect(payload.create).not.toHaveBeenCalled()
   })
 
-  it('allows a reply to a legacy comment without installation ID', async () => {
+  it('allows a reply to a legacy comment using the browser cookie ID', async () => {
     const payload = setupPayload()
 
     payload.findByID.mockImplementation(async ({ collection }) => {
@@ -257,10 +303,7 @@ describe('Public comments installation ID', () => {
       }
     })
 
-    const response = await POST(postRequest({
-      installationId: INSTALLATION_ID,
-      parentID: 'legacy-parent',
-    }))
+    const response = await POST(postRequest({ parentID: 'legacy-parent', identityConsent: true }, INSTALLATION_ID))
 
     expect(response.status).toBe(201)
 

@@ -18,7 +18,10 @@ const getID = (value: unknown): string | null => {
 
 export async function GET(request: NextRequest) {
   const pageID = request.nextUrl.searchParams.get('pageID')
-  const installationId = request.nextUrl.searchParams.get('installationId') || ''
+  const installationId =
+    request.cookies.get('izilive_comment_browser_id')?.value ||
+    request.nextUrl.searchParams.get('installationId') ||
+    ''
   const pageNumber = Math.max(1, Number(request.nextUrl.searchParams.get('page') || 1))
   if (!pageID) return NextResponse.json({ error: 'Не указана страница.' }, { status: 400 })
 

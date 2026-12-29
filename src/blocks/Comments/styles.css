@@ -26,3 +26,81 @@
 
 .comments__altcha { min-height: 3rem; max-width: 100%; }
 .comments__altcha altcha-widget { display: block; max-width: 100%; }
+
+
+/* Подтверждение первой привязки имени к браузеру */
+.comments__modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgb(0 0 0 / 55%);
+}
+
+.comments__identity-modal {
+  width: 100%;
+  max-width: 32rem;
+  padding: 1.5rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: .65rem;
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  box-shadow: 0 16px 48px rgb(0 0 0 / 22%);
+}
+
+.comments__identity-modal h3 {
+  margin: 0 0 .85rem;
+  font-size: 1.2rem;
+  font-weight: 650;
+}
+
+.comments__identity-modal p {
+  margin: 0;
+  line-height: 1.6;
+  color: hsl(var(--muted-foreground));
+}
+
+.comments__identity-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: .75rem;
+  margin-top: 1.5rem;
+}
+
+.comments__identity-actions button {
+  min-width: 7rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: .4rem;
+  padding: .65rem 1rem;
+  font-weight: 600;
+}
+
+.comments__identity-actions button:first-child {
+  border-color: hsl(var(--primary));
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+}
+
+.comments__identity-actions .comments__identity-cancel {
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+}
+
+.comments__identity-actions button:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 480px) {
+  .comments__identity-actions {
+    flex-direction: column-reverse;
+  }
+
+  .comments__identity-actions button {
+    width: 100%;
+  }
+}
