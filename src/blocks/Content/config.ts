@@ -384,7 +384,7 @@ export const Content: Block = {
             ...defaultFeatures,
             ...rootFeatures,
             TextStateFeature({ state: richTextStyleConfig }),
-            RelationshipFeature(),
+            RelationshipFeature({ enabledCollections: ['pages', 'categories'] }),
             TooltipFeature(),
             AlignFeature(),
             HeadingFeature({ enabledHeadingSizes: ['h2', 'h3', 'h4'] }),

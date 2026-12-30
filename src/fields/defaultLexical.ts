@@ -17,7 +17,7 @@ export const defaultLexical = lexicalEditor({
     UnderlineFeature(),
     BoldFeature(),
     ItalicFeature(),
-    RelationshipFeature(),
+    RelationshipFeature({ enabledCollections: ['pages', 'categories'] }),
     UploadFeature({
       enabledCollections: ['media'],
       collections: {
