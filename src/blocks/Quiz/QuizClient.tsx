@@ -132,7 +132,7 @@ export const QuizClient: React.FC<{ quizID: string }> = ({ quizID }) => {
       return <div key={item.questionID} className="mt-4 border-t border-border pt-3">
         <div className="mb-2 font-medium"><span>{index + 1}. </span>{question ? <RichText value={question.prompt} /> : 'Вопрос'}</div>
         <p>{item.isCorrect ? 'Правильно' : 'Неправильно'} — {item.points} {formatPoints(item.points)}</p>
-        {item.correct?.length ? <p className="text-sm text-muted-foreground">Правильные варианты: {item.correct.map((id) => question?.options.find((o) => o.id === id)?.label || id).join(', ')}</p> : null}
+        {item.correct?.length ? <p className="text-sm text-muted-foreground">{item.correct.length === 1 ? 'Правильный ответ: ' : 'Правильные ответы: '}{item.correct.map((id) => question?.options.find((o) => o.id === id)?.label || id).join(', ')}</p> : null}
         {item.explanation ? <div className="mt-2"><RichText value={item.explanation} /></div> : null}
       </div>
     })}
