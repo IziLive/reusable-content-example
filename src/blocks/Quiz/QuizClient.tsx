@@ -6,6 +6,16 @@ type Question = { id: string; prompt: any; image?: { url?: string; alt?: string 
 type QuizData = { id: string; title: string; description: string; settings: { allowBack: boolean; feedbackMode: string; timeLimitMinutes: number | null }; questions: Question[]; activeAttempt?: { answers: Record<string, string[]> } | null }
 type Result = { score: number; maxPoints: number; percent: number; passed: boolean; review: { questionID: string; selected: string[]; correct?: string[]; isCorrect: boolean; points: number; explanation?: any }[] }
 
+function formatPoints(value: number): string {
+  const number = Math.abs(Math.trunc(value))
+  const lastTwo = number % 100
+  const lastOne = number % 10
+
+  if (lastTwo >= 11 && lastTwo <= 14) return 'баллов'
+  if (lastOne === 1) return 'балл'
+  if (lastOne >= 2 && lastOne <= 4) return 'балла'
+  return 'баллов'
+}
 const RichText: React.FC<{ value: any }> = ({ value }) => {
   const render = (node: any, key: number): React.ReactNode => {
     if (!node) return null
@@ -121,7 +131,7 @@ export const QuizClient: React.FC<{ quizID: string }> = ({ quizID }) => {
       const question = quiz.questions.find((q) => q.id === item.questionID)
       return <div key={item.questionID} className="mt-4 border-t border-border pt-3">
         <div className="mb-2 font-medium"><span>{index + 1}. </span>{question ? <RichText value={question.prompt} /> : 'Вопрос'}</div>
-        <p>{item.isCorrect ? 'Правильно' : 'Неправильно'} — {item.points} баллов</p>
+        <p>{item.isCorrect ? 'Правильно' : 'Неправильно'} — {item.points} {formatPoints(item.points)}</p>
         {item.correct?.length ? <p className="text-sm text-muted-foreground">Правильные варианты: {item.correct.map((id) => question?.options.find((o) => o.id === id)?.label || id).join(', ')}</p> : null}
         {item.explanation ? <div className="mt-2"><RichText value={item.explanation} /></div> : null}
       </div>
