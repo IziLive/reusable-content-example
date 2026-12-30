@@ -34,6 +34,11 @@ import { getMediaUrl } from '@/utilities/getMediaUrl'
 import TooltipText from './TooltipText'
 import { cn } from '@/utilities/ui'
 import { richTextStyleConfig } from '@/fields/richTextStyleConfig'
+import EmbeddedVerticalNavigation from './EmbeddedVerticalNavigation'
+import {
+  noProtection,
+  type ResolvedContentProtection,
+} from '@/blocks/Content/protection'
 
 type NodeTypes = DefaultNodeTypes | SerializedBlockNode<any> | SerializedTooltipTextNode
 
@@ -81,7 +86,7 @@ const internalDocToHref = ({ linkNode }: { linkNode: SerializedLinkNode }) => {
   return `/${slug}`
 }
 
-const createJSXConverters = (enableMediaModal: boolean): JSXConvertersFunction<NodeTypes> =>
+const createJSXConverters = (enableMediaModal: boolean, pageProtection: ResolvedContentProtection = noProtection): JSXConvertersFunction<NodeTypes> =>
   ({ defaultConverters }) => ({
   ...defaultConverters,
   ...LinkJSXConverter({ internalDocToHref }),
@@ -163,6 +168,20 @@ const createJSXConverters = (enableMediaModal: boolean): JSXConvertersFunction<N
     <TooltipText text={node.text} tooltip={node.tooltip} />
   ),
   blocks: {
+    verticalNavigation: ({ node }: { node: any }) => (
+      <EmbeddedVerticalNavigation
+        fields={node.fields ?? {}}
+        pageProtection={pageProtection}
+        renderRichText={(data, protection) => (
+          <RichText
+            data={data}
+            enableGutter={false}
+            enableMediaModal={enableMediaModal}
+            pageProtection={protection}
+          />
+        )}
+      />
+    ),
     contentButton: ({ node }: { node: any }) => (
       <ContentButton fields={node.fields ?? {}} />
     ),
@@ -215,7 +234,7 @@ const createJSXConverters = (enableMediaModal: boolean): JSXConvertersFunction<N
             <div className="min-w-0 flex-1 [&>*:first-child]:mt-0">
               <ConvertRichText
                 data={textData}
-                converters={createJSXConverters(enableMediaModal)}
+                converters={createJSXConverters(enableMediaModal, pageProtection)}
               />
             </div>
           )}
@@ -405,7 +424,7 @@ const createJSXConverters = (enableMediaModal: boolean): JSXConvertersFunction<N
           ? (
               <ConvertRichText
                 data={captionData as SerializedEditorState}
-                converters={createJSXConverters(enableMediaModal)}
+                converters={createJSXConverters(enableMediaModal, pageProtection)}
               />
             )
           : null
@@ -431,6 +450,7 @@ type Props = {
   enableGutter?: boolean
   enableProse?: boolean
   enableMediaModal?: boolean
+  pageProtection?: ResolvedContentProtection
 } & React.HTMLAttributes<HTMLDivElement>
 
 export default function RichText(props: Props) {
@@ -439,11 +459,12 @@ export default function RichText(props: Props) {
     enableProse = true,
     enableGutter = true,
     enableMediaModal = false,
+    pageProtection = noProtection,
     ...rest
   } = props
   return (
     <ConvertRichText
-      converters={createJSXConverters(enableMediaModal)}
+      converters={createJSXConverters(enableMediaModal, pageProtection)}
       className={cn(
         'payload-richtext',
         {

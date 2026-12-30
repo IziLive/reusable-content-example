@@ -2,13 +2,13 @@ import type { Block, CollectionConfig } from 'payload'
 
 import { anyone } from '../access/anyone'
 import { authenticated } from '../access/authenticated'
-import { Content } from '@/blocks/Content/config'
+import { ContentWithVerticalNavigation } from '@/blocks/Content/withVerticalNavigation'
 import type { Template } from '@/payload-types'
 import { refreshPagesUsingTemplate } from '@/search/refreshPagesUsingTemplate'
 import type { CollectionAfterChangeHook, CollectionAfterDeleteHook } from 'payload'
 
 // We need to make sure our ReusableContent block can use the exact same blocks as our Templates collection
-export const TemplatesBlocks: Block[] = [Content]
+export const TemplatesBlocks: Block[] = [ContentWithVerticalNavigation]
 
 const refreshPagesAfterTemplateChange: CollectionAfterChangeHook<Template> = async ({
   doc,

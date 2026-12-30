@@ -1,12 +1,11 @@
 import type { Block, Field } from 'payload'
 
-import { Content } from '@/blocks/Content/config'
-import { FormBlock } from '@/blocks/FormBlock/config'
-import { ReusableContent } from '@/blocks/ReusableContent/config'
+import { Content, InfoCallout } from '@/blocks/Content/config'
 import { TooltipFeature } from '@/features/Tooltip/feature.server'
 import { richTextStyleConfig } from '@/fields/richTextStyleConfig'
 import {
   AlignFeature,
+  BlocksFeature,
   FixedToolbarFeature,
   HeadingFeature,
   InlineToolbarFeature,
@@ -17,7 +16,7 @@ import {
   lexicalEditor,
 } from '@payloadcms/richtext-lexical'
 
-const sectionContentBlocks: Block[] = [Content, FormBlock, ReusableContent]
+const sectionContentBlocks: Block[] = [Content]
 
 const createSectionFields = (): Field[] => [
   {
@@ -78,6 +77,7 @@ const createSectionFields = (): Field[] => [
       features: ({ defaultFeatures, rootFeatures }) => [
         ...defaultFeatures,
         ...rootFeatures,
+        BlocksFeature({ blocks: [InfoCallout] }),
         TextStateFeature({ state: richTextStyleConfig }),
         RelationshipFeature({ enabledCollections: ['pages', 'categories'] }),
         TooltipFeature(),

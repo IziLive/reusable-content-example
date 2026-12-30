@@ -16,7 +16,7 @@ import {
   lexicalEditor,
 } from '@payloadcms/richtext-lexical'
 
-const InfoCallout: Block = {
+export const InfoCallout: Block = {
   slug: 'infoCallout',
   labels: {
     singular: 'Info callout',
@@ -297,7 +297,7 @@ const HTMLCode: Block = {
   ],
 }
 
-export const Content: Block = {
+export const createContentBlock = (additionalBlocks: Block[] = []): Block => ({
   slug: 'content',
   interfaceName: 'ContentBlock',
   fields: [
@@ -389,7 +389,13 @@ export const Content: Block = {
             AlignFeature(),
             HeadingFeature({ enabledHeadingSizes: ['h2', 'h3', 'h4'] }),
             BlocksFeature({
-              blocks: [InfoCallout, ImageText, ContentButton, HTMLCode],
+              blocks: [
+              InfoCallout,
+              ImageText,
+              ContentButton,
+              HTMLCode,
+              ...additionalBlocks,
+            ],
             }),
             FixedToolbarFeature(),
             InlineToolbarFeature(),
@@ -417,4 +423,6 @@ export const Content: Block = {
       label: false,
     },
   ],
-}
+})
+
+export const Content = createContentBlock()

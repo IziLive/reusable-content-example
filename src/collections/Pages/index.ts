@@ -2,7 +2,7 @@ import type { CollectionConfig } from 'payload'
 
 import { authenticated } from '../../access/authenticated'
 import { authenticatedOrPublished } from '../../access/authenticatedOrPublished'
-import { Content } from '../../blocks/Content/config'
+import { ContentWithVerticalNavigation } from '@/blocks/Content/withVerticalNavigation'
 import { FormBlock } from '@/blocks/FormBlock/config'
 import { ReusableContent } from '@/blocks/ReusableContent/config'
 import { VerticalNavigation } from '@/blocks/VerticalNavigation/config'
@@ -23,7 +23,7 @@ import {
   PreviewField,
 } from '@payloadcms/plugin-seo/fields'
 
-const pageBlocks = [Content, FormBlock, ReusableContent, VerticalNavigation, RelatedMaterials, CommentsBlock, PollBlock, QuizBlock]
+const pageBlocks = [ContentWithVerticalNavigation, FormBlock, ReusableContent, VerticalNavigation, RelatedMaterials, CommentsBlock, PollBlock, QuizBlock]
 
 export const Pages: CollectionConfig<'pages'> = {
   slug: 'pages',

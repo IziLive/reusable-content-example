@@ -1,8 +1,10 @@
-import type { ContentBlock, Page, ReusableContentBlock, Template } from '@/payload-types'
+import type { Page, ReusableContentBlock, Template } from '@/payload-types'
 import { extractLexicalText } from '@/search/extractLexicalText'
 import { normalizeSearchText } from '@/search/normalize'
 
-function getContentBlocksText(blocks: ContentBlock[] | null | undefined): string[] {
+function getContentBlocksText(
+  blocks: { richText?: unknown }[] | null | undefined,
+): string[] {
   if (!blocks) {
     return []
   }
