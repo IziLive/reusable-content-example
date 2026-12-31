@@ -26,6 +26,7 @@ const nextConfig = {
   },
   experimental: {
     serverActions: {
+      bodySizeLimit: '5mb',
       allowedOrigins:
         process.env.NODE_ENV === 'development'
           ? ['localhost:3000']
