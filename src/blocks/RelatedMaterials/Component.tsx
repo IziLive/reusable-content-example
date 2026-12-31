@@ -12,6 +12,7 @@ interface RelatedMaterial {
   listing?: {
     excerpt?: string | null
     cardImage?: MediaType | string | number | null
+    categories?: Array<string | number | { id?: string | number; slug?: string } | null> | null
   } | null
   meta?: {
     description?: string | null
@@ -138,10 +139,19 @@ export const RelatedMaterialsBlock: React.FC<RelatedMaterialsBlockProps> = async
           const image = material.listing?.cardImage
           const description =
             material.listing?.excerpt || material.meta?.description || ''
+          const firstCategory = material.listing?.categories?.[0]
+          const categorySlug =
+            firstCategory && typeof firstCategory === 'object' && 'slug' in firstCategory &&
+            typeof firstCategory.slug === 'string'
+              ? firstCategory.slug
+              : null
+          const href = categorySlug
+            ? `/${encodeURIComponent(categorySlug)}/${encodeURIComponent(material.slug)}`
+            : `/${encodeURIComponent(material.slug)}`
 
           return (
             <article className="related-materials__card" key={material.id}>
-              <Link className="related-materials__link" href={`/${material.slug}`}>
+              <Link className="related-materials__link" href={href}>
                 {showImage && image && typeof image === 'object' ? (
                   <div className="related-materials__image-frame">
                     <Media
