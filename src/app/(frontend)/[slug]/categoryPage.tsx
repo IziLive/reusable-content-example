@@ -63,12 +63,16 @@ export default async function CategoryPage({ params }: Args) {
 
   return (
     <main className="container py-16">
-      <header className="mb-12 max-w-3xl">
-        <h1 className="mb-4 text-4xl font-bold tracking-tight">{category.title}</h1>
-        {category.description && (
-          <p className="category-description text-lg text-foreground">{category.description}</p>
-        )}
-      </header>
+      {(category.showTitle !== false || category.description) && (
+        <header className="mb-12 max-w-3xl">
+          {category.showTitle !== false && (
+            <h1 className="mb-4 text-4xl font-bold tracking-tight">{category.title}</h1>
+          )}
+          {category.description && (
+            <p className="category-description text-lg text-foreground">{category.description}</p>
+          )}
+        </header>
+      )}
 
       {pages.length > 0 ? (
         <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">

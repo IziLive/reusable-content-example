@@ -25,6 +25,15 @@ export const Categories: CollectionConfig = {
       required: true,
     },
     {
+      name: 'showTitle',
+      type: 'checkbox',
+      label: 'Show title on category page',
+      defaultValue: true,
+      admin: {
+        description: 'Show or hide the category title on its page. The title in navigation remains unchanged.',
+      },
+    },
+    {
       name: 'slug',
       type: 'slug',
       useAsSlug: 'title',

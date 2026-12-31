@@ -1372,6 +1372,10 @@ export interface Quiz {
 export interface Category {
   id: string;
   title: string;
+  /**
+   * Show or hide the category title on its page. The title in navigation remains unchanged.
+   */
+  showTitle?: boolean | null;
   slug: string;
   /**
    * A short description of the category for its category page.
@@ -2458,6 +2462,7 @@ export interface FoldersSelect<T extends boolean = true> {
  */
 export interface CategoriesSelect<T extends boolean = true> {
   title?: T;
+  showTitle?: T;
   slug?: T;
   description?: T;
   parent?: T;
