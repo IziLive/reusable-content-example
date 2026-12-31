@@ -56,7 +56,7 @@ export async function GET(): Promise<Response> {
     while (true) {
       const result = await payload.find({
         collection: 'pages',
-        depth: 0,
+        depth: 1,
         draft: false,
         limit: PAGE_SIZE,
         overrideAccess: false,
@@ -64,6 +64,9 @@ export async function GET(): Promise<Response> {
         pagination: true,
         select: {
           slug: true,
+          listing: {
+            categories: true,
+          },
         },
         where: {
           _status: {
@@ -90,7 +93,18 @@ export async function GET(): Promise<Response> {
           continue
         }
 
-        const path = doc.slug === 'home' ? '/' : `/${encodeURIComponent(doc.slug)}`
+        const categories = doc.listing?.categories
+        const firstCategory = Array.isArray(categories) ? categories[0] : null
+        const categorySlug =
+          firstCategory && typeof firstCategory === 'object' && 'slug' in firstCategory &&
+          typeof firstCategory.slug === 'string'
+            ? firstCategory.slug
+            : null
+        const path = doc.slug === 'home'
+          ? '/'
+          : categorySlug
+            ? `/${encodeURIComponent(categorySlug)}/${encodeURIComponent(doc.slug)}`
+            : `/${encodeURIComponent(doc.slug)}`
         urls.add(new URL(path, `${origin}/`).toString())
       }
 
@@ -103,6 +117,21 @@ export async function GET(): Promise<Response> {
       }
 
       page += 1
+    }
+
+    const categoriesResult = await payload.find({
+      collection: 'categories',
+      depth: 0,
+      limit: 0,
+      pagination: false,
+      overrideAccess: false,
+      select: { slug: true },
+    })
+
+    for (const category of categoriesResult.docs) {
+      if (typeof category.slug === 'string' && category.slug.trim().length > 0) {
+        urls.add(new URL(`/${encodeURIComponent(category.slug)}`, `${origin}/`).toString())
+      }
     }
 
     const entries = [...urls].map((url) => `<url><loc>${escapeXML(url)}</loc></url>`)

@@ -52,5 +52,30 @@ export async function GET(req: NextRequest): Promise<Response> {
 
   draft.enable()
 
-  redirect(path)
+  let previewPath = path
+  if (collection === 'pages') {
+    const decodedSlug = decodeURIComponent(slug)
+    const pageResult = await payload.find({
+      collection: 'pages',
+      depth: 2,
+      draft: true,
+      limit: 1,
+      pagination: false,
+      overrideAccess: true,
+      where: { slug: { equals: decodedSlug } },
+    })
+    const page = pageResult.docs[0]
+    const firstCategory = page?.listing?.categories?.[0]
+    const categorySlug =
+      firstCategory && typeof firstCategory === 'object' && 'slug' in firstCategory &&
+      typeof firstCategory.slug === 'string'
+        ? firstCategory.slug
+        : null
+
+    if (categorySlug && decodedSlug !== 'home') {
+      previewPath = `/${encodeURIComponent(categorySlug)}/${encodeURIComponent(decodedSlug)}`
+    }
+  }
+
+  redirect(previewPath)
 }

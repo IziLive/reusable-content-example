@@ -1,11 +1,7 @@
-import type { Metadata } from 'next'
-
-import { PayloadRedirects } from '@/components/PayloadRedirects'
 import configPromise from '@payload-config'
 import { getPayload, type RequiredDataFromCollectionSlug } from 'payload'
 import { draftMode } from 'next/headers'
-import React, { cache } from 'react'
-import { homeStatic } from '@/endpoints/seed/home-static'
+import React from 'react'
 
 import { RenderBlocks } from '@/blocks/RenderBlocks'
 import { RenderHero } from '@/heros/RenderHero'
@@ -13,38 +9,27 @@ import {
   MediumImpactHeroContent,
   MediumImpactHeroImage,
 } from '@/heros/MediumImpact'
-import { generateMeta, getOpenGraphData } from '@/utilities/generateMeta'
+import { getOpenGraphData } from '@/utilities/generateMeta'
 import { OpenGraphMetadata } from '@/components/OpenGraphMetadata'
 import PageClient from './page.client'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
 import { getServerSideURL } from '@/utilities/getURL'
 import type { ResolvedContentProtection } from '@/blocks/Content/Component'
 
-export const dynamic = 'force-dynamic'
-
-type Args = {
-  params: Promise<{
-    slug?: string
-  }>
+type RenderPageProps = {
+  page: RequiredDataFromCollectionSlug<'pages'>
+  canonicalPath?: string
 }
 
-export default async function Page({ params: paramsPromise }: Args) {
+export default async function RenderPage({ page, canonicalPath }: RenderPageProps) {
   const { isEnabled: draft } = await draftMode()
-  const { slug = 'home' } = await paramsPromise
-  const decodedSlug = decodeURIComponent(slug)
-  const url = '/' + decodedSlug
-  let page: RequiredDataFromCollectionSlug<'pages'> | null
-
-  page = await queryPageBySlug({ slug: decodedSlug })
-
-  if (!page && slug === 'home') {
-    page = homeStatic
-  }
-
-  if (!page) return <PayloadRedirects url={url} />
-
+  const decodedSlug = typeof page.slug === 'string' ? page.slug : ''
+  const url = canonicalPath || (decodedSlug ? `/${decodedSlug}` : '/')
   const { hero, layout, topArea, sidebar, bottomArea } = page
-  const openGraph = getOpenGraphData(page)
+  const openGraph = {
+    ...getOpenGraphData(page),
+    url: new URL(url, getServerSideURL()).toString(),
+  }
   const currentPageId = page.id
   const payload = await getPayload({ config: configPromise })
   const globalProtection = await payload.findGlobal({
@@ -224,28 +209,3 @@ export default async function Page({ params: paramsPromise }: Args) {
   )
 }
 
-export async function generateMetadata({ params: paramsPromise }: Args): Promise<Metadata> {
-  const { slug = 'home' } = await paramsPromise
-  const decodedSlug = decodeURIComponent(slug)
-  const page = await queryPageBySlug({ slug: decodedSlug })
-  return generateMeta({ doc: page })
-}
-
-const queryPageBySlug = cache(async ({ slug }: { slug: string }) => {
-  const { isEnabled: draft } = await draftMode()
-  const payload = await getPayload({ config: configPromise })
-
-  const result = await payload.find({
-    collection: 'pages',
-    depth: 2,
-    draft,
-    limit: 1,
-    pagination: false,
-    overrideAccess: draft,
-    where: {
-      slug: { equals: slug },
-    },
-  })
-
-  return result.docs?.[0] || null
-})

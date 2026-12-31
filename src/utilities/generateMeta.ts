@@ -16,6 +16,22 @@ const getImageURL = (image?: Media | Config['db']['defaultIDType'] | null) => {
   return undefined
 }
 
+const getCanonicalPath = (doc: Partial<Page> | null): string => {
+  const slug = typeof doc?.slug === 'string' ? doc.slug : ''
+  if (!slug || slug === 'home') return '/'
+
+  const categories = doc?.listing?.categories
+  const firstCategory = Array.isArray(categories) ? categories[0] : null
+  if (firstCategory && typeof firstCategory === 'object' && 'slug' in firstCategory) {
+    const categorySlug = (firstCategory as { slug?: unknown }).slug
+    if (typeof categorySlug === 'string' && categorySlug.length > 0) {
+      return `/${encodeURIComponent(categorySlug)}/${encodeURIComponent(slug)}`
+    }
+  }
+
+  return `/${encodeURIComponent(slug)}`
+}
+
 export const getOpenGraphData = (doc: Partial<Page> | null) => {
   const ogImage = getImageURL(doc?.meta?.image)
 
@@ -26,7 +42,7 @@ export const getOpenGraphData = (doc: Partial<Page> | null) => {
       : `${metaTitle} | IziLive`
     : 'IziLive'
 
-  const path = Array.isArray(doc?.slug) ? doc.slug.join('/') : '/'
+  const path = getCanonicalPath(doc)
 
   return {
     description: doc?.meta?.description || '',
@@ -43,6 +59,7 @@ export const generateMeta = async (args: { doc: Partial<Page> | null }): Promise
   return {
     description: doc?.meta?.description,
     title,
+    alternates: { canonical: getCanonicalPath(doc) },
     openGraph: null,
     twitter: null,
   }

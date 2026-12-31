@@ -1,4 +1,4 @@
-import PageTemplate, { generateMetadata } from './[slug]/page'
+import PageTemplate, { generateMetadata } from './[categorySlug]/page'
 
 export const dynamic = 'force-dynamic'
 
