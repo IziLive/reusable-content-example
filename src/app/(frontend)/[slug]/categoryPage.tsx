@@ -77,7 +77,7 @@ export default async function CategoryPage({ params }: Args) {
       {pages.length > 0 ? (
         <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
           {pages.map((page) => (
-            <article key={page.id} className="overflow-hidden rounded-lg border bg-card">
+            <article key={page.id} className="overflow-hidden rounded-[8px] border bg-card">
               <Link href={(() => {
                 const categories = page.listing?.categories
                 const primary = Array.isArray(categories) ? categories[0] : null
