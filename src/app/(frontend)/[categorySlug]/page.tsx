@@ -9,21 +9,21 @@ import { PayloadRedirects } from '@/components/PayloadRedirects'
 import { homeStatic } from '@/endpoints/seed/home-static'
 import { generateMeta } from '@/utilities/generateMeta'
 
-import CategoryPage, { generateCategoryMetadata } from './categoryPage'
-import RenderPage from './renderPage'
+import CategoryPage, { generateCategoryMetadata } from '../[slug]/categoryPage'
+import RenderPage from '../[slug]/renderPage'
 
 export const dynamic = 'force-dynamic'
 
 type Args = {
   params: Promise<{
-    slug?: string
+    categorySlug?: string
   }>
 }
 
 export default async function Page({ params }: Args) {
   const { isEnabled: draft } = await draftMode()
-  const { slug = 'home' } = await params
-  const decodedSlug = decodeURIComponent(slug)
+  const { categorySlug = 'home' } = await params
+  const decodedSlug = decodeURIComponent(categorySlug)
 
   const category = await queryCategoryBySlug({ slug: decodedSlug })
   if (category) {
@@ -34,7 +34,7 @@ export default async function Page({ params }: Args) {
     slug: decodedSlug,
   })
 
-  if (!page && slug === 'home') {
+  if (!page && categorySlug === 'home') {
     page = homeStatic
   }
 
@@ -51,8 +51,8 @@ export default async function Page({ params }: Args) {
 }
 
 export async function generateMetadata({ params }: Args): Promise<Metadata> {
-  const { slug = 'home' } = await params
-  const decodedSlug = decodeURIComponent(slug)
+  const { categorySlug = 'home' } = await params
+  const decodedSlug = decodeURIComponent(categorySlug)
   const category = await queryCategoryBySlug({ slug: decodedSlug })
 
   if (category) {
