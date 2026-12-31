@@ -1510,6 +1510,10 @@ export interface NavigationMenu {
          */
         popup?: (string | null) | Popup;
         /**
+         * Display this page or category at the site root (/). Only one homepage can be assigned across all menus.
+         */
+        isHome?: boolean | null;
+        /**
          * Optional second-level items.
          */
         children?:
@@ -2493,6 +2497,7 @@ export interface NavigationMenusSelect<T extends boolean = true> {
         reference?: T;
         url?: T;
         popup?: T;
+        isHome?: T;
         children?:
           | T
           | {

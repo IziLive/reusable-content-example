@@ -5,6 +5,7 @@ import { cache } from 'react'
 import configPromise from '@payload-config'
 import { getPayload, type RequiredDataFromCollectionSlug } from 'payload'
 
+import type { NavigationMenu } from '@/payload-types'
 import { PayloadRedirects } from '@/components/PayloadRedirects'
 import { homeStatic } from '@/endpoints/seed/home-static'
 import { generateMeta } from '@/utilities/generateMeta'
@@ -20,10 +21,103 @@ type Args = {
   }>
 }
 
+type MenuItem = NonNullable<NavigationMenu['items']>[number]
+
+type HomepageTarget =
+  | { type: 'page'; page: RequiredDataFromCollectionSlug<'pages'> }
+  | { type: 'category'; slug: string }
+
+const withRootCanonical = (metadata: Metadata): Metadata => ({
+  ...metadata,
+  alternates: {
+    ...metadata.alternates,
+    canonical: '/',
+  },
+})
+
+const queryHomepageTarget = cache(async (): Promise<HomepageTarget | null> => {
+  const { isEnabled: draft } = await draftMode()
+  const payload = await getPayload({ config: configPromise })
+
+  const menus = await payload.find({
+    collection: 'navigation-menus',
+    depth: 0,
+    limit: 1000,
+    pagination: false,
+    overrideAccess: false,
+  })
+
+  const homepageItem = menus.docs
+    .flatMap((menu) => (menu.items ?? []) as MenuItem[])
+    .find(
+      (item) =>
+        item.isHome === true &&
+        item.linkType === 'reference' &&
+        item.reference != null,
+    )
+
+  const reference = homepageItem?.reference
+  if (!reference) return null
+
+  const value = reference.value
+  const id = typeof value === 'object' && value !== null ? value.id : value
+
+  if (reference.relationTo === 'pages') {
+    const page = await payload.findByID({
+      collection: 'pages',
+      id,
+      depth: 2,
+      draft,
+      overrideAccess: draft,
+    })
+
+    return page ? { type: 'page', page } : null
+  }
+
+  if (reference.relationTo === 'categories') {
+    const category = await payload.findByID({
+      collection: 'categories',
+      id,
+      depth: 0,
+      overrideAccess: false,
+    })
+
+    return category?.slug
+      ? { type: 'category', slug: category.slug }
+      : null
+  }
+
+  return null
+})
+
 export default async function Page({ params }: Args) {
   const { isEnabled: draft } = await draftMode()
-  const { categorySlug = 'home' } = await params
-  const decodedSlug = decodeURIComponent(categorySlug)
+  const { categorySlug } = await params
+
+  // The assigned Navigation Menu item controls only the site root (/).
+  if (!categorySlug) {
+    const homepage = await queryHomepageTarget()
+
+    if (homepage?.type === 'category') {
+      return <CategoryPage params={Promise.resolve({ slug: homepage.slug })} />
+    }
+
+    if (homepage?.type === 'page') {
+      return <RenderPage page={homepage.page} canonicalPath="/" />
+    }
+  }
+
+  // Existing behavior for all non-root routes and the unassigned homepage.
+  const decodedSlug = decodeURIComponent(categorySlug ?? 'home')
+
+  // Redirect the old category URL when this category is assigned as the homepage.
+  if (categorySlug) {
+    const homepage = await queryHomepageTarget()
+
+    if (homepage?.type === 'category' && homepage.slug === decodedSlug) {
+      permanentRedirect('/')
+    }
+  }
 
   const category = await queryCategoryBySlug({ slug: decodedSlug })
   if (category) {
@@ -34,7 +128,7 @@ export default async function Page({ params }: Args) {
     slug: decodedSlug,
   })
 
-  if (!page && categorySlug === 'home') {
+  if (!page && decodedSlug === 'home') {
     page = homeStatic
   }
 
@@ -51,8 +145,25 @@ export default async function Page({ params }: Args) {
 }
 
 export async function generateMetadata({ params }: Args): Promise<Metadata> {
-  const { categorySlug = 'home' } = await params
-  const decodedSlug = decodeURIComponent(categorySlug)
+  const { categorySlug } = await params
+
+  // Metadata for the assigned homepage must use / as its canonical URL.
+  if (!categorySlug) {
+    const homepage = await queryHomepageTarget()
+
+    if (homepage?.type === 'category') {
+      const metadata = await generateCategoryMetadata({
+        params: Promise.resolve({ slug: homepage.slug }),
+      })
+      return withRootCanonical(metadata)
+    }
+
+    if (homepage?.type === 'page') {
+      return withRootCanonical(await generateMeta({ doc: homepage.page }))
+    }
+  }
+
+  const decodedSlug = decodeURIComponent(categorySlug ?? 'home')
   const category = await queryCategoryBySlug({ slug: decodedSlug })
 
   if (category) {

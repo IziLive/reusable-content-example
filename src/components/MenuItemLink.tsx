@@ -16,7 +16,7 @@ const getMenuItemHref = (item: MenuItem): string | null => {
   if (item.linkType !== 'reference' || !item.reference) return null
   const { relationTo, value } = item.reference
   if (typeof value !== 'object' || value === null) return null
-  const href = relationTo === 'categories' ? `/category/${value.slug}` : `/${value.slug}`
+  const href = item.isHome ? '/' : relationTo === 'categories' ? `/category/${value.slug}` : `/${value.slug}`
   return isLegacyAdminHref(href) ? null : href
 }
 
