@@ -7,6 +7,15 @@ type MaintenanceSettings = {
   endAt?: string | null
   endAt_tz?: string | null
   showCountdown?: boolean | null
+  eyebrowText?: string | null
+  countdownHeading?: string | null
+  daysLabel?: string | null
+  hoursLabel?: string | null
+  minutesLabel?: string | null
+  secondsLabel?: string | null
+  completionPrefix?: string | null
+  indefiniteMessage?: string | null
+  footerText?: string | null
 }
 
 function escapeHTML(value: string): string {
@@ -32,7 +41,7 @@ export function createMaintenanceResponse(
       : 'На сайте проводятся технические работы'
 
   const description =
-    typeof settings.description === 'string' && settings.description.trim()
+    typeof settings.description === 'string'
       ? settings.description.trim()
       : 'Мы скоро вернёмся. Пожалуйста, загляните немного позже.'
 
@@ -101,8 +110,42 @@ export function createMaintenanceResponse(
     : null
 
   const showCountdown = settings.showCountdown !== false && Boolean(endAt)
+  const getText = (value: string | null | undefined, fallback: string) =>
+    typeof value === 'string' ? value.trim() : fallback
+
+  const eyebrowText = getText(settings.eyebrowText, 'Технический перерыв')
+  const countdownHeading = getText(
+    settings.countdownHeading,
+    'До завершения работ осталось',
+  )
+  const daysLabel = getText(settings.daysLabel, 'дней')
+  const hoursLabel = getText(settings.hoursLabel, 'часов')
+  const minutesLabel = getText(settings.minutesLabel, 'минут')
+  const secondsLabel = getText(settings.secondsLabel, 'секунд')
+  const completionPrefix = getText(
+    settings.completionPrefix,
+    'Планируемое завершение:',
+  )
+  const indefiniteMessage = getText(
+    settings.indefiniteMessage,
+    'Работы могут занять некоторое время. Спасибо за понимание.',
+  )
+  const footerText = getText(
+    settings.footerText,
+    'Спасибо за терпение и понимание',
+  )
+
   const safeTitle = escapeHTML(title)
   const safeDescription = escapeHTML(description)
+  const safeEyebrowText = escapeHTML(eyebrowText)
+  const safeCountdownHeading = escapeHTML(countdownHeading)
+  const safeDaysLabel = escapeHTML(daysLabel)
+  const safeHoursLabel = escapeHTML(hoursLabel)
+  const safeMinutesLabel = escapeHTML(minutesLabel)
+  const safeSecondsLabel = escapeHTML(secondsLabel)
+  const safeCompletionPrefix = escapeHTML(completionPrefix)
+  const safeIndefiniteMessage = escapeHTML(indefiniteMessage)
+  const safeFooterText = escapeHTML(footerText)
   const safeCompletionText = completionText
     ? escapeHTML(completionText)
     : null
@@ -112,17 +155,17 @@ export function createMaintenanceResponse(
     : ''
 
   const countdownMarkup = showCountdown
-    ? `<section class="countdown" aria-label="Обратный отсчёт">
-        <p class="countdown-heading">До завершения работ осталось</p>
+    ? `<section class="countdown" aria-label="${safeCountdownHeading || safeTitle}">
+        ${safeCountdownHeading ? `<p class="countdown-heading">${safeCountdownHeading}</p>` : ''}
         <div class="countdown-grid" role="timer" aria-live="polite">
-          <div class="time-unit"><strong id="days">00</strong><span>дней</span></div>
-          <div class="time-unit"><strong id="hours">00</strong><span>часов</span></div>
-          <div class="time-unit"><strong id="minutes">00</strong><span>минут</span></div>
-          <div class="time-unit"><strong id="seconds">00</strong><span>секунд</span></div>
+          <div class="time-unit"><strong id="days">00</strong>${daysLabel ? `<span>${safeDaysLabel}</span>` : ''}</div>
+          <div class="time-unit"><strong id="hours">00</strong>${hoursLabel ? `<span>${safeHoursLabel}</span>` : ''}</div>
+          <div class="time-unit"><strong id="minutes">00</strong>${minutesLabel ? `<span>${safeMinutesLabel}</span>` : ''}</div>
+          <div class="time-unit"><strong id="seconds">00</strong>${secondsLabel ? `<span>${safeSecondsLabel}</span>` : ''}</div>
         </div>
-        <p class="completion">Планируемое завершение: ${safeCompletionText}</p>
+        ${safeCompletionText ? `<p class="completion">${completionPrefix ? `${safeCompletionPrefix} ` : ''}${safeCompletionText}</p>` : ''}
       </section>`
-    : `<p class="indefinite">Работы могут занять некоторое время. Спасибо за понимание.</p>`
+    : (indefiniteMessage ? `<p class="indefinite">${safeIndefiniteMessage}</p>` : '')
 
   const html = `<!doctype html>
 <html lang="ru" data-end-at="${endAt ?? ''}">
@@ -170,11 +213,11 @@ export function createMaintenanceResponse(
         <path d="M8 2.8 6.5 4.3M16 2.8l1.5 1.5"/>
       </svg>
     </div>
-    <p class="eyebrow">Технический перерыв</p>
+    ${safeEyebrowText ? `<p class="eyebrow">${safeEyebrowText}</p>` : ''}
     <h1>${safeTitle}</h1>
-    <p class="description">${safeDescription}</p>
+    ${safeDescription ? `<p class="description">${safeDescription}</p>` : ''}
     ${countdownMarkup}
-    <p class="footer">Спасибо за терпение и понимание</p>
+    ${safeFooterText ? `<p class="footer">${safeFooterText}</p>` : ''}
   </main>
   <script>
     (() => {
