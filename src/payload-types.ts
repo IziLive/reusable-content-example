@@ -139,6 +139,19 @@ export type SupportedTimezones =
   | 'Pacific/Fiji';
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LexicalNodes_1DBE37BD".
+ */
+export type LexicalNodes_1DBE37BD =
+  | SerializedTextNode
+  | SerializedTabNode
+  | SerializedLineBreakNode
+  | SerializedParagraphNode<LexicalNodes_1DBE37BD>
+  | SerializedAutoLinkNode<LexicalNodes_1DBE37BD, LexicalLinkFields>
+  | SerializedLinkNode<LexicalNodes_1DBE37BD, LexicalLinkFields>
+  | SerializedUploadNode<'media', LexicalUploadFields_277D1FDE>
+  | SerializedRelationshipNode<'pages' | 'categories'>;
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "LexicalNodes_1B126C5C".
  */
 export type LexicalNodes_1B126C5C =
@@ -284,19 +297,6 @@ export type LexicalNodes_B280C606 =
   | SerializedRelationshipNode<'pages' | 'categories'>;
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "LexicalNodes_1DBE37BD".
- */
-export type LexicalNodes_1DBE37BD =
-  | SerializedTextNode
-  | SerializedTabNode
-  | SerializedLineBreakNode
-  | SerializedParagraphNode<LexicalNodes_1DBE37BD>
-  | SerializedAutoLinkNode<LexicalNodes_1DBE37BD, LexicalLinkFields>
-  | SerializedLinkNode<LexicalNodes_1DBE37BD, LexicalLinkFields>
-  | SerializedUploadNode<'media', LexicalUploadFields_277D1FDE>
-  | SerializedRelationshipNode<'pages' | 'categories'>;
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "LexicalNodes_3DE324E4".
  */
 export type LexicalNodes_3DE324E4 =
@@ -372,6 +372,7 @@ export interface Config {
     'media-settings': MediaSetting;
     'content-protection': ContentProtection;
     'site-identity': SiteIdentity;
+    'not-found-page': NotFoundPage;
     'payload-jobs-stats': PayloadJobsStat;
   };
   globalsSelect: {
@@ -380,6 +381,7 @@ export interface Config {
     'media-settings': MediaSettingsSelect<false> | MediaSettingsSelect<true>;
     'content-protection': ContentProtectionSelect<false> | ContentProtectionSelect<true>;
     'site-identity': SiteIdentitySelect<false> | SiteIdentitySelect<true>;
+    'not-found-page': NotFoundPageSelect<false> | NotFoundPageSelect<true>;
     'payload-jobs-stats': PayloadJobsStatsSelect<false> | PayloadJobsStatsSelect<true>;
   };
   locale: null;
@@ -562,6 +564,7 @@ export interface Page {
   } | null;
   updatedAt: string;
   createdAt: string;
+  deletedAt?: string | null;
   _status?: ('draft' | 'published') | null;
 }
 /**
@@ -2022,6 +2025,7 @@ export interface PagesSelect<T extends boolean = true> {
   updatedBy?: T;
   updatedAt?: T;
   createdAt?: T;
+  deletedAt?: T;
   _status?: T;
 }
 /**
@@ -3163,6 +3167,38 @@ export interface SiteIdentity {
   createdAt?: string | null;
 }
 /**
+ * Настройка оформления страницы для несуществующих адресов сайта.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "not-found-page".
+ */
+export interface NotFoundPage {
+  id: string;
+  errorCode: string;
+  title: string;
+  description?: string | null;
+  /**
+   * Изображение будет использоваться как фон всей области оформления 404.
+   */
+  backgroundImage?: (string | null) | Media;
+  backgroundPosition?: ('center' | 'center top' | 'center bottom' | 'left center' | 'right center') | null;
+  overlayOpacity?: number | null;
+  sectionHeight?: ('60vh' | '70vh' | '80vh' | '100vh') | null;
+  buttonLabel?: string | null;
+  buttonLink: string;
+  content?: LexicalRichText<LexicalNodes_1DBE37BD> | null;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-jobs-stats".
  */
@@ -3320,6 +3356,27 @@ export interface SiteIdentitySelect<T extends boolean = true> {
         height?: T;
       };
   favicon?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "not-found-page_select".
+ */
+export interface NotFoundPageSelect<T extends boolean = true> {
+  errorCode?: T;
+  title?: T;
+  description?: T;
+  backgroundImage?: T;
+  backgroundPosition?: T;
+  overlayOpacity?: T;
+  sectionHeight?: T;
+  buttonLabel?: T;
+  buttonLink?: T;
+  content?: T;
   createdBy?: T;
   updatedBy?: T;
   updatedAt?: T;
@@ -3679,14 +3736,6 @@ export interface SerializedParagraphNode<TChildren> extends SerializedLexicalEle
   textStyle: string;
 }
 
-export interface SerializedHeadingNode<
-  TChildren,
-  TTag extends 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' = 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6',
-> extends SerializedLexicalElementBase<TChildren> {
-  type: 'heading';
-  tag: TTag;
-}
-
 export interface LexicalLinkFields {
   [k: string]: unknown;
   doc?: {
@@ -3744,6 +3793,14 @@ export interface LexicalRichText<TNode> {
     /** @deprecated Ignored when loading. Typed as required only to match Lexical's types: rich text sent through the API, CLI or MCP may not contain it. */
     version: number;
   };
+}
+
+export interface SerializedHeadingNode<
+  TChildren,
+  TTag extends 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6' = 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6',
+> extends SerializedLexicalElementBase<TChildren> {
+  type: 'heading';
+  tag: TTag;
 }
 
 export interface SerializedTableNode<TChildren> extends SerializedLexicalElementBase<TChildren> {
