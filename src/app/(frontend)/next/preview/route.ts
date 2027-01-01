@@ -1,7 +1,8 @@
 import type { CollectionSlug, PayloadRequest } from 'payload'
 import { getPayload } from 'payload'
 
-import { draftMode } from 'next/headers'
+import { cookies, draftMode } from 'next/headers'
+import { createLivePreviewCookieValue } from '@/utilities/livePreviewAccess'
 import { redirect } from 'next/navigation'
 import { NextRequest } from 'next/server'
 
@@ -49,6 +50,15 @@ export async function GET(req: NextRequest): Promise<Response> {
   }
 
   // You can add additional checks here to see if the user is allowed to preview this page
+
+  const cookieStore = await cookies()
+  cookieStore.set('payload_live_preview', createLivePreviewCookieValue(), {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    path: '/',
+    maxAge: 30 * 60,
+  })
 
   draft.enable()
 

@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import { createMaintenanceResponse } from '@/utilities/maintenanceResponse'
+import { hasValidLivePreviewCookie } from '@/utilities/livePreviewAccess'
 
 const configuredAdminPath = process.env.PAYLOAD_ADMIN_PATH?.trim()
 const secretAdminPath = configuredAdminPath
@@ -67,6 +68,12 @@ export async function proxy(request: NextRequest) {
   }
 
   if (shouldSkipMaintenanceCheck(pathname)) {
+    return NextResponse.next()
+  }
+
+  // Authenticated Live Preview sessions can view the site during maintenance.
+  const livePreviewCookie = request.cookies.get('payload_live_preview')?.value
+  if (hasValidLivePreviewCookie(livePreviewCookie)) {
     return NextResponse.next()
   }
 
