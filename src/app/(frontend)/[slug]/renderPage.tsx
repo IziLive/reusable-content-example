@@ -101,6 +101,13 @@ export default async function RenderPage({ page, canonicalPath }: RenderPageProp
       <PageClient />
       <OpenGraphMetadata {...openGraph} />
       {draft && <LivePreviewListener />}
+      {draft && page._status !== 'published' && (
+        <div className="container">
+          <div className="mb-6 rounded-md border border-amber-500 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900">
+            Черновик — не опубликован. Эта версия видна только в режиме предварительного просмотра.
+          </div>
+        </div>
+      )}
 
       {!isMediumImpact && <RenderHero {...hero} />}
 

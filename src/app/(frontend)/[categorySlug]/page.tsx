@@ -63,13 +63,23 @@ const queryHomepageTarget = cache(async (): Promise<HomepageTarget | null> => {
   const id = typeof value === 'object' && value !== null ? value.id : value
 
   if (reference.relationTo === 'pages') {
-    const page = await payload.findByID({
+    const pageResult = await payload.find({
       collection: 'pages',
-      id,
       depth: 2,
       draft,
+      limit: 1,
+      pagination: false,
       overrideAccess: draft,
+      where: draft
+        ? { id: { equals: id } }
+        : {
+            and: [
+              { id: { equals: id } },
+              { _status: { equals: 'published' } },
+            ],
+          },
     })
+    const page = pageResult.docs[0]
 
     return page ? { type: 'page', page } : null
   }
@@ -185,9 +195,16 @@ const queryPageBySlug = cache(async ({ slug }: { slug: string }) => {
     limit: 1,
     pagination: false,
     overrideAccess: draft,
-    where: {
-      slug: { equals: slug },
-    },
+    where: draft
+      ? {
+          slug: { equals: slug },
+        }
+      : {
+          and: [
+            { slug: { equals: slug } },
+            { _status: { equals: 'published' } },
+          ],
+        },
   })
 
   return result.docs?.[0] || null

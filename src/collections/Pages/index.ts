@@ -27,6 +27,7 @@ const pageBlocks = [ContentWithVerticalNavigation, FormBlock, ReusableContent, V
 
 export const Pages: CollectionConfig<'pages'> = {
   slug: 'pages',
+  trash: true,
   access: {
     create: authenticated,
     delete: authenticated,
@@ -45,7 +46,7 @@ export const Pages: CollectionConfig<'pages'> = {
     },
   },
   admin: {
-    defaultColumns: ['title', 'slug', 'updatedAt'],
+    defaultColumns: ['title', 'slug', '_status', 'updatedAt'],
     livePreview: {
       url: ({ data, req }) =>
         generatePreviewPath({
