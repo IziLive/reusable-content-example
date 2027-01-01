@@ -373,6 +373,7 @@ export interface Config {
     'content-protection': ContentProtection;
     'site-identity': SiteIdentity;
     'not-found-page': NotFoundPage;
+    maintenance: Maintenance;
     'payload-jobs-stats': PayloadJobsStat;
   };
   globalsSelect: {
@@ -382,6 +383,7 @@ export interface Config {
     'content-protection': ContentProtectionSelect<false> | ContentProtectionSelect<true>;
     'site-identity': SiteIdentitySelect<false> | SiteIdentitySelect<true>;
     'not-found-page': NotFoundPageSelect<false> | NotFoundPageSelect<true>;
+    maintenance: MaintenanceSelect<false> | MaintenanceSelect<true>;
     'payload-jobs-stats': PayloadJobsStatsSelect<false> | PayloadJobsStatsSelect<true>;
   };
   locale: null;
@@ -3199,6 +3201,43 @@ export interface NotFoundPage {
   createdAt?: string | null;
 }
 /**
+ * Включение технического перерыва, оформление страницы и автоматическое время возобновления сайта.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "maintenance".
+ */
+export interface Maintenance {
+  id: string;
+  /**
+   * После включения публичные страницы сайта будут временно недоступны. Админка и API продолжат работать.
+   */
+  enabled?: boolean | null;
+  title: string;
+  description?: string | null;
+  backgroundImage?: (string | null) | Media;
+  backgroundPosition?: ('center' | 'center top' | 'center bottom' | 'left center' | 'right center') | null;
+  overlayOpacity?: number | null;
+  /**
+   * Если дата и время заданы, сайт автоматически возобновит работу после этого момента. Если поле пустое, перерыв продлится до ручного отключения.
+   */
+  endAt?: string | null;
+  endAt_tz?: ('Europe/Berlin' | 'Europe/Moscow' | 'Europe/London' | 'America/New_York' | 'Asia/Dubai' | 'UTC') | null;
+  /**
+   * Отображать оставшееся время до планируемого окончания работ.
+   */
+  showCountdown?: boolean | null;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-jobs-stats".
  */
@@ -3377,6 +3416,26 @@ export interface NotFoundPageSelect<T extends boolean = true> {
   buttonLabel?: T;
   buttonLink?: T;
   content?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "maintenance_select".
+ */
+export interface MaintenanceSelect<T extends boolean = true> {
+  enabled?: T;
+  title?: T;
+  description?: T;
+  backgroundImage?: T;
+  backgroundPosition?: T;
+  overlayOpacity?: T;
+  endAt?: T;
+  endAt_tz?: T;
+  showCountdown?: T;
   createdBy?: T;
   updatedBy?: T;
   updatedAt?: T;
