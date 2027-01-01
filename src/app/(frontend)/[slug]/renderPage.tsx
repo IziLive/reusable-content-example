@@ -95,6 +95,23 @@ export default async function RenderPage({ page, canonicalPath }: RenderPageProp
   const autoComments = commentsEnabled && !hasManualCommentsBlock
 
   const isMediumImpact = hero?.type === 'mediumImpact'
+  const mediumImpactTitleDate = (
+    <div className="mt-12 mb-4">
+      <h1 className="mb-2 text-4xl font-bold tracking-tight">{page.title}</h1>
+      {page.publishedAt && (
+        <time
+          className="block text-sm text-muted-foreground"
+          dateTime={page.publishedAt}
+        >
+          {new Intl.DateTimeFormat('ru-RU', {
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric',
+          }).format(new Date(page.publishedAt))}
+        </time>
+      )}
+    </div>
+  )
 
   return (
     <article className={isMediumImpact ? 'pt-0 pb-24' : 'pt-16 pb-24'}>
@@ -127,9 +144,10 @@ export default async function RenderPage({ page, canonicalPath }: RenderPageProp
       {isMediumImpact ? (
         hasSidebar ? (
           <div className={`container grid grid-cols-1 gap-8 ${sidebarGridClass}`}>
-            <div className="min-w-0 space-y-16">
+            <div className="min-w-0 space-y-4">
               <div className={!hero.richText && !(Array.isArray(hero.links) && hero.links.length > 0) ? 'mt-10' : 'lg:mt-10'}>
                 <MediumImpactHeroImage {...hero} />
+              {isMediumImpact && mediumImpactTitleDate}
               </div>
               <RenderBlocks
                 blocks={layout}
@@ -157,6 +175,7 @@ export default async function RenderPage({ page, canonicalPath }: RenderPageProp
           <>
             <div className="container">
               <MediumImpactHeroImage {...hero} />
+              {isMediumImpact && mediumImpactTitleDate}
             </div>
             <RenderBlocks
               blocks={layout}
