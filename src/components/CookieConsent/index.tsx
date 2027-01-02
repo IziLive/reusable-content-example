@@ -7,6 +7,7 @@ type Consent = {
   analytics: boolean
   marketing: boolean
   updatedAt: string
+  policyRevision: string
 }
 
 type BannerLink = {
@@ -72,17 +73,29 @@ export type CookieSettingsData = {
 const STORAGE_KEY = 'izilive-cookie-consent-v1'
 const OPEN_SETTINGS_EVENT = 'izilive:open-cookie-settings'
 
-function readConsent(): Consent | null {
+function readConsent(policyRevision: string | null): Consent | null {
+  if (!policyRevision) return null
+
   try {
     const value = localStorage.getItem(STORAGE_KEY)
     if (!value) return null
+
     const parsed = JSON.parse(value) as Partial<Consent>
-    if (typeof parsed.analytics !== 'boolean' || typeof parsed.marketing !== 'boolean') return null
+
+    if (
+      typeof parsed.analytics !== 'boolean' ||
+      typeof parsed.marketing !== 'boolean' ||
+      parsed.policyRevision !== policyRevision
+    ) {
+      return null
+    }
+
     return {
       necessary: true,
       analytics: parsed.analytics,
       marketing: parsed.marketing,
       updatedAt: parsed.updatedAt || '',
+      policyRevision,
     }
   } catch {
     return null
@@ -128,33 +141,75 @@ export function CookieConsent({ settings }: { settings: CookieSettingsData }) {
     ready: false,
   })
   const consent = consentState.consent
+  const [policyRevision, setPolicyRevision] = useState<string | null>(null)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [analytics, setAnalytics] = useState(analyticsEnabled)
   const [marketing, setMarketing] = useState(marketingEnabled)
   const [bannerDismissed, setBannerDismissed] = useState(false)
 
   useEffect(() => {
-    const stored = readConsent()
-    const saved = stored
-      ? {
-          ...stored,
-          analytics: analyticsEnabled && stored.analytics,
-          marketing: marketingEnabled && stored.marketing,
+    let cancelled = false
+
+    const initializeConsent = async () => {
+      let revision: string | null = null
+
+      try {
+        const response = await fetch('/api/privacy-policy-revision', {
+          cache: 'no-store',
+        })
+
+        if (!response.ok) {
+          throw new Error(`Не удалось проверить версию политики: HTTP ${response.status}`)
         }
-      : null
 
-    if (saved?.analytics) loadAnalytics(saved.marketing)
-    setConsentState({ consent: saved, ready: true })
+        const data = (await response.json()) as { revision?: unknown }
 
-    const handleOpenSettings = () => {
-      const current = readConsent()
-      setAnalytics(analyticsEnabled && (current?.analytics ?? true))
-      setMarketing(marketingEnabled && (current?.marketing ?? true))
-      setSettingsOpen(true)
+        if (typeof data.revision !== 'string' || !data.revision) {
+          throw new Error('API вернул некорректную версию политики')
+        }
+
+        revision = data.revision
+      } catch (error) {
+        console.error('Cookie consent: проверка политики не выполнена', error)
+      }
+
+      if (cancelled) return
+
+      setPolicyRevision(revision)
+
+      const stored = readConsent(revision)
+      const saved = stored
+        ? {
+            ...stored,
+            analytics: analyticsEnabled && stored.analytics,
+            marketing: marketingEnabled && stored.marketing,
+          }
+        : null
+
+      if (saved?.analytics) loadAnalytics(saved.marketing)
+      setConsentState({ consent: saved, ready: true })
+
+      const handleOpenSettings = () => {
+        const current = readConsent(revision)
+        setAnalytics(analyticsEnabled && (current?.analytics ?? true))
+        setMarketing(marketingEnabled && (current?.marketing ?? true))
+        setSettingsOpen(true)
+      }
+
+      window.addEventListener(OPEN_SETTINGS_EVENT, handleOpenSettings)
+
+      cleanup = () => {
+        window.removeEventListener(OPEN_SETTINGS_EVENT, handleOpenSettings)
+      }
     }
 
-    window.addEventListener(OPEN_SETTINGS_EVENT, handleOpenSettings)
-    return () => window.removeEventListener(OPEN_SETTINGS_EVENT, handleOpenSettings)
+    let cleanup = () => {}
+    void initializeConsent()
+
+    return () => {
+      cancelled = true
+      cleanup()
+    }
   }, [analyticsEnabled, marketingEnabled])
 
   const save = useCallback((nextAnalytics: boolean, nextMarketing: boolean) => {
@@ -167,6 +222,7 @@ export function CookieConsent({ settings }: { settings: CookieSettingsData }) {
       analytics: effectiveAnalytics,
       marketing: effectiveMarketing,
       updatedAt: new Date().toISOString(),
+      policyRevision: policyRevision ?? '',
     }
 
     localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
@@ -208,7 +264,7 @@ export function CookieConsent({ settings }: { settings: CookieSettingsData }) {
         ad_personalization: granted,
       })
     }
-  }, [analyticsEnabled, marketingEnabled, consent?.analytics])
+  }, [analyticsEnabled, marketingEnabled, consent?.analytics, policyRevision])
 
   const openSettings = () => {
     setAnalytics(analyticsEnabled && (consent?.analytics ?? true))

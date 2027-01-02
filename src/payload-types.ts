@@ -3816,7 +3816,7 @@ export interface ContentButton {
   id: string;
   blockType: 'contentButton';
   label: string;
-  action: 'link' | 'popup';
+  action: 'link' | 'popup' | 'cookieSettings';
   /**
    * An internal path, for example /contacts, or a full external URL.
    */

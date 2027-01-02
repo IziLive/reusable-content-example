@@ -13,6 +13,19 @@ export default function ContentButton({ fields }: Props) {
   const appearance = fields.appearance === 'secondary' ? 'secondary' : 'primary'
   const className = `payload-content-button payload-content-button--${appearance}`
 
+  if (fields.action === 'cookieSettings') {
+    return (
+      <span className="my-4 block">
+        <button
+          type="button"
+          className={className}
+          onClick={() => window.dispatchEvent(new CustomEvent('izilive:open-cookie-settings'))}
+        >
+          {label}
+        </button>
+      </span>
+    )
+  }
   if (fields.action === 'popup') {
     const popup = fields.popup
     const relation = popup && typeof popup === 'object' ? popup as { id?: string | number } : null

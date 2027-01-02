@@ -244,6 +244,7 @@ const ContentButton: Block = {
       options: [
         { label: 'Follow link', value: 'link' },
         { label: 'Open popup', value: 'popup' },
+        { label: 'Open cookie settings', value: 'cookieSettings' },
       ],
     },
     {
