@@ -21,6 +21,17 @@ const getMenuItemHref = (item: MenuItem): string | null => {
 }
 
 export const MenuItemLink: React.FC<{ item: MenuItem; className: string }> = ({ item, className }) => {
+  if (item.linkType === 'cookieSettings') {
+    return (
+      <button
+        type="button"
+        className={className}
+        onClick={() => window.dispatchEvent(new CustomEvent('izilive:open-cookie-settings'))}
+      >
+        {item.label}
+      </button>
+    )
+  }
   const popupItem = item as PopupMenuItem
   const popup = popupItem.popup
   const popupId = typeof popup === 'object' && popup ? popup.id : popup

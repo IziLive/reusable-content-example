@@ -98,19 +98,19 @@ export default async function CategoryPage({ params }: Args) {
                   </div>
                 )}
                 <div className="p-5">
-                  {page.publishedAt && (
-                    <time
-                      className="mb-2 block text-sm text-muted-foreground"
-                      dateTime={page.publishedAt}
-                    >
-                      {new Intl.DateTimeFormat('ru-RU', {
-                        day: 'numeric',
-                        month: 'long',
-                        year: 'numeric',
-                      }).format(new Date(page.publishedAt))}
-                    </time>
-                  )}
-                  <h2 className="mb-2 text-xl font-semibold">{page.title}</h2>
+                      {page.publishedAt && (
+                        <time
+                          className="mb-2 block text-sm text-muted-foreground"
+                          dateTime={page.publishedAt}
+                        >
+                          {new Intl.DateTimeFormat('ru-RU', {
+                            day: 'numeric',
+                            month: 'long',
+                            year: 'numeric',
+                          }).format(new Date(page.publishedAt))}
+                        </time>
+                      )}
+                      <h2 className="mb-2 text-xl font-semibold">{page.title}</h2>
                   {page.listing?.excerpt && (
                     <p className="category-material-description text-sm text-muted-foreground">{page.listing.excerpt}</p>
                   )}

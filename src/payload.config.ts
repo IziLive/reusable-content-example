@@ -24,6 +24,7 @@ import { MediaSettings } from './globals/MediaSettings'
 import { SiteIdentity } from './globals/SiteIdentity'
 import { NotFoundPage } from './globals/NotFoundPage'
 import { Maintenance } from './globals/Maintenance'
+import { CookieSettings } from './globals/CookieSettings'
 import { ContentProtection } from './globals/ContentProtection'
 import { Header } from './Header/config'
 import { plugins } from './plugins'
@@ -88,7 +89,7 @@ export default buildConfig({
   }),
   collections: [Pages as CollectionConfig, Comments, Polls, Popups, Quizzes, Media, WatermarkAssets, Folders, Categories, NavigationMenus, Users, Templates],
   cors: [getServerSideURL()].filter(Boolean),
-  globals: [Header, Footer, MediaSettings, ContentProtection, SiteIdentity, NotFoundPage, Maintenance],
+  globals: [Header, Footer, MediaSettings, ContentProtection, SiteIdentity, NotFoundPage, Maintenance, CookieSettings],
   plugins: [
     ...plugins,
     cloudStoragePlugin({

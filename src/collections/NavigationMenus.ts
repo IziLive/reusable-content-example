@@ -104,6 +104,7 @@ const menuItemFields: Field[] = [
       { label: 'Page or category', value: 'reference' },
       { label: 'Custom URL', value: 'custom' },
       { label: 'Popup', value: 'popup' },
+      { label: 'Cookie settings', value: 'cookieSettings' },
     ],
     admin: {
       layout: 'horizontal' as const,

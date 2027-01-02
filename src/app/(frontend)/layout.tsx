@@ -7,7 +7,7 @@ import React from 'react'
 
 import { Footer } from '@/Footer/Component'
 import { BackToTop } from '@/components/BackToTop'
-import { CookieConsent } from '@/components/CookieConsent'
+import { CookieConsent, type CookieSettingsData } from '@/components/CookieConsent'
 import { Popups } from '@/components/Popups'
 import '@/components/Popups/styles.css'
 import '@/components/CookieConsent/styles.css'
@@ -25,7 +25,10 @@ type SiteIdentityData = {
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const identity = await getCachedGlobal('site-identity', 1)() as SiteIdentityData
+  const [identity, cookieSettings] = await Promise.all([
+    getCachedGlobal('site-identity', 1)() as Promise<SiteIdentityData>,
+    getCachedGlobal('cookie-settings', 0)() as Promise<CookieSettingsData>,
+  ])
   const favicon = typeof identity.favicon === 'object' && identity.favicon ? identity.favicon : null
 
   return (
@@ -47,7 +50,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           {children}
           <Footer />
           <BackToTop />
-          <CookieConsent />
+          <CookieConsent settings={cookieSettings} />
           <Popups />
         </Providers>
       </body>

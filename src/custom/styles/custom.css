@@ -252,9 +252,15 @@ html[data-theme='light'] .payload-richtext blockquote {
 }
 
 .site-header__submenu-link {
+  display: block;
   padding: 0.375rem 0.625rem 0.375rem 0;
   font-size: 0.9375rem;
   line-height: 1.4;
+  text-align: left;
+}
+
+.site-header__submenu-link:is(a, button) {
+  box-sizing: border-box;
 }
 
 /* Align vertical navigation content with the first menu item. */

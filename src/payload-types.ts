@@ -374,6 +374,7 @@ export interface Config {
     'site-identity': SiteIdentity;
     'not-found-page': NotFoundPage;
     maintenance: Maintenance;
+    'cookie-settings': CookieSetting;
     'payload-jobs-stats': PayloadJobsStat;
   };
   globalsSelect: {
@@ -384,6 +385,7 @@ export interface Config {
     'site-identity': SiteIdentitySelect<false> | SiteIdentitySelect<true>;
     'not-found-page': NotFoundPageSelect<false> | NotFoundPageSelect<true>;
     maintenance: MaintenanceSelect<false> | MaintenanceSelect<true>;
+    'cookie-settings': CookieSettingsSelect<false> | CookieSettingsSelect<true>;
     'payload-jobs-stats': PayloadJobsStatsSelect<false> | PayloadJobsStatsSelect<true>;
   };
   locale: null;
@@ -1499,7 +1501,7 @@ export interface NavigationMenu {
   items?:
     | {
         label: string;
-        linkType?: ('none' | 'reference' | 'custom' | 'popup') | null;
+        linkType?: ('none' | 'reference' | 'custom' | 'popup' | 'cookieSettings') | null;
         reference?:
           | ({
               relationTo: 'pages';
@@ -1524,7 +1526,7 @@ export interface NavigationMenu {
         children?:
           | {
               label: string;
-              linkType?: ('none' | 'reference' | 'custom' | 'popup') | null;
+              linkType?: ('none' | 'reference' | 'custom' | 'popup' | 'cookieSettings') | null;
               reference?:
                 | ({
                     relationTo: 'pages';
@@ -3247,6 +3249,80 @@ export interface Maintenance {
   createdAt?: string | null;
 }
 /**
+ * Тексты, кнопки, размеры и поведение уведомления cookie.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "cookie-settings".
+ */
+export interface CookieSetting {
+  id: string;
+  analyticsEnabled?: boolean | null;
+  marketingEnabled?: boolean | null;
+  bannerTitle: string;
+  bannerDescription: string;
+  bannerLinks?:
+    | {
+        label: string;
+        /**
+         * Внутренний путь /privacy-policy или полный HTTPS-адрес.
+         */
+        url: string;
+        id?: string | null;
+      }[]
+    | null;
+  bannerPosition: 'bottom' | 'top';
+  bannerAlignment: 'left' | 'center' | 'right';
+  bannerLayout: 'vertical' | 'horizontal';
+  bannerCardWidth?: number | null;
+  bannerWidth?: number | null;
+  bannerPadding?: number | null;
+  bannerRadius?: number | null;
+  bannerGap?: number | null;
+  showAcceptAllButton?: boolean | null;
+  showConfigureButton?: boolean | null;
+  showSaveButton?: boolean | null;
+  showRejectButton?: boolean | null;
+  showReopenButton?: boolean | null;
+  showBannerCloseButton?: boolean | null;
+  showSettingsCloseButton?: boolean | null;
+  settingsTitle: string;
+  settingsDescription: string;
+  necessaryLabel: string;
+  necessaryDescription: string;
+  analyticsLabel: string;
+  analyticsDescription: string;
+  marketingLabel: string;
+  marketingDescription: string;
+  acceptAllLabel: string;
+  configureLabel: string;
+  saveLabel: string;
+  rejectLabel: string;
+  reopenLabel: string;
+  bannerTitleSize?: number | null;
+  bannerTextSize?: number | null;
+  bannerLinkSize?: number | null;
+  settingsTitleSize?: number | null;
+  settingsDescriptionSize?: number | null;
+  categoryTitleSize?: number | null;
+  categoryDescriptionSize?: number | null;
+  buttonTextSize?: number | null;
+  reopenTextSize?: number | null;
+  dialogWidth?: number | null;
+  dialogMaxHeight?: number | null;
+  dialogPadding?: number | null;
+  dialogRadius?: number | null;
+  createdBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedBy?: {
+    relationTo: 'users';
+    value: string | User;
+  } | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-jobs-stats".
  */
@@ -3454,6 +3530,69 @@ export interface MaintenanceSelect<T extends boolean = true> {
   endAt?: T;
   endAt_tz?: T;
   showCountdown?: T;
+  createdBy?: T;
+  updatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "cookie-settings_select".
+ */
+export interface CookieSettingsSelect<T extends boolean = true> {
+  analyticsEnabled?: T;
+  marketingEnabled?: T;
+  bannerTitle?: T;
+  bannerDescription?: T;
+  bannerLinks?:
+    | T
+    | {
+        label?: T;
+        url?: T;
+        id?: T;
+      };
+  bannerPosition?: T;
+  bannerAlignment?: T;
+  bannerLayout?: T;
+  bannerCardWidth?: T;
+  bannerWidth?: T;
+  bannerPadding?: T;
+  bannerRadius?: T;
+  bannerGap?: T;
+  showAcceptAllButton?: T;
+  showConfigureButton?: T;
+  showSaveButton?: T;
+  showRejectButton?: T;
+  showReopenButton?: T;
+  showBannerCloseButton?: T;
+  showSettingsCloseButton?: T;
+  settingsTitle?: T;
+  settingsDescription?: T;
+  necessaryLabel?: T;
+  necessaryDescription?: T;
+  analyticsLabel?: T;
+  analyticsDescription?: T;
+  marketingLabel?: T;
+  marketingDescription?: T;
+  acceptAllLabel?: T;
+  configureLabel?: T;
+  saveLabel?: T;
+  rejectLabel?: T;
+  reopenLabel?: T;
+  bannerTitleSize?: T;
+  bannerTextSize?: T;
+  bannerLinkSize?: T;
+  settingsTitleSize?: T;
+  settingsDescriptionSize?: T;
+  categoryTitleSize?: T;
+  categoryDescriptionSize?: T;
+  buttonTextSize?: T;
+  reopenTextSize?: T;
+  dialogWidth?: T;
+  dialogMaxHeight?: T;
+  dialogPadding?: T;
+  dialogRadius?: T;
   createdBy?: T;
   updatedBy?: T;
   updatedAt?: T;

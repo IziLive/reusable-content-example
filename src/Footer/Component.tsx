@@ -18,7 +18,6 @@ import { ThemeSelector } from '@/providers/Theme/ThemeSelector'
 import { CMSLink } from '@/components/Link'
 import { MenuItemLink } from '@/components/MenuItemLink'
 import { Logo } from '@/components/Logo/Logo'
-import { CookieSettingsLink } from '@/components/CookieConsent'
 
 type MenuItem = NonNullable<NavigationMenu['items']>[number]
 
@@ -54,7 +53,6 @@ export async function Footer() {
 
         <div className="flex flex-col-reverse items-start md:flex-row gap-4 md:items-center">
           <ThemeSelector />
-          <CookieSettingsLink />
           <nav aria-label="Footer navigation" className="flex flex-col md:flex-row gap-4">
             {menuItems.length > 0
               ? menuItems.map((item, i) => {
